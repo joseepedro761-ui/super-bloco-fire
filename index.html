@@ -92,8 +92,8 @@
   .touch #zonaTxt { order: 5; flex-basis: 100%; font-size: 11px; padding: 3px 10px; white-space: nowrap;
     overflow: hidden; text-overflow: ellipsis; background: rgba(0,0,0,.35); }
   .touch .base-hud { left: 10px; bottom: auto; top: 96px; width: 180px; font-size: 12px; padding: 8px; }
-  .touch #mini { display: none !important; }
-  .touch #feed { top: 96px !important; right: 10px !important; }
+  .touch #mini { width: 150px !important; height: 150px !important; left: 10px !important; right: auto !important; bottom: 10px !important; pointer-events: none !important; }
+  .touch #feed { top: 96px !important; right: 10px !important; max-width: 175px; }
   .touch #aviso { top: 130px; }
 </style>
 </head>
@@ -232,7 +232,7 @@
     <div class="barra"><div id="vidaBarra" style="background:linear-gradient(90deg,#ff3d3d,#ff9b3d)"></div></div>
     <div style="margin-top:8px">Munição: <b id="municao">0</b></div>
   </div>
-  <canvas id="mini" width="160" height="160" style="position:absolute;right:14px;bottom:14px;border-radius:12px;border:1px solid #2c3d7a"></canvas>
+  <canvas id="mini" width="200" height="200" style="position:absolute;right:14px;bottom:14px;border-radius:12px;border:1px solid #2c3d7a"></canvas>
 </div>
 
 <!-- MAPA GRANDE (arrastar, roda do mouse e dedo) -->
@@ -297,7 +297,10 @@ const ARMAS = {
 const CLASSES = {
   assalto:  { nome:'Assalto',  desc:'Rifle automático. Equilibrado.', arma:'Rifle de Assalto', vida:120, dano:14, cadencia:0.11, pente:30, reserva:120, precisao:0.035, recarga:1.6, nivelMin:1, canoLongo:1.1 },
   atirador: { nome:'Atirador', desc:'Rifle de precisão com luneta. Dano alto, tiro lento.', arma:'Rifle de Precisão', vida:100, dano:55, cadencia:0.9, pente:5, reserva:30, precisao:0.004, recarga:2.4, nivelMin:3, canoLongo:1.5, luneta:true },
-  suporte:  { nome:'Suporte',  desc:'SMG rápida. Regenera vida fora de combate.', arma:'Submetralhadora', vida:110, dano:9, cadencia:0.065, pente:40, reserva:160, precisao:0.07, recarga:1.4, nivelMin:5, regen:true, canoLongo:0.85 }
+  suporte:  { nome:'Suporte',  desc:'SMG rápida. Regenera vida fora de combate.', arma:'Submetralhadora', vida:110, dano:9, cadencia:0.065, pente:40, reserva:160, precisao:0.07, recarga:1.4, nivelMin:5, regen:true, canoLongo:0.85 },
+  pistola:  { nome:'Pistola', desc:'Tiro único, dano alto e recarga rápida. Boa de perto.', arma:'Pistola Tática', vida:110, dano:24, cadencia:0.32, pente:12, reserva:48, precisao:0.018, recarga:1.1, nivelMin:2, canoLongo:0.7, visual:'pistola' },
+  escopeta: { nome:'Escopeteiro', desc:'Vários projéteis em leque. Mortal de perto, fraca de longe.', arma:'Escopeta de Combate', vida:130, dano:9, pellets:7, cadencia:0.85, pente:6, reserva:30, precisao:0.085, recarga:2.4, nivelMin:4, canoLongo:0.95, visual:'escopeta' },
+  metralhadora: { nome:'Metralhadora', desc:'Pente enorme e disparo constante. Recarga lenta.', arma:'Metralhadora Leve', vida:125, dano:11, cadencia:0.085, pente:70, reserva:210, precisao:0.085, recarga:3.4, nivelMin:7, canoLongo:1.25, visual:'metralhadora' }
 };
 
 const MAPAS = {
@@ -320,7 +323,17 @@ const MAPAS = {
     arvores:0, rochas:0, casas:0, arbustos:0, trilhas:0, fundo:0xa8b8d8, agua:0x000000, dunas:1,
     cores:{baixo:0x5b6270, medio:0x5b6270, alto:0x6b7380, pico:0x7b8390}, folha:0x3a3f46, caminho:0x000000,
     lagos:[],
-    pois:[{nome:'Praça Central', tipo:'praca'}, {nome:'Hospital Velho', tipo:'hospital'}, {nome:'Torre do Relógio', tipo:'torre'}, {nome:'Posto 24h', tipo:'posto'}] }
+    pois:[{nome:'Praça Central', tipo:'praca'}, {nome:'Hospital Velho', tipo:'hospital'}, {nome:'Torre do Relógio', tipo:'torre'}, {nome:'Posto 24h', tipo:'posto'}] },
+  pantano: { nome:'Pântano Sombrio', desc:'Lagos rasos, muito musgo e cabanas isoladas.', tipo:'natural', tam:380,
+    arvores:170, rochas:20, casas:2, arbustos:150, trilhas:1, fundo:0x6f7d5a, agua:0x2f5a3d, dunas:0.6,
+    cores:{baixo:0x3d5a2e, medio:0x4f6b35, alto:0x6a7f45, pico:0x8a9a5a}, folha:0x2a4a2a, caminho:0x5a4a32,
+    lagos:[{x:-70, z:-40, r:22}, {x:60, z:50, r:26}, {x:80, z:-80, r:16}],
+    pois:[{nome:'Cabana do Caçador', tipo:'cabana'}, {nome:'Torre Velha', tipo:'torre'}, {nome:'Lago Escuro', tipo:'lago'}, {nome:'Mina Musgo', tipo:'mina'}] },
+  montanha: { nome:'Montanha Rochosa', desc:'Trilhas íngremes, rochas enormes e um farol no alto.', tipo:'natural', tam:460,
+    arvores:40, rochas:260, casas:2, arbustos:40, trilhas:2, fundo:0xd6dde6, agua:0x5ba3c9, dunas:2.4,
+    cores:{baixo:0x7a6f63, medio:0x8f8474, alto:0xb3a893, pico:0xf0f2f5}, folha:0x4f6b4a, caminho:0x6b5d4f,
+    lagos:[],
+    pois:[{nome:'Posto Alpino', tipo:'posto'}, {nome:'Farol Alto', tipo:'farol'}, {nome:'Mina Profunda', tipo:'mina'}, {nome:'Ruínas Frias', tipo:'ruinas'}] }
 };
 
 // Formatos: battle royale (zona) e partidas por equipe de 1v1 a 10v10 (sem zona)
@@ -932,12 +945,34 @@ function criarPersonagem(o) {
   arma.position.set(0.3, 2.05, -0.75);
   g.add(arma);
   const L = o.canoLongo;
-  add(arma, new THREE.BoxGeometry(0.24, 0.26, L), mArma, 0, 0, -L / 2);
-  add(arma, new THREE.BoxGeometry(0.16, 0.36, 0.16), MAT.preto, 0, -0.26, -0.25);
-  if (o.luneta) {
-    const cg = new THREE.CylinderGeometry(0.09, 0.09, 0.4, 8); cg.rotateX(Math.PI / 2);
-    add(arma, cg, MAT.preto, 0, 0.22, -0.6);
+  const v = o.visual || 'rifle';
+  if (v === 'escopeta') {                       // dois canos lado a lado
+    add(arma, new THREE.BoxGeometry(0.16, 0.2, L), mArma, -0.09, 0.02, -L / 2);
+    add(arma, new THREE.BoxGeometry(0.16, 0.2, L), mArma, 0.09, 0.02, -L / 2);
+    add(arma, new THREE.BoxGeometry(0.2, 0.34, 0.16), MAT.preto, 0, -0.26, -0.3);
+  } else if (v === 'pistola') {                 // curta, com cabo na frente da mão
+    add(arma, new THREE.BoxGeometry(0.22, 0.24, L), mArma, 0, 0, -L / 2);
+    add(arma, new THREE.BoxGeometry(0.16, 0.36, 0.16), MAT.preto, 0, -0.22, -0.08);
+  } else if (v === 'metralhadora') {            // cano longo com caixa de munição grande
+    add(arma, new THREE.BoxGeometry(0.24, 0.26, L), mArma, 0, 0, -L / 2);
+    add(arma, new THREE.BoxGeometry(0.2, 0.42, 0.36), MAT.preto, 0, -0.36, -0.55);
+    add(arma, new THREE.BoxGeometry(0.16, 0.36, 0.16), MAT.preto, 0, -0.26, -0.15);
+  } else {                                      // rifle / SMG (padrão)
+    add(arma, new THREE.BoxGeometry(0.24, 0.26, L), mArma, 0, 0, -L / 2);
+    add(arma, new THREE.BoxGeometry(0.16, 0.36, 0.16), MAT.preto, 0, -0.26, -0.25);
+    if (o.luneta) {
+      const cg = new THREE.CylinderGeometry(0.09, 0.09, 0.4, 8); cg.rotateX(Math.PI / 2);
+      add(arma, cg, MAT.preto, 0, 0.22, -0.6);
+    }
   }
+
+  // Clarão na ponta do cano (aparece por instantes ao atirar)
+  const flash = new THREE.Mesh(new THREE.SphereGeometry(0.26, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd23f }));
+  flash.position.set(0, 0, -L - 0.15);
+  flash.visible = false;
+  arma.add(flash);
+  g.userData.arma = arma;
+  g.userData.flash = flash;
 
   // Pernas (pivôs no quadril, para animar a caminhada)
   const pernas = [];
@@ -976,7 +1011,7 @@ function opcoesJogador(classe) {
   const ro = ROUPAS[sv.roupa] || ROUPAS.azul;
   const ar = ARMAS[sv.arma] || ARMAS.padrao;
   const c = CLASSES[classe];
-  return { roupa: ro.cor, pele: ch.pele, estilo: ch.estilo, corCabelo: ch.cabelo, arma: ar.cor, canoLongo: c.canoLongo, luneta: !!c.luneta };
+  return { roupa: ro.cor, pele: ch.pele, estilo: ch.estilo, corCabelo: ch.cabelo, arma: ar.cor, canoLongo: c.canoLongo, luneta: !!c.luneta, visual: c.visual || 'rifle' };
 }
 
 // ======================= BOTS E ENTIDADES =======================
@@ -1108,7 +1143,7 @@ function iniciarPartida() {
         mapaAberto: false, tempo: 0, abates: 0,
         vida: vidaMax, vidaMax, mag: c.pente, reserva: c.reserva, recarregando: 0,
         recarga: c.recarga * ch.recarga, velMult: ch.vel, zonaMult: ch.zona, danoMult: ch.dano,
-        cooldownTiro: 0, ultimoDano: -99, jogadorVivo: true, atirando: false, tiros: [], jog: null, espectado: null };
+        cooldownTiro: 0, ultimoDano: -99, jogadorVivo: true, atirando: false, tiros: [], jog: null, espectado: null, recuo: 0, flashT: 0 };
   zerarToque();
   zona.malha.visible = P.temZona;
   const p = posLivre(1.2, equipeN ? ladoDe(0) : null) || { x: 0, z: 0 };
@@ -1137,6 +1172,7 @@ function atualizarPartida(dt) {
   for (const b of bots) atualizarBot(b, dt);
   atualizarCaixas(dt);
   atualizarTracers(dt);
+  animarArma(dt);
   if (P.temZona) {
     zona.malha.position.set(zona.centro.x, 10, zona.centro.z);
     zona.malha.scale.set(zona.raio, 1, zona.raio);
@@ -1237,29 +1273,39 @@ function tentarTiro() {
   if (P.recarregando > 0) return;
   if (P.mag <= 0) { if (P.reserva > 0) P.recarregando = P.recarga; return; }
   P.mag--; P.cooldownTiro = c.cadencia;
+  P.recuo = 1;                                  // dispara a animação de recuo
+  if (jogador && jogador.userData.flash) {      // clarão no cano
+    jogador.userData.flash.visible = true;
+    jogador.userData.flash.scale.setScalar(0.8 + Math.random() * 0.6);
+    P.flashT = 0.05;
+  }
 
   raycaster.setFromCamera({ x: 0, y: 0 }, camera);
-  const dir = raycaster.ray.direction.clone();
-  dir.x += (Math.random() * 2 - 1) * c.precisao;
-  dir.y += (Math.random() * 2 - 1) * c.precisao;
-  dir.z += (Math.random() * 2 - 1) * c.precisao;
-  dir.normalize();
-
+  const dirBase = raycaster.ray.direction.clone();
   const origem = camera.position.clone();
-  raycaster.set(origem, dir);
   raycaster.far = 400;
   // Em equipe, aliados não são alvo (não há fogo amigo)
   const alvos = bots.filter(b => !b.morto && (ehBR() || b.time !== 0)).map(b => b.grupo).concat(obstGrupos);
-  const hits = raycaster.intersectObjects(alvos, true);
 
-  let fim = origem.clone().addScaledVector(dir, 300);
-  if (hits.length) {
-    fim = hits[0].point.clone();
-    const bot = achaBot(hits[0].object);
-    if (bot) {
-      const cabeca = hits[0].point.y - bot.grupo.position.y > 2.3;
-      causarDanoBot(bot, c.dano * P.danoMult * (cabeca ? 2 : 1), 'jogador');
-      mostrarAcerto();
+  // Escopeta: vários projéteis em leque; os demais armas têm um só
+  const n = c.pellets || 1;
+  let fim = null;
+  for (let k = 0; k < n; k++) {
+    const dir = dirBase.clone();
+    dir.x += (Math.random() * 2 - 1) * c.precisao;
+    dir.y += (Math.random() * 2 - 1) * c.precisao;
+    dir.z += (Math.random() * 2 - 1) * c.precisao;
+    dir.normalize();
+    raycaster.set(origem, dir);
+    const hits = raycaster.intersectObjects(alvos, true);
+    if (k === 0) fim = hits.length ? hits[0].point.clone() : origem.clone().addScaledVector(dir, 300);
+    if (hits.length) {
+      const bot = achaBot(hits[0].object);
+      if (bot) {
+        const cabeca = hits[0].point.y - bot.grupo.position.y > 2.3;
+        causarDanoBot(bot, c.dano * P.danoMult * (cabeca ? 2 : 1), 'jogador');
+        mostrarAcerto();
+      }
     }
   }
   const j = P.jog;
@@ -1273,6 +1319,18 @@ function tracer(a, b) {
   const linha = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0xffe066 }));
   cena.add(linha);
   P.tiros.push({ linha, t: 0.07 });
+}
+
+// Animação da arma: recuo ao atirar (cano sobe e volta), clarão no cano e arma baixa durante a recarga
+function animarArma(dt) {
+  if (!P || !jogador || !jogador.userData.arma) return;
+  const arma = jogador.userData.arma, flash = jogador.userData.flash;
+  P.recuo = Math.max(0, (P.recuo || 0) - dt * 6);
+  const recarregando = P.recarregando > 0;
+  const alvo = P.recuo * 0.22 + (recarregando ? -0.5 : 0);
+  arma.rotation.x += (alvo - arma.rotation.x) * Math.min(1, dt * 14);
+  P.flashT = Math.max(0, (P.flashT || 0) - dt);
+  flash.visible = P.flashT > 0;
 }
 
 function atualizarTracers(dt) {
@@ -1547,15 +1605,50 @@ function atualizarHUD() {
   $('zonaTxt').textContent = P.temZona ? textoZona() : 'Sem zona · partida por tempo';
 }
 
+// Cor do ponto de cada tipo de local no minimapa
+function corLocal(tipo) {
+  if (tipo === 'oasis' || tipo === 'lago') return '#5ad7ff';
+  if (tipo === 'farol' || tipo === 'torre') return '#ff7b54';
+  if (tipo === 'mina' || tipo === 'ruinas') return '#c9a66b';
+  return '#ffd166';
+}
+
 function desenharMinimapa() {
-  const W = 160, k = W / mapa.tam;
+  const W = 200, k = W / mapa.tam;
   const X = v => (v + mapa.tam / 2) * k;
   const ctx = $('mini').getContext('2d');
   ctx.clearRect(0, 0, W, W);
   ctx.fillStyle = 'rgba(8,16,36,.9)'; ctx.fillRect(0, 0, W, W);
+  // Lagos
+  ctx.fillStyle = 'rgba(58,166,224,.6)';
+  for (const l of lagosAtivos) { ctx.beginPath(); ctx.arc(X(l.x), X(l.z), l.r * k, 0, Math.PI * 2); ctx.fill(); }
   if (P.temZona) {
     ctx.strokeStyle = '#ff2d55'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(X(zona.centro.x), X(zona.centro.z), zona.raio * k, 0, Math.PI * 2); ctx.stroke();
+  }
+  // Todos os locais: ponto colorido e nome (o nome vai para a esquerda quando não cabe)
+  ctx.font = 'bold 11px system-ui, sans-serif';
+  ctx.textBaseline = 'middle';
+  const ocupados = [];
+  for (const p of poisAtivos) {
+    const x = X(p.x), y = X(p.z);
+    const tw = ctx.measureText(p.nome).width;
+    const xTexto = x + 7 + tw > W - 3 ? x - 7 - tw : x + 7;
+    // Se o nome encostar em outro já desenhado, desce a etiqueta (o ponto continua no lugar certo)
+    let yTexto = y;
+    for (let t = 0; t < 6; t++) {
+      const bate = ocupados.some(r => xTexto - 3 < r.x + r.w && xTexto + tw + 3 > r.x && yTexto - 7 < r.y + r.h && yTexto + 7 > r.y);
+      if (!bate) break;
+      yTexto += 15;
+    }
+    ocupados.push({ x: xTexto - 3, y: yTexto - 7, w: tw + 6, h: 14 });
+    ctx.fillStyle = 'rgba(0,0,0,.55)';
+    ctx.fillRect(xTexto - 3, yTexto - 7, tw + 6, 14);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(p.nome, xTexto, yTexto);
+    ctx.fillStyle = corLocal(p.tipo);
+    ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.lineWidth = 1; ctx.stroke();
   }
   for (const b of bots) if (!b.morto) { ctx.fillStyle = corBot(b); ctx.fillRect(X(b.x) - 2, X(b.z) - 2, 4, 4); }
   const j = P.jog;
