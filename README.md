@@ -10,3 +10,9 @@ Jogue pelo GitHub Pages do repositório ou abra `index.html` direto no navegador
 
 ## Controles
 WASD move · Espaço pula · Shift corre · Mouse mira · Clique esquerdo atira · R recarrega · P pausa · M abre o mapa (arraste ou use a roda do mouse; no celular, arraste com o dedo).
+
+### Celular
+Os controles de toque aparecem sozinhos em telas de toque: joystick na metade esquerda, arrastar na metade direita para olhar, botões ATIRAR, Pular, Recarregar, II (pausa) e o botão Mapa.
+
+## Painel admin
+Fica no menu inicial, protegido por senha. Serve para testes: diamantes, nível, skins e modo de controles de toque.

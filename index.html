@@ -67,6 +67,34 @@
   .mapa-topo { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between;
     align-items: center; gap: 10px; flex-wrap: wrap; z-index: 2; }
   .mapa-legenda { position: absolute; bottom: 12px; left: 12px; right: 12px; font-size: 13px; color: #dbe4ff; z-index: 2; }
+  input[type=password], input[type=number] { background: #0c1433; color: #fff; border: 1px solid #33468c; border-radius: 10px;
+    padding: 9px 12px; font-size: 15px; font-family: inherit; }
+  .so-toque { display: none; }
+  .btn-touch { display: none; position: absolute; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none;
+    border-radius: 50%; background: rgba(255,255,255,.16); border: 2px solid rgba(255,255,255,.45); color: #fff;
+    font-weight: 800; font-size: 14px; align-items: center; justify-content: center; text-align: center; font-family: inherit; }
+  #joyBase { display: none; position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%;
+    background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.35); }
+  #joyKnob { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: rgba(255,255,255,.4); }
+  .touch .so-toque { display: block; position: absolute; top: 0; bottom: 0; pointer-events: auto; touch-action: none; }
+  .touch #toqueMover { left: 0; width: 50%; }
+  .touch #toqueOlhar { right: 0; width: 50%; }
+  .touch .btn-touch { display: flex; }
+  #btnPausaToque { top: 10px; left: 10px; width: 44px; height: 44px; font-size: 15px; }
+  #btnAtirar { right: 16px; bottom: 16px; width: 112px; height: 112px; background: rgba(255,61,61,.5); font-size: 16px; }
+  #btnPular { right: 146px; bottom: 26px; width: 72px; height: 72px; }
+  #btnRecarregar { right: 30px; bottom: 142px; width: 64px; height: 64px; font-size: 12px; }
+  /* Linha de cima: pausa (esquerda), depois vivos e mapa; a zona fica numa segunda linha */
+  .touch .topo-hud { left: 62px; right: 10px; top: 10px; transform: none; justify-content: flex-start;
+    flex-wrap: wrap; gap: 6px; }
+  .touch #pilVivos, .touch #btnMapa { font-size: 12px; padding: 6px 10px; white-space: nowrap; }
+  .touch #pilAbates { display: none; }
+  .touch #zonaTxt { order: 5; flex-basis: 100%; font-size: 11px; padding: 3px 10px; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; background: rgba(0,0,0,.35); }
+  .touch .base-hud { left: 10px; bottom: auto; top: 96px; width: 180px; font-size: 12px; padding: 8px; }
+  .touch #mini { display: none !important; }
+  .touch #feed { top: 96px !important; right: 10px !important; }
+  .touch #aviso { top: 130px; }
 </style>
 </head>
 <body>
@@ -88,6 +116,7 @@
       <button class="botao" onclick="mostrarTela('jogar')">Jogar</button>
       <button class="botao sec" onclick="mostrarTela('skins')">Skins</button>
       <button class="botao sec" onclick="abrirLoja()">Loja</button>
+      <button class="botao sec" onclick="abrirAdmin()">Admin</button>
     </div>
     <p class="sub" style="margin-top:20px;font-size:12px">Controles: WASD move · Espaço pula · Shift corre · Mouse mira · Clique esquerdo atira (segure para rajada) · R recarrega · P pausa · M abre o mapa. Se o mouse não travar, segure o clique direito e arraste para girar a câmera. No celular, use o botão Mapa e arraste com o dedo.</p>
   </div>
@@ -138,6 +167,17 @@
   </div>
 </div>
 
+<!-- ADMIN -->
+<div id="admin" class="tela oculto">
+  <div class="painel" style="width:min(560px,100%)">
+    <div class="topo">
+      <h1 style="font-size:30px">Admin</h1>
+      <button class="botao sec" onclick="mostrarTela('menu')">Voltar</button>
+    </div>
+    <div id="adminConteudo"></div>
+  </div>
+</div>
+
 <!-- LOJA -->
 <div id="loja" class="tela oculto">
   <div class="painel">
@@ -171,15 +211,21 @@
 <!-- HUD DA PARTIDA -->
 <div id="hud" class="hud oculto">
   <div id="rotulos"></div>
+  <div class="so-toque" id="toqueMover"><div id="joyBase"><div id="joyKnob"></div></div></div>
+  <div class="so-toque" id="toqueOlhar"></div>
   <div class="topo-hud">
     <div class="pilula" id="pilVivos">Vivos: <b>0</b></div>
-    <div class="pilula">Abates: <b id="abates">0</b></div>
+    <div class="pilula" id="pilAbates">Abates: <b id="abates">0</b></div>
     <div class="pilula" id="zonaTxt">Zona</div>
     <button class="pilula btn-hud" id="btnMapa" onclick="abrirMapa()">Mapa (M)</button>
   </div>
   <div id="aviso" class="pilula">Fora da zona!</div>
   <div id="feed" style="position:absolute;top:12px;right:14px;text-align:right"></div>
   <div class="mira" id="mira"></div>
+  <button class="btn-touch" id="btnPausaToque">II</button>
+  <button class="btn-touch" id="btnRecarregar">Recarregar</button>
+  <button class="btn-touch" id="btnPular">Pular</button>
+  <button class="btn-touch" id="btnAtirar">ATIRAR</button>
   <div class="base-hud">
     <div style="font-size:12px;color:#9db3ff" id="classeTxt"></div>
     <div style="margin-top:4px">Vida <b id="vidaTxt">0</b></div>
@@ -210,6 +256,10 @@
 const SAVE_KEY = 'superBlocoFire_v1';
 const NIVEL_RANQUEADA = 5;
 const TEMPO_EQUIPE = 180; // segundos por partida por equipe (sem bots)
+const SENHA_ADMIN = 'JOZEZIN';    // senha do painel admin (não diferencia maiúsculas)
+const CHAVE_TOQUE = 'superBlocoFire_toque';
+const toque = { jx: 0, jy: 0, pular: false, recarregar: false };   // entrada por toque (celular)
+function zerarToque() { toque.jx = 0; toque.jy = 0; toque.pular = false; toque.recarregar = false; }
 const NOMES_BOTS = ['Alfa','Bravo','Charlie','Delta','Eco','Foxtrot','Golf','Hotel','India','Juliet','Kilo','Lima','Mike','Nova','Oscar','Papa','Quebec','Romeu','Sierra','Tango'];
 const CORES_BOT = [0xe25555, 0x55c4e2, 0xe2c255, 0x7de255, 0xb255e2, 0xff8c42];
 const TIMES_COR = [0x2e8bff, 0xff3b2e];   // time 0 (você e aliados) e time 1 (inimigos)
@@ -347,7 +397,7 @@ let acertoTimer = null;
 let sol = null;
 let lojaAba = 'personagem';
 let telaAtualId = 'menu', telaAnterior = 'menu';
-const TELAS_MENU = ['menu', 'jogar', 'skins', 'loja'];
+const TELAS_MENU = ['menu', 'jogar', 'skins', 'loja', 'admin'];
 let mapaView = { cx: 0, cz: 0, escala: 4 };
 
 // ======================= TERRENO =======================
@@ -1059,6 +1109,7 @@ function iniciarPartida() {
         vida: vidaMax, vidaMax, mag: c.pente, reserva: c.reserva, recarregando: 0,
         recarga: c.recarga * ch.recarga, velMult: ch.vel, zonaMult: ch.zona, danoMult: ch.dano,
         cooldownTiro: 0, ultimoDano: -99, jogadorVivo: true, atirando: false, tiros: [], jog: null, espectado: null };
+  zerarToque();
   zona.malha.visible = P.temZona;
   const p = posLivre(1.2, equipeN ? ladoDe(0) : null) || { x: 0, z: 0 };
   P.jog = { x: p.x, z: p.z, y: alturaEm(p.x, p.z), vy: 0, noChao: true,
@@ -1119,10 +1170,17 @@ function atualizarJogador(dt) {
   if (entrada && teclas.KeyS) { mx -= fx; mz -= fz; }
   if (entrada && teclas.KeyD) { mx += rx; mz += rz; }
   if (entrada && teclas.KeyA) { mx -= rx; mz -= rz; }
+  // Joystick na tela (celular): empurrar para cima = frente
+  const joyMag = Math.min(1, Math.hypot(toque.jx, toque.jy));
+  if (entrada && joyMag > 0.05) {
+    const f = -toque.jy, r = toque.jx;
+    mx += fx * f + rx * r; mz += fz * f + rz * r;
+  }
+  const usaJoy = entrada && joyMag > 0.05;
   const len = Math.hypot(mx, mz);
   let velMov = 0;
   if (len > 0) {
-    velMov = (entrada && teclas.ShiftLeft ? 9 : 6) * P.velMult;
+    velMov = (entrada && teclas.ShiftLeft ? 9 : 6) * P.velMult * (usaJoy ? Math.max(0.45, joyMag) : 1);
     j.x += mx / len * velMov * dt;
     j.z += mz / len * velMov * dt;
   }
@@ -1132,7 +1190,8 @@ function atualizarJogador(dt) {
 
   // Pulo e gravidade
   const chao = alturaEm(j.x, j.z);
-  if (entrada && teclas.Space && j.noChao) { j.vy = 7.5; j.noChao = false; }
+  if ((entrada && (teclas.Space || toque.pular)) && j.noChao) { j.vy = 7.5; j.noChao = false; }
+  toque.pular = false;
   if (j.noChao) {
     j.y = chao;
   } else {
@@ -1157,9 +1216,10 @@ function atualizarJogador(dt) {
   if (P.recarregando > 0) {
     P.recarregando -= dt;
     if (P.recarregando <= 0) recarregarAgora();
-  } else if (entrada && teclas.KeyR && P.mag < c.pente && P.reserva > 0) {
+  } else if (entrada && (teclas.KeyR || toque.recarregar) && P.mag < c.pente && P.reserva > 0) {
     P.recarregando = P.recarga;
   }
+  toque.recarregar = false;
   if (entrada && P.atirando && P.cooldownTiro <= 0) tentarTiro();
 
   jogador.position.set(j.x, j.y, j.z);
@@ -1510,6 +1570,7 @@ function desenharMinimapa() {
 function abrirMapa() {
   if (!P || !P.ativa || P.pausada || P.mapaAberto) return;
   P.mapaAberto = true; P.atirando = false;
+  zerarToque();
   for (const k in teclas) teclas[k] = false;
   mapaView = { cx: P.jog.x, cz: P.jog.z, escala: Math.max(innerWidth, innerHeight) / 220 };
   const cv = $('mapaCanvas');
@@ -1661,6 +1722,7 @@ function finalizarPartida(resultado) {
 function pausar() {
   if (!P || !P.ativa || P.pausada) return;
   fecharMapa(false);
+  zerarToque();
   P.pausada = true; P.atirando = false;
   for (const k in teclas) teclas[k] = false;
   if (document.pointerLockElement) document.exitPointerLock();
@@ -1683,6 +1745,8 @@ function abandonar() {
 }
 
 function tentarTravarMouse() {
+  // Com controles de toque, o ponteiro travado congela as coordenadas do dedo: não trava
+  if (document.body.classList.contains('touch')) return;
   try {
     const el = renderer && renderer.domElement;
     if (el && !document.pointerLockElement) {
@@ -1711,6 +1775,7 @@ function redesenhar() {
   else if (telaAtualId === 'jogar') renderJogar();
   else if (telaAtualId === 'skins') renderSkins();
   else if (telaAtualId === 'loja') renderLoja();
+  else if (telaAtualId === 'admin') renderAdmin();
 }
 
 function voltarDaLoja() {
@@ -1833,6 +1898,161 @@ function equipar(tipo, id) {
   sv[cfg.equip] = id;
   salvarSave();
   redesenhar();
+}
+
+// ======================= CONTROLES DE CELULAR =======================
+function getModoToque() {
+  try {
+    const v = localStorage.getItem(CHAVE_TOQUE);
+    return v === '1' ? 'ligado' : v === '0' ? 'desligado' : 'automatico';
+  } catch (e) { return 'automatico'; }
+}
+function ehToque() {
+  const m = getModoToque();
+  if (m === 'ligado') return true;
+  if (m === 'desligado') return false;
+  return navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches;
+}
+function aplicarModoToque() { document.body.classList.toggle('touch', ehToque()); }
+
+// Joystick (metade esquerda): empurrar para cima anda para a frente
+const moverEl = $('toqueMover'), joyBase = $('joyBase'), joyKnob = $('joyKnob');
+const RAIO_JOY = 60;
+let joyId = null, joyOrigem = null;
+function moverJoy(e) {
+  let dx = e.clientX - joyOrigem.x, dy = e.clientY - joyOrigem.y;
+  const d = Math.hypot(dx, dy), k = d > RAIO_JOY ? RAIO_JOY / d : 1;
+  dx *= k; dy *= k;
+  toque.jx = dx / RAIO_JOY; toque.jy = dy / RAIO_JOY;
+  joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+}
+moverEl.addEventListener('pointerdown', e => {
+  if (joyId !== null) return;
+  joyId = e.pointerId;
+  const r = moverEl.getBoundingClientRect();
+  joyOrigem = { x: e.clientX, y: e.clientY };
+  joyBase.style.left = (e.clientX - r.left) + 'px';
+  joyBase.style.top = (e.clientY - r.top) + 'px';
+  joyBase.style.display = 'block';
+  try { moverEl.setPointerCapture(e.pointerId); } catch (err) {}
+  moverJoy(e);
+});
+moverEl.addEventListener('pointermove', e => { if (e.pointerId === joyId) moverJoy(e); });
+const soltarJoy = e => {
+  if (e.pointerId !== joyId) return;
+  joyId = null; toque.jx = 0; toque.jy = 0;
+  joyBase.style.display = 'none';
+};
+moverEl.addEventListener('pointerup', soltarJoy);
+moverEl.addEventListener('pointercancel', soltarJoy);
+
+// Olhar (metade direita): arrastar gira a câmera
+const olharEl = $('toqueOlhar');
+let olharId = null, olharUlt = null;
+olharEl.addEventListener('pointerdown', e => {
+  if (olharId !== null) return;
+  olharId = e.pointerId;
+  olharUlt = { x: e.clientX, y: e.clientY };
+  try { olharEl.setPointerCapture(e.pointerId); } catch (err) {}
+});
+olharEl.addEventListener('pointermove', e => {
+  if (e.pointerId !== olharId || !olharUlt) return;
+  const dx = e.clientX - olharUlt.x, dy = e.clientY - olharUlt.y;
+  olharUlt = { x: e.clientX, y: e.clientY };
+  if (!P || !P.ativa || P.pausada || P.mapaAberto || !P.jogadorVivo) return;
+  P.jog.yaw -= dx * 0.0042;
+  P.jog.pitch = Math.max(-0.5, Math.min(0.6, P.jog.pitch - dy * 0.0042));
+});
+const soltarOlhar = e => { if (e.pointerId === olharId) { olharId = null; olharUlt = null; } };
+olharEl.addEventListener('pointerup', soltarOlhar);
+olharEl.addEventListener('pointercancel', soltarOlhar);
+
+// Botões: atirar (segurar), pular, recarregar e pausa
+function botaoToque(id, aoApertar, aoSoltar) {
+  const el = $(id);
+  el.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    aoApertar();
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  if (aoSoltar) {
+    el.addEventListener('pointerup', aoSoltar);
+    el.addEventListener('pointercancel', aoSoltar);
+  }
+}
+botaoToque('btnAtirar',
+  () => { if (P && P.ativa && !P.pausada && !P.mapaAberto && P.jogadorVivo) P.atirando = true; },
+  () => { if (P) P.atirando = false; });
+botaoToque('btnPular', () => { toque.pular = true; });
+botaoToque('btnRecarregar', () => { toque.recarregar = true; });
+botaoToque('btnPausaToque', () => togglePausa());
+
+// ======================= ADMIN =======================
+let adminOk = false;
+function abrirAdmin() { adminOk = false; mostrarTela('admin'); }
+function entrarAdmin() {
+  const v = ($('senhaAdmin').value || '').trim().toUpperCase();
+  if (v === SENHA_ADMIN) { adminOk = true; renderAdmin(); }
+  else $('erroAdmin').style.display = 'block';
+}
+function renderAdmin() {
+  const el = $('adminConteudo');
+  if (!adminOk) {
+    el.innerHTML = `
+      <p class="sub">Digite a senha para entrar.</p>
+      <div class="linha" style="margin-top:12px">
+        <input type="password" id="senhaAdmin" autocomplete="off" style="flex:1;min-width:160px">
+        <button class="botao" onclick="entrarAdmin()">Entrar</button>
+      </div>
+      <p id="erroAdmin" style="color:#ffb3b3;margin:10px 0 0;display:none">Senha errada.</p>`;
+    $('senhaAdmin').addEventListener('keydown', e => { if (e.key === 'Enter') entrarAdmin(); });
+    setTimeout(() => { const i = $('senhaAdmin'); if (i) i.focus(); }, 30);
+    return;
+  }
+  const modo = getModoToque();
+  el.innerHTML = `
+    <div class="resumo">Diamantes: <b>${sv.diamantes}</b> · Nível: <b>${sv.nivel}</b> · Vitórias: <b>${sv.vitorias}</b></div>
+    <h2 style="margin-top:16px">Recursos</h2>
+    <div class="linha">
+      <button class="botao" onclick="adminDarDiamantes(1000)">+1000 diamantes</button>
+      <button class="botao sec" onclick="adminDesbloquearTudo()">Desbloquear todas as skins</button>
+    </div>
+    <h2 style="margin-top:16px">Nível</h2>
+    <div class="linha">
+      <input type="number" id="adminNivel" min="1" max="99" value="${sv.nivel}" style="width:110px">
+      <button class="botao sec" onclick="adminDefinirNivel()">Definir nível</button>
+    </div>
+    <h2 style="margin-top:16px">Controles de celular</h2>
+    <div class="linha">
+      <button class="opc ${modo === 'automatico' ? 'sel' : ''}" onclick="adminModoToque('automatico')">Automático</button>
+      <button class="opc ${modo === 'ligado' ? 'sel' : ''}" onclick="adminModoToque('ligado')">Ligado</button>
+      <button class="opc ${modo === 'desligado' ? 'sel' : ''}" onclick="adminModoToque('desligado')">Desligado</button>
+    </div>
+    <p class="sub">"Ligado" mostra os botões de celular no computador. No PC, arraste com o mouse na metade direita da tela para olhar.</p>
+    <h2 style="margin-top:16px">Progresso</h2>
+    <button class="botao sec" id="btnZerar" onclick="adminZerar()">Zerar progresso</button>`;
+}
+function adminDarDiamantes(n) { sv.diamantes += n; salvarSave(); renderAdmin(); }
+function adminDesbloquearTudo() {
+  sv.personagensDono = Object.keys(PERSONAGENS);
+  sv.roupasDono = Object.keys(ROUPAS);
+  sv.armasDono = Object.keys(ARMAS);
+  salvarSave(); renderAdmin();
+}
+function adminDefinirNivel() {
+  const n = Math.max(1, Math.min(99, parseInt($('adminNivel').value, 10) || 1));
+  sv.nivel = n; sv.xp = 0; salvarSave(); renderAdmin();
+}
+function adminModoToque(m) {
+  try { localStorage.setItem(CHAVE_TOQUE, m === 'ligado' ? '1' : m === 'desligado' ? '0' : ''); } catch (e) {}
+  aplicarModoToque(); renderAdmin();
+}
+function adminZerar() {
+  const b = $('btnZerar');
+  if (b.dataset.conf !== '1') { b.dataset.conf = '1'; b.textContent = 'Toque de novo para confirmar'; return; }
+  sv = novoSave(); salvarSave();
+  $('nomeInput').value = sv.nome;
+  renderAdmin();
 }
 
 // ======================= ENTRADA =======================
@@ -1962,6 +2182,7 @@ if (typeof THREE !== 'undefined') {
 } else {
   $('erroMotor').classList.remove('oculto');
 }
+aplicarModoToque();
 mostrarTela('menu');
 </script>
 </body>
