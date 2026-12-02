@@ -138,17 +138,13 @@
     <div class="topo">
       <div>
         <h1 style="font-size:30px">Super Bloco Fire 2</h1>
-        <div class="sub">Entre ou crie sua conta. Seu progresso fica salvo na nuvem.</div>
+        <div class="sub">Escolha seu nome de jogador e entre. Sem senha.</div>
       </div>
     </div>
     <div style="display:flex;flex-direction:column;gap:10px;margin-top:18px;max-width:360px">
-      <input type="text" id="loginNome" class="oculto" maxlength="16" placeholder="Nome de jogador (3 a 16 letras, números ou _)" style="padding:10px;border-radius:10px">
-      <input type="email" id="loginEmail" placeholder="E-mail" style="padding:10px;border-radius:10px">
-      <input type="password" id="loginSenha" placeholder="Senha (mínimo 6 caracteres)" style="padding:10px;border-radius:10px">
-      <div class="linha" style="gap:10px">
-        <button class="botao" onclick="enviarLogin()">Entrar</button>
-        <button class="botao sec" id="btnAlternar" onclick="alternarCadastro()">Criar conta</button>
-      </div>
+      <input type="text" id="loginNome" maxlength="16" placeholder="Nome de jogador (3 a 16 letras, números ou _)" style="padding:10px;border-radius:10px">
+      <button class="botao" onclick="entrarSemSenha()">Entrar</button>
+      <div class="sub" style="font-size:12px">Sem senha: a conta fica salva neste aparelho. Se trocar de aparelho ou limpar o navegador, ela não volta.</div>
       <div id="loginMsg" style="color:#ffb3b3;min-height:20px"></div>
     </div>
   </div>
@@ -2128,7 +2124,7 @@ function voltarMenu() {
 // ======================= CONTA (SUPABASE) =======================
 const SUPA_URL = 'https://cecwxjoorivcgkhpwbet.supabase.co';
 const SUPA_CHAVE = 'sb_publishable_tgU9z6azxSwbvcRfdiTCqg_7e7Aq554';
-let supa = null, perfilId = null, modoCadastro = false;
+let supa = null, perfilId = null;
 
 function iniciarConta() {
   if (!window.supabase) return false;
@@ -2159,48 +2155,32 @@ async function carregarConta() {
   return true;
 }
 
-function traduzirErroConta(e) {
-  const t = (e && e.message) || '';
-  if (/Invalid login/i.test(t)) return 'E-mail ou senha errados.';
-  if (/already registered/i.test(t)) return 'Esse e-mail já tem conta. Entre com ela.';
-  if (/Email not confirmed/i.test(t)) return 'Confirme o e-mail antes de entrar.';
-  if (/Database error saving/i.test(t)) return 'Não deu para criar a conta. Esse nome de jogador pode já estar em uso.';
-  return 'Não deu certo: ' + t;
-}
-
-async function enviarLogin() {
+// Sem senha: conta anônima presa ao aparelho, com o nome de jogador salvo no perfil
+async function entrarSemSenha() {
   const msg = $('loginMsg');
   msg.textContent = '';
   if (!supa) { msg.textContent = 'Sem conexão com o servidor de contas. Verifique a internet e recarregue.'; return; }
-  const email = $('loginEmail').value.trim(), senha = $('loginSenha').value;
-  if (!email || senha.length < 6) { msg.textContent = 'Informe o e-mail e uma senha com pelo menos 6 caracteres.'; return; }
+  const nome = $('loginNome').value.trim();
+  if (!/^[A-Za-z0-9_]{3,16}$/.test(nome)) { msg.textContent = 'Nome de jogador: de 3 a 16 letras, números ou _.'; return; }
   try {
-    if (modoCadastro) {
-      const nome = $('loginNome').value.trim();
-      if (!/^[A-Za-z0-9_]{3,16}$/.test(nome)) { msg.textContent = 'Nome de jogador: de 3 a 16 letras, números ou _.'; return; }
-      const { data, error } = await supa.auth.signUp({ email, password: senha, options: { data: { nome } } });
-      if (error) throw error;
-      if (!data.session) { msg.textContent = 'Conta criada. Confirme o e-mail que chegou e depois entre.'; return; }
-    } else {
-      const { error } = await supa.auth.signInWithPassword({ email, password: senha });
-      if (error) throw error;
-    }
+    const { error } = await supa.auth.signInAnonymously({ options: { data: { nome } } });
+    if (error) throw error;
     await carregarConta();
-    $('loginSenha').value = '';
     mostrarTela('menu');
   } catch (e) {
     msg.textContent = traduzirErroConta(e);
   }
 }
 
-function alternarCadastro() {
-  modoCadastro = !modoCadastro;
-  $('loginNome').classList.toggle('oculto', !modoCadastro);
-  $('btnAlternar').textContent = modoCadastro ? 'Já tenho conta' : 'Criar conta';
-  $('loginMsg').textContent = '';
+function traduzirErroConta(e) {
+  const t = (e && e.message) || '';
+  if (/anonymous/i.test(t)) return 'O login sem senha ainda não está ligado no Supabase: ative "Allow anonymous sign-ins" em Authentication.';
+  if (/Database error saving/i.test(t)) return 'Esse nome de jogador já está em uso. Escolha outro.';
+  return 'Não deu certo: ' + t;
 }
 
 async function sairDaConta() {
+  if (!confirm('Sair apaga o acesso desta conta neste aparelho. Sem senha, ela não volta. Sair mesmo?')) return;
   if (supa) await supa.auth.signOut();
   perfilId = null;
   mostrarTela('login');
