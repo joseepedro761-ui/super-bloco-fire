@@ -100,6 +100,23 @@
     font-weight: 700; background: rgba(255,255,255,.18); border-radius: 12px; padding: 8px 14px; cursor: pointer;
   }
   .panelRow input { width: 20px; height: 20px; }
+  .sub { font-size: 13px; font-weight: 800; opacity: .92; margin-top: 4px; }
+  .novBox {
+    width: min(360px, 100%); display: flex; flex-direction: column; align-items: center; gap: 12px;
+    background: rgba(20,50,100,.62); border: 2px solid rgba(255,255,255,.4); border-radius: 22px; padding: 20px 18px;
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  }
+  .novTag {
+    font-size: 12px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase;
+    background: #ff6b6b; color: #fff; border-radius: 999px; padding: 4px 12px; text-shadow: none;
+  }
+  .novList { margin: 0; padding: 0; list-style: none; width: 100%; display: flex; flex-direction: column; gap: 8px; text-align: left; font-size: 15px; line-height: 1.4; font-weight: 600; }
+  .novList li { background: rgba(255,255,255,.14); border-radius: 12px; padding: 8px 12px; }
+  .seg {
+    font: inherit; font-weight: 800; font-size: 15px; color: #fff; cursor: pointer;
+    background: rgba(255,255,255,.18); border: 2px solid rgba(255,255,255,.6); border-radius: 999px; padding: 9px 18px;
+  }
+  .seg.on { background: #ffd23f; color: #4a2e00; border-color: #ffd23f; }
   #accName { font-weight: 800; font-size: 16px; background: rgba(255,255,255,.22); border-radius: 999px; padding: 6px 16px; }
   #stats {
     font-size: 15px; line-height: 1.6; background: rgba(255,255,255,.18);
@@ -150,6 +167,14 @@
 <div id="settings" class="ov hidden">
   <div id="setMain" class="box">
     <h2>Configurações</h2>
+    <div class="sub">Modo de jogo</div>
+    <div class="row">
+      <button class="seg" id="modeCoins">Com moedas</button>
+      <button class="seg" id="modeNormal">Normal</button>
+    </div>
+    <div class="sub">Contador de tempo</div>
+    <label class="panelRow"><span>Mostrar no modo com moedas</span><input type="checkbox" id="tmCoins"></label>
+    <label class="panelRow"><span>Mostrar no modo normal</span><input type="checkbox" id="tmNormal"></label>
     <button class="menuBtn" id="panelBtn">Painel do dono</button>
     <button class="small" id="setBack">Voltar</button>
   </div>
@@ -184,6 +209,21 @@
   <button class="small" id="tomenu">Trocar skin</button>
 </div>
 
+<div id="novidades" class="ov hidden">
+  <div class="novBox">
+    <div class="novTag">Atualização 1</div>
+    <h2>Primeira atualização</h2>
+    <ul class="novList">
+      <li><b>Modo normal:</b> sem moedas, estilo Subway Surfers.</li>
+      <li><b>Contador:</b> agora dá pra esconder o tempo em cada modo, em Configurações.</li>
+      <li><b>Personagens:</b> contorno de desenho, joelhos que dobram e rosto.</li>
+      <li><b>Vitrine de skins:</b> prévia no personagem, setas e deslizar pra trocar.</li>
+      <li><b>Skin equipada:</b> continua selecionada quando você volta ao jogo.</li>
+    </ul>
+    <button class="big" id="novOk">Bora jogar</button>
+  </div>
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -197,6 +237,8 @@ const ADMIN_USER = 'Josézinho do Grau';
 const ADMIN_PASS = '10123';
 const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim().replace(/\s+/g, ' ');
 
+const PATCH_ATUAL = 'atualizacao-1'; // troque quando sair uma nova atualização pra mostrar a tela de novidades de novo
+
 const LANE_W = 2.2, TILE_LEN = 8, TILE_N = 14, SPAWN_Z = -70;
 const V0 = 9.4, GRAV = 20, SLIDE_DUR = 0.6, LEAN_DUR = 0.22, LEAN_AMP = 0.35;
 
@@ -208,6 +250,10 @@ const store = {
 let freeMap = Object.assign({ gaucho: false, jesus: false, noel: true, alien: true, cara27: true }, store.get('tt-free', {}));
 let stats = Object.assign({ runs: 0, best: 0, halos: 0, distance: 0 }, store.get('tt-stats', {}));
 let adminOn = false; // só existe enquanto a página está aberta (quem recarrega precisa entrar de novo)
+
+// modo de jogo: 'coins' (com moedas, o tempo para na primeira moeda) ou 'normal' (sem moedas, estilo Subway Surfers)
+let mode = store.get('tt-mode', 'coins') === 'normal' ? 'normal' : 'coins';
+let showTimer = Object.assign({ coins: true, normal: true }, store.get('tt-timer', {}));
 
 // Papai Noel vai até 31/12/2026; Cara do 27 libera em 01/01/2027 (horário do navegador)
 const NEW_YEAR_2027 = new Date(2027, 0, 1).getTime();
@@ -606,8 +652,8 @@ function spawnPattern() {
     const kind = Math.random() < 0.5 ? 'bloco' : 'viga';
     placeObj(kind === 'bloco' ? makeBloco() : makeViga(), kind, lanes[i], SPAWN_Z);
   }
-  if (Math.random() < 0.8) {
-    // linha reta de moedas na faixa livre
+  if (mode === 'coins' && Math.random() < 0.8) {
+    // linha reta de moedas na faixa livre (só no modo com moedas)
     const ln = lanes[n];
     for (let i = 0; i < 5; i++) {
       placeObj(makeCoin(), 'moeda', ln, SPAWN_Z - 2 - i * 1.5, 0.9);
@@ -744,8 +790,10 @@ function scrollWorld(step) {
 function refreshHUD() {
   $('hScore').textContent = 'Pontos ' + score();
   $('hHalos').textContent = 'Moedas ' + halos;
+  $('hHalos').classList.toggle('hidden', mode !== 'coins');
   $('hTime').textContent = 'Tempo ' + fmtTime(runTime);
   $('hTime').classList.toggle('frozen', timerStopped);
+  $('hTime').classList.toggle('hidden', !showTimer[mode]);
   $('hBest').textContent = Math.max(stats.best, score());
 }
 
@@ -756,7 +804,11 @@ function gameOver() {
   stats.halos += halos;
   stats.distance += Math.floor(distance);
   store.set('tt-stats', stats);
-  $('overText').innerHTML = `Pontos: <b>${s}</b><br>Moedas: <b>${halos}</b><br>Tempo: <b>${fmtTime(runTime)}</b><br>Recorde: <b>${stats.best}</b>`;
+  const linhas = [`Pontos: <b>${s}</b>`];
+  if (mode === 'coins') linhas.push(`Moedas: <b>${halos}</b>`);
+  if (showTimer[mode]) linhas.push(`Tempo: <b>${fmtTime(runTime)}</b>`);
+  linhas.push(`Recorde: <b>${stats.best}</b>`);
+  $('overText').innerHTML = linhas.join('<br>');
   go('over');
 }
 
@@ -854,15 +906,13 @@ function go(s) {
   $('over').classList.toggle('hidden', s !== 'over');
   $('hud').classList.toggle('hidden', s !== 'play');
   $('best').classList.toggle('hidden', s !== 'play');
-  if (s === 'menu') {
-    $('menuSkin').textContent = 'Skin: ' + SKIN_NAMES[skin];
-  }
+  if (s === 'menu') menuLabel();
   if (s === 'skins') {
     browseKey = skin;
     renderSkins();
     $('skinMsg').textContent = '';
   }
-  if (s === 'settings') showSettingsPart('set');
+  if (s === 'settings') { showSettingsPart('set'); renderCfg(); }
 }
 
 /* ---------- vitrine de skins ---------- */
@@ -941,6 +991,25 @@ function equipBrowsed() {
   renderSkins();
 }
 
+/* ---------- modo de jogo e contador ---------- */
+function menuLabel() {
+  $('menuSkin').textContent = 'Skin: ' + SKIN_NAMES[skin] + ' · ' + (mode === 'coins' ? 'Modo com moedas' : 'Modo normal');
+}
+
+function setMode(m) {
+  mode = m;
+  store.set('tt-mode', mode);
+  menuLabel();
+  renderCfg();
+}
+
+function renderCfg() {
+  $('modeCoins').classList.toggle('on', mode === 'coins');
+  $('modeNormal').classList.toggle('on', mode === 'normal');
+  $('tmCoins').checked = !!showTimer.coins;
+  $('tmNormal').checked = !!showTimer.normal;
+}
+
 function showSettingsPart(part) {
   $('setMain').classList.toggle('hidden', part !== 'set');
   $('loginBox').classList.toggle('hidden', part !== 'login');
@@ -988,6 +1057,7 @@ function renderPanel() {
 const KEYS = { ArrowLeft: 'L', KeyA: 'L', ArrowRight: 'R', KeyD: 'R', ArrowUp: 'J', KeyW: 'J', Space: 'J', ArrowDown: 'D', KeyS: 'D' };
 addEventListener('keydown', e => {
   if (e.target && e.target.tagName === 'INPUT') return;
+  if (!$('novidades').classList.contains('hidden')) return; // enquanto a tela de novidades está aberta, o teclado não controla o jogo
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
   if (e.repeat) return;
   if (state === 'skins') {
@@ -1068,6 +1138,14 @@ bind('resetBest', () => {
   renderPanel();
   refreshHUD();
 });
+bind('novOk', () => {
+  store.set('tt-patch', PATCH_ATUAL);
+  $('novidades').classList.add('hidden');
+});
+bind('modeCoins', () => setMode('coins'));
+bind('modeNormal', () => setMode('normal'));
+$('tmCoins').addEventListener('change', e => { showTimer.coins = e.target.checked; store.set('tt-timer', showTimer); });
+$('tmNormal').addEventListener('change', e => { showTimer.normal = e.target.checked; store.set('tt-timer', showTimer); });
 $('pwd').addEventListener('keydown', e => { if (e.key === 'Enter') tryLogin(); });
 
 /* ---------- loop ---------- */
@@ -1088,6 +1166,8 @@ setSkin(Math.max(0, SKIN_KEYS.indexOf(store.get('tt-skin', 'noel'))));
 ensureUsableSkin();
 go('menu');
 refreshHUD();
+// tela de novidades: aparece uma vez por atualização
+if (store.get('tt-patch', '') !== PATCH_ATUAL) $('novidades').classList.remove('hidden');
 requestAnimationFrame(frame);
 </script>
 </body>
