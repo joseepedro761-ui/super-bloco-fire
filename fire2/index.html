@@ -151,6 +151,24 @@
   </div>
 </div>
 
+<div id="conta" class="tela oculto">
+  <div class="painel">
+    <div class="topo">
+      <div>
+        <h1 style="font-size:30px">Minha conta</h1>
+        <div class="sub" id="contaEmail"></div>
+      </div>
+      <button class="botao sec" onclick="mostrarTela('menu')">Voltar</button>
+    </div>
+    <h2 style="margin-top:16px">Seu nome de jogador</h2>
+    <div class="linha" style="margin-top:8px;gap:10px">
+      <input type="text" id="contaNome" maxlength="16" placeholder="Ex.: Zeca_99" style="padding:10px;border-radius:10px">
+      <button class="botao" onclick="salvarNomeConta()">Salvar nome</button>
+    </div>
+    <p class="sub" style="margin-top:10px">De 3 a 16 letras, números ou _. Precisa ser um nome que ainda ninguém usa.</p>
+    <p id="contaMsg" style="margin-top:12px"></p>
+  </div>
+</div>
 <div id="amigos" class="tela oculto">
   <div class="painel">
     <div class="topo">
@@ -214,6 +232,7 @@
       <button class="botao sec" onclick="abrirAdmin()">Admin</button>
       <button class="botao sec" onclick="mostrarTela('amigos')">Amigos</button>
       <button class="botao sec" onclick="mostrarTela('online')">Online</button>
+      <button class="botao sec" onclick="mostrarTela('conta')">Conta</button>
       <button class="botao sec" onclick="sairDaConta()">Sair da conta</button>
     </div>
     <p class="sub" style="margin-top:20px;font-size:12px">Controles: WASD move · Espaço pula (duas vezes no ar) · Q dá dash · Shift corre · Mouse mira · Clique esquerdo atira (segure para rajada) · R recarrega · P pausa · M abre o mapa. Se o mouse não travar, segure o clique direito e arraste para girar a câmera. No celular, use o botão Mapa e arraste com o dedo.</p>
@@ -627,7 +646,7 @@ let acertoTimer = null;
 let sol = null;
 let lojaAba = 'personagem';
 let telaAtualId = 'menu', telaAnterior = 'menu';
-const TELAS_MENU = ['login', 'menu', 'jogar', 'skins', 'loja', 'admin', 'lobby', 'passe', 'amigos', 'online'];
+const TELAS_MENU = ['login', 'menu', 'jogar', 'skins', 'loja', 'admin', 'lobby', 'passe', 'amigos', 'online', 'conta'];
 let mapaView = { cx: 0, cz: 0, escala: 4 };
 
 // ======================= TERRENO =======================
@@ -2143,7 +2162,7 @@ function voltarMenu() {
 // ======================= CONTA (SUPABASE) =======================
 const SUPA_URL = 'https://cecwxjoorivcgkhpwbet.supabase.co';
 const SUPA_CHAVE = 'sb_publishable_tgU9z6azxSwbvcRfdiTCqg_7e7Aq554';
-let supa = null, perfilId = null;
+let supa = null, perfilId = null, perfilEmail = '';
 
 function iniciarConta() {
   if (!window.supabase) return false;
@@ -2164,6 +2183,7 @@ async function carregarConta() {
   const p = rp.data, inv = ri.data;
   const dono = t => inv.filter(i => i.tipo === t).map(i => i.item_id);
   perfilId = uid;
+  perfilEmail = session.user.email || '';
   sv.nome = p.nome; sv.moedas = p.moedas; sv.nivel = p.nivel; sv.xp = p.xp;
   sv.personagem = p.skin_personagem; sv.roupa = p.skin_roupa; sv.arma = p.skin_arma;
   sv.personagensDono = dono('personagem'); sv.roupasDono = dono('roupa');
@@ -2201,7 +2221,7 @@ function traduzirErroConta(e) {
 async function sairDaConta() {
   if (!confirm('Sair desta conta? Para voltar, entre com o mesmo e-mail.')) return;
   if (supa) await supa.auth.signOut();
-  perfilId = null;
+  perfilId = null; perfilEmail = '';
   mostrarTela('login');
 }
 
@@ -2592,6 +2612,7 @@ function redesenhar() {
   else if (telaAtualId === 'passe') renderPasse();
   else if (telaAtualId === 'amigos') carregarAmigos();
   else if (telaAtualId === 'online') renderOnline();
+  else if (telaAtualId === 'conta') renderConta();
 }
 
 function voltarDaLoja() {
@@ -3238,6 +3259,32 @@ $('nomeInput').addEventListener('change', async () => {
   sv.nome = novo;
   salvarSave();
 });
+
+
+// ======================= MINHA CONTA: nome de jogador =======================
+function renderConta() {
+  $('contaNome').value = sv.nome;
+  $('contaEmail').textContent = perfilEmail ? 'Conta: ' + perfilEmail : '';
+  $('contaMsg').textContent = sv.nome === 'Jogador' ? 'Escolha seu nome de jogador. Ele aparece para os amigos e nas partidas online.' : '';
+}
+
+async function salvarNomeConta() {
+  const msg = $('contaMsg');
+  const novo = $('contaNome').value.trim();
+  if (!/^[A-Za-z0-9_]{3,16}$/.test(novo)) { msg.textContent = 'O nome precisa ter de 3 a 16 letras, números ou _.'; return; }
+  if (novo === sv.nome) { msg.textContent = 'Esse já é o seu nome.'; return; }
+  if (!supa || !perfilId) { msg.textContent = 'Entre na sua conta para salvar o nome.'; return; }
+  msg.textContent = 'Salvando...';
+  const { error } = await supa.from('profiles').update({ nome: novo }).eq('id', perfilId);
+  if (error) {
+    msg.textContent = /duplicate|unique|already|em uso/i.test(error.message || '') ? 'Esse nome já está em uso. Escolha outro.' : 'Não deu para salvar: ' + error.message;
+    return;
+  }
+  sv.nome = novo;
+  $('nomeInput').value = novo;
+  salvarSave();
+  msg.textContent = 'Nome salvo: ' + novo;
+}
 
 if (typeof THREE !== 'undefined') {
   iniciarMotor();

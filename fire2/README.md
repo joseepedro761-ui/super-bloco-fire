@@ -4,6 +4,7 @@ Segundo jogo da série: conta, loja, amigos, skins em 3D que giram ao arrastar, 
 
 ## Como jogar
 1. Digite seu e-mail e clique em Entrar. Você recebe um link no e-mail: clique nele e pronto. Sem senha.
+   Para escolher seu nome de jogador, no menu clique em **Conta**.
 2. Para jogar com amigos: no menu, clique em **Online**, crie uma sala e mande o código.
 3. Quem criou a sala é o host: escolhe o modo (1v1 a 20v20) e o mapa, e clica em **Começar partida**.
 4. Controles: WASD move, Espaço pula (e pula mais uma vez no ar), Q dá dash (recarga de 3 segundos). No celular, use os botões Pular e Dash.
