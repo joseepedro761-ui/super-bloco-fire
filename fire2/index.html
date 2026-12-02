@@ -138,13 +138,18 @@
     <div class="topo">
       <div>
         <h1 style="font-size:30px">Super Bloco Fire 2</h1>
-        <div class="sub">Escolha seu nome de jogador e entre. Sem senha.</div>
+        <div class="sub">Entre com seu e-mail. Sem senha.</div>
       </div>
     </div>
     <div style="display:flex;flex-direction:column;gap:10px;margin-top:18px;max-width:360px">
-      <input type="text" id="loginNome" maxlength="16" placeholder="Nome de jogador (3 a 16 letras, números ou _)" style="padding:10px;border-radius:10px">
-      <button class="botao" onclick="entrarSemSenha()">Entrar</button>
-      <div class="sub" style="font-size:12px">Sem senha: a conta fica salva neste aparelho. Se trocar de aparelho ou limpar o navegador, ela não volta.</div>
+      <input type="email" id="loginEmail" placeholder="Seu e-mail" style="padding:10px;border-radius:10px">
+      <input type="text" id="loginNome" maxlength="16" placeholder="Nome de jogador (só para conta nova)" style="padding:10px;border-radius:10px">
+      <button class="botao" id="btnEnviarCodigo" onclick="enviarCodigoEmail()">Enviar código</button>
+      <div id="blocoCodigo" class="oculto" style="flex-direction:column;gap:10px">
+        <input type="text" id="loginCodigo" inputmode="numeric" maxlength="6" placeholder="Código de 6 números" style="padding:10px;border-radius:10px">
+        <button class="botao" onclick="confirmarCodigoEmail()">Entrar</button>
+      </div>
+      <div class="sub" style="font-size:12px">Sem senha: mandamos um código para o seu e-mail. A conta fica disponível em qualquer aparelho.</div>
       <div id="loginMsg" style="color:#ffb3b3;min-height:20px"></div>
     </div>
   </div>
@@ -2155,17 +2160,38 @@ async function carregarConta() {
   return true;
 }
 
-// Sem senha: conta anônima presa ao aparelho, com o nome de jogador salvo no perfil
-async function entrarSemSenha() {
+// Sem senha: o jogo manda um código de 6 números para o e-mail e a conta fica disponível em qualquer aparelho
+let emailLogin = '';
+
+async function enviarCodigoEmail() {
   const msg = $('loginMsg');
   msg.textContent = '';
   if (!supa) { msg.textContent = 'Sem conexão com o servidor de contas. Verifique a internet e recarregue.'; return; }
+  const email = $('loginEmail').value.trim().toLowerCase();
   const nome = $('loginNome').value.trim();
-  if (!/^[A-Za-z0-9_]{3,16}$/.test(nome)) { msg.textContent = 'Nome de jogador: de 3 a 16 letras, números ou _.'; return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = 'Digite um e-mail válido.'; return; }
+  if (nome && !/^[A-Za-z0-9_]{3,16}$/.test(nome)) { msg.textContent = 'Nome de jogador: de 3 a 16 letras, números ou _.'; return; }
   try {
-    const { error } = await supa.auth.signInAnonymously({ options: { data: { nome } } });
+    const { error } = await supa.auth.signInWithOtp({ email, options: { shouldCreateUser: true, data: nome ? { nome } : {} } });
+    if (error) throw error;
+    emailLogin = email;
+    $('blocoCodigo').classList.remove('oculto');
+    msg.textContent = 'Código enviado para ' + email + '. Confira a caixa de entrada e o spam.';
+  } catch (e) {
+    msg.textContent = traduzirErroConta(e);
+  }
+}
+
+async function confirmarCodigoEmail() {
+  const msg = $('loginMsg');
+  msg.textContent = '';
+  const codigo = $('loginCodigo').value.trim();
+  if (!/^\d{6}$/.test(codigo)) { msg.textContent = 'O código tem 6 números.'; return; }
+  try {
+    const { error } = await supa.auth.verifyOtp({ email: emailLogin, token: codigo, type: 'email' });
     if (error) throw error;
     await carregarConta();
+    $('loginCodigo').value = '';
     mostrarTela('menu');
   } catch (e) {
     msg.textContent = traduzirErroConta(e);
@@ -2174,13 +2200,15 @@ async function entrarSemSenha() {
 
 function traduzirErroConta(e) {
   const t = (e && e.message) || '';
-  if (/anonymous/i.test(t)) return 'O login sem senha ainda não está ligado no Supabase: ative "Allow anonymous sign-ins" em Authentication.';
+  if (/rate limit|over_email_send_rate_limit|too many|seconds/i.test(t)) return 'Muitos códigos pedidos. Espere um pouco e tente de novo.';
+  if (/expired|otp|token/i.test(t)) return 'Código errado ou vencido. Peça um novo código.';
   if (/Database error saving/i.test(t)) return 'Esse nome de jogador já está em uso. Escolha outro.';
+  if (/invalid.*email|email address/i.test(t)) return 'E-mail inválido.';
   return 'Não deu certo: ' + t;
 }
 
 async function sairDaConta() {
-  if (!confirm('Sair apaga o acesso desta conta neste aparelho. Sem senha, ela não volta. Sair mesmo?')) return;
+  if (!confirm('Sair desta conta? Para voltar, entre com o mesmo e-mail.')) return;
   if (supa) await supa.auth.signOut();
   perfilId = null;
   mostrarTela('login');
