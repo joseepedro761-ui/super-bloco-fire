@@ -8,7 +8,7 @@ Segundo jogo da série: conta, loja, inventário, amigos, skins em 3D que giram 
 2. Para jogar com amigos: no menu, clique em **Online**, crie uma sala e mande o código.
 3. Quem criou a sala é o host: escolhe o modo (1v1 a 20v20) e o mapa, e clica em **Começar partida**.
 4. Nas partidas, todos têm o mesmo visual (o Rex, roupa azul, arma padrão). As skins aparecem no lobby e na loja. Nas partidas por equipe, a cor do time (azul ou vermelho) continua para diferenciar aliados e inimigos.
-5. Controles: WASD move, Espaço pula (e pula mais uma vez no ar), Q dá dash (recarga de 3 segundos). No celular, use os botões Pular e Dash.
+5. Controles: WASD move, Espaço pula (e pula mais uma vez no ar), Q dá dash (recarga de 3 segundos). V (ou o botão "1ª pessoa" no topo da tela) troca entre primeira e terceira pessoa. No celular, use os botões Pular e Dash.
 
 ## Supabase
 O jogo usa um projeto do Supabase (região São Paulo) para contas, inventário, loja, amizades e a sala online (Realtime).

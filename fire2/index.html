@@ -245,7 +245,7 @@
       <button class="botao sec" onclick="mostrarTela('conta')">Conta</button>
       <button class="botao sec" onclick="sairDaConta()">Sair da conta</button>
     </div>
-    <p class="sub" style="margin-top:20px;font-size:12px">Controles: WASD move · Espaço pula (duas vezes no ar) · Q dá dash · Shift corre · Mouse mira · Clique esquerdo atira (segure para rajada) · R recarrega · P pausa · M abre o mapa. Se o mouse não travar, segure o clique direito e arraste para girar a câmera. No celular, use o botão Mapa e arraste com o dedo.</p>
+    <p class="sub" style="margin-top:20px;font-size:12px">Controles: WASD move · Espaço pula (duas vezes no ar) · Q dá dash · V troca 1ª/3ª pessoa · Shift corre · Mouse mira · Clique esquerdo atira (segure para rajada) · R recarrega · P pausa · M abre o mapa. Se o mouse não travar, segure o clique direito e arraste para girar a câmera. No celular, use o botão Mapa e arraste com o dedo.</p>
   </div>
 </div>
 
@@ -402,6 +402,7 @@
     <div class="pilula" id="pilAbates">Abates: <b id="abates">0</b></div>
     <div class="pilula" id="zonaTxt">Zona</div>
     <button class="pilula btn-hud" id="btnMapa" onclick="abrirMapa()">Mapa (M)</button>
+    <button class="pilula btn-hud" id="btnVisao" onclick="trocarVisao()">1ª pessoa (V)</button>
   </div>
   <div id="aviso" class="pilula">Fora da zona!</div>
   <div id="feed" style="position:absolute;top:12px;right:14px;text-align:right"></div>
@@ -995,6 +996,7 @@ function construirCidade() {
 
 function construirMundo() {
   cena = new THREE.Scene();
+  cena.add(camera);
   cena.background = new THREE.Color(mapa.fundo);
   cena.fog = new THREE.Fog(mapa.fundo, mapa.tam * 0.5, mapa.tam * 1.2);
   cena.add(new THREE.HemisphereLight(0xffffff, 0x3a4a5a, 0.9));
@@ -1404,6 +1406,7 @@ function textoZona() {
 // formatoOnline: formato da sala (partida online por equipe). Sem ele, usa o formato salvo (só offline).
 function iniciarPartida(formatoOnline) {
   if (typeof THREE === 'undefined' || !renderer) return;
+  atualizarBotaoVisao();
   const classe = classeEfetiva();
   const modo = modoEfetivo();
   const formato = formatoOnline && FORMATOS[formatoOnline] ? formatoOnline
@@ -1436,6 +1439,7 @@ function iniciarPartida(formatoOnline) {
 
   limparEmojis();
   jogador = criarPersonagem(opcoesJogador(classe));
+  criarArmaPrimeiraPessoa(opcoesJogador(classe).arma);
   bots = []; // sem bots: as partidas não têm adversários
 
   $('feed').innerHTML = '';
@@ -1638,6 +1642,11 @@ function animarArma(dt) {
   const recarregando = P.recarregando > 0;
   const alvo = P.recuo * 0.22 + (recarregando ? -0.5 : 0);
   arma.rotation.x += (alvo - arma.rotation.x) * Math.min(1, dt * 14);
+  if (armaFP) {
+    const b = armaFP.userData.base;
+    armaFP.position.set(b.x, b.y - (recarregando ? 0.18 : 0), b.z + P.recuo * 0.08);
+    armaFP.rotation.x = arma.rotation.x * 0.6;
+  }
   P.flashT = Math.max(0, (P.flashT || 0) - dt);
   flash.visible = P.flashT > 0;
 }
@@ -1833,11 +1842,52 @@ function alvoCamera() {
   return { x: b.x, y: b.grupo.position.y, z: b.z, yaw: b.rot, pitch: 0.12 };
 }
 
+let armaFP = null;
+function criarArmaPrimeiraPessoa(corArma) {
+  if (armaFP && armaFP.parent) armaFP.parent.remove(armaFP);
+  const mat = new THREE.MeshToonMaterial({ color: corArma, depthTest: false });
+  const mao = new THREE.MeshToonMaterial({ color: 0xffd7b0, depthTest: false });
+  const g = new THREE.Group();
+  const peca = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.renderOrder = 999; g.add(o); return o; };
+  peca(new THREE.BoxGeometry(0.12, 0.14, 0.5), mat, 0, 0, 0);          // corpo
+  peca(new THREE.BoxGeometry(0.06, 0.06, 0.5), mat, 0, 0.02, -0.45);   // cano
+  peca(new THREE.BoxGeometry(0.07, 0.18, 0.09), mat, 0, -0.14, 0.08);  // carregador
+  peca(new THREE.BoxGeometry(0.1, 0.12, 0.22), mat, 0, -0.02, 0.32);   // coronha
+  peca(new THREE.SphereGeometry(0.07, 8, 6), mao, 0.02, -0.1, 0.2);    // mão
+  g.position.set(0.28, -0.26, -0.55);
+  g.userData.base = g.position.clone();
+  g.visible = false;
+  camera.add(g);
+  armaFP = g;
+}
+
+function trocarVisao() {
+  sv.primeiraPessoa = !sv.primeiraPessoa;
+  salvarSave();
+  atualizarBotaoVisao();
+}
+function atualizarBotaoVisao() {
+  const b = $('btnVisao');
+  if (b) b.textContent = sv.primeiraPessoa ? '3ª pessoa (V)' : '1ª pessoa (V)';
+}
+
 function atualizarCamera() {
   const j = alvoCamera();
   const cp = Math.cos(j.pitch), sp = Math.sin(j.pitch);
   const dir = { x: -Math.sin(j.yaw) * cp, y: sp, z: -Math.cos(j.yaw) * cp };
   const rx = Math.cos(j.yaw), rz = -Math.sin(j.yaw);
+  const tr = (P && P.tremor) || 0;
+  // Primeira pessoa: câmera nos olhos e o próprio corpo escondido
+  const fp = sv.primeiraPessoa && P.jogadorVivo;
+  if (jogador) jogador.visible = !fp;
+  if (armaFP) armaFP.visible = fp && !P.fim;
+  if (fp) {
+    const ex = j.x + dir.x * 0.3, ey = j.y + 2.85, ez = j.z + dir.z * 0.3;
+    camera.position.set(ex + (tr ? (Math.random() - 0.5) * tr * 0.3 : 0), ey + (tr ? (Math.random() - 0.5) * tr * 0.2 : 0), ez);
+    camera.lookAt(ex + dir.x * 80, ey + dir.y * 80, ez + dir.z * 80);
+    if (sol) { sol.position.set(j.x + 80, 160, j.z + 60); sol.target.position.set(j.x, 0, j.z); }
+    return;
+  }
   const ax = j.x, ay = j.y + 2.0, az = j.z;
   const dist = 6.5;
   const cx = ax - dir.x * dist + rx * 1.0;
@@ -1845,7 +1895,6 @@ function atualizarCamera() {
   const cz = az - dir.z * dist + rz * 1.0;
   const hc = alturaEm(cx, cz) + 1.2;
   if (cy < hc) cy = hc;
-  const tr = (P && P.tremor) || 0;
   camera.position.set(cx + (tr ? (Math.random() - 0.5) * tr : 0), cy + (tr ? (Math.random() - 0.5) * tr * 0.6 : 0), cz);
   camera.lookAt(ax + dir.x * 80, ay + dir.y * 80, az + dir.z * 80);
   if (sol) {
@@ -3161,6 +3210,7 @@ addEventListener('keydown', e => {
   if (/^Digit[1-4]$/.test(e.code) && !e.repeat && P && P.ativa) usarEmoji(Number(e.code.slice(5)) - 1);
   if (e.code === 'KeyP' && !e.repeat && P && P.ativa) togglePausa();
   if (e.code === 'KeyQ' && !e.repeat && P && P.ativa && !P.pausada) P.dashPedido = true;
+  if (e.code === 'KeyV' && !e.repeat && P && P.ativa && !P.pausada) trocarVisao();
   if (e.code === 'KeyM' && !e.repeat && P && P.ativa && !P.pausada) {
     if (P.mapaAberto) fecharMapa(true); else abrirMapa();
   }
