@@ -83,6 +83,7 @@
   #btnPausaToque { top: 10px; left: 10px; width: 44px; height: 44px; font-size: 15px; }
   #btnAtirar { right: 16px; bottom: 16px; width: 112px; height: 112px; background: rgba(255,61,61,.5); font-size: 16px; }
   #btnPular { right: 146px; bottom: 26px; width: 72px; height: 72px; }
+  #btnDash { right: 226px; bottom: 26px; width: 72px; height: 72px; }
   #btnRecarregar { right: 30px; bottom: 142px; width: 64px; height: 64px; font-size: 12px; }
   /* Linha de cima: pausa (esquerda), depois vivos e mapa; a zona fica numa segunda linha */
   .touch .topo-hud { left: 62px; right: 10px; top: 10px; transform: none; justify-content: flex-start;
@@ -215,7 +216,7 @@
       <button class="botao sec" onclick="mostrarTela('online')">Online</button>
       <button class="botao sec" onclick="sairDaConta()">Sair da conta</button>
     </div>
-    <p class="sub" style="margin-top:20px;font-size:12px">Controles: WASD move · Espaço pula · Shift corre · Mouse mira · Clique esquerdo atira (segure para rajada) · R recarrega · P pausa · M abre o mapa. Se o mouse não travar, segure o clique direito e arraste para girar a câmera. No celular, use o botão Mapa e arraste com o dedo.</p>
+    <p class="sub" style="margin-top:20px;font-size:12px">Controles: WASD move · Espaço pula (duas vezes no ar) · Q dá dash · Shift corre · Mouse mira · Clique esquerdo atira (segure para rajada) · R recarrega · P pausa · M abre o mapa. Se o mouse não travar, segure o clique direito e arraste para girar a câmera. No celular, use o botão Mapa e arraste com o dedo.</p>
   </div>
 </div>
 
@@ -379,6 +380,7 @@
   <button class="btn-touch" id="btnPausaToque">II</button>
   <button class="btn-touch" id="btnRecarregar">Recarregar</button>
   <button class="btn-touch" id="btnPular">Pular</button>
+  <button class="btn-touch" id="btnDash">Dash</button>
   <button class="btn-touch" id="btnAtirar">ATIRAR</button>
   <button class="btn-touch" id="btnEmoji">😀</button>
   <div id="emojiPainel"><button class="btn-touch" id="emojiSlot0"></button><button class="btn-touch" id="emojiSlot1"></button><button class="btn-touch" id="emojiSlot2"></button><button class="btn-touch" id="emojiSlot3"></button></div>
@@ -1392,11 +1394,11 @@ function iniciarPartida() {
         mapaAberto: false, tempo: 0, abates: 0,
         vida: vidaMax, vidaMax, mag: c.pente, reserva: c.reserva, recarregando: 0,
         recarga: c.recarga * ch.recarga, velMult: ch.vel, zonaMult: ch.zona, danoMult: ch.dano,
-        cooldownTiro: 0, ultimoDano: -99, jogadorVivo: true, atirando: false, tiros: [], jog: null, espectado: null, recuo: 0, flashT: 0 };
+        cooldownTiro: 0, dashCD: 0, dashT: 0, dashPedido: false, dashDir: { x: 0, z: 0 }, ultimoDano: -99, jogadorVivo: true, atirando: false, tiros: [], jog: null, espectado: null, recuo: 0, flashT: 0 };
   zerarToque();
   zona.malha.visible = P.temZona;
   const p = posLivre(1.2, equipeN ? ladoDe(0) : null) || { x: 0, z: 0 };
-  P.jog = { x: p.x, z: p.z, y: alturaEm(p.x, p.z), vy: 0, noChao: true,
+  P.jog = { x: p.x, z: p.z, y: alturaEm(p.x, p.z), vy: 0, noChao: true, pulosFeitos: 0, espacoAnt: false,
             yaw: Math.random() * Math.PI * 2, pitch: 0.1 };
 
   limparEmojis();
@@ -1474,13 +1476,30 @@ function atualizarJogador(dt) {
     j.x += mx / len * velMov * dt;
     j.z += mz / len * velMov * dt;
   }
+  // Dash (tecla Q): impulso curto na direção do movimento, com recarga de 3 segundos
+  P.dashCD = Math.max(0, (P.dashCD || 0) - dt);
+  if (P.dashPedido) {
+    P.dashPedido = false;
+    if (entrada && P.dashCD <= 0 && P.jogadorVivo) {
+      P.dashDir = len > 0 ? { x: mx / len, z: mz / len } : { x: fx, z: fz };
+      P.dashT = 0.2; P.dashCD = 3;
+    }
+  }
+  if (P.dashT > 0) {
+    j.x += P.dashDir.x * 20 * dt; j.z += P.dashDir.z * 20 * dt;
+    P.dashT -= dt;
+  }
   resolverColisao(j, 0.6);
   limitarMundo(j);
   animarPersonagem(jogador, velMov, dt, P.jog.noChao);
 
   // Pulo e gravidade
   const chao = alturaEm(j.x, j.z);
-  if ((entrada && (teclas.Space || toque.pular)) && j.noChao) { j.vy = 7.5; j.noChao = false; }
+  // Pulo duplo: um pulo no chão e mais um no ar. Segurar Espaço não repete o pulo.
+  const pedidoPulo = entrada && ((teclas.Space && !j.espacoAnt) || toque.pular);
+  j.espacoAnt = !!teclas.Space;
+  if (j.noChao) j.pulosFeitos = 0;
+  if (pedidoPulo && (j.noChao || j.pulosFeitos < 1)) { if (!j.noChao) j.pulosFeitos++; j.vy = 7.5; j.noChao = false; }
   toque.pular = false;
   if (j.noChao) {
     j.y = chao;
@@ -2793,6 +2812,7 @@ botaoToque('btnAtirar',
   () => { if (P && P.ativa && !P.pausada && !P.mapaAberto && P.jogadorVivo) P.atirando = true; },
   () => { if (P) P.atirando = false; });
 botaoToque('btnPular', () => { toque.pular = true; });
+botaoToque('btnDash', () => { if (P && P.ativa && !P.pausada && !P.mapaAberto) P.dashPedido = true; });
 botaoToque('btnRecarregar', () => { toque.recarregar = true; });
 botaoToque('btnPausaToque', () => togglePausa());
 botaoToque('btnEmoji', () => togglePainelEmoji());
@@ -3094,6 +3114,7 @@ addEventListener('keydown', e => {
   teclas[e.code] = true;
   if (/^Digit[1-4]$/.test(e.code) && !e.repeat && P && P.ativa) usarEmoji(Number(e.code.slice(5)) - 1);
   if (e.code === 'KeyP' && !e.repeat && P && P.ativa) togglePausa();
+  if (e.code === 'KeyQ' && !e.repeat && P && P.ativa && !P.pausada) P.dashPedido = true;
   if (e.code === 'KeyM' && !e.repeat && P && P.ativa && !P.pausada) {
     if (P.mapaAberto) fecharMapa(true); else abrirMapa();
   }
