@@ -11,11 +11,12 @@ Segundo jogo da série: conta, loja, amigos, skins em 3D que giram ao arrastar, 
 
 ## Supabase
 O jogo usa um projeto do Supabase (região São Paulo) para contas, inventário, loja, amizades e a sala online (Realtime).
-Para entrar só com o nome, no Supabase ative em Authentication (Sign In / Providers) a opção **Anonymous Sign-Ins**.
+Para entrar só com o nome, o jogo chama a função **criar-conta-nome** (Edge Function já publicada no projeto). Ela cria a conta com um e-mail interno e uma senha aleatória, e devolve a sessão. Não precisa de configuração extra.
 A chave no código é a chave pública (publishable); as regras de acesso (RLS) protegem os dados.
 
 ## Limitações
 - Sem e-mail, a conta fica só neste aparelho: se sair ou limpar os dados do navegador, não dá para voltar a ela.
+- A função criar-conta-nome é pública e não tem limite de criação de contas. Se houver abuso, dá para limitar depois.
 - Não há servidor de jogo: quem é host comanda a partida no próprio navegador, e um jogador pode, em tese, trapacear.
 - Partidas grandes (muitos jogadores) enviam muitas mensagens e podem ficar pesadas.
 - O equilíbrio do dash e do pulo duplo ainda não foi testado com jogadores de verdade.

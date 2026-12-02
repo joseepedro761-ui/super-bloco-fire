@@ -2190,7 +2190,7 @@ async function carregarConta() {
   return true;
 }
 
-// Sem e-mail e sem senha: cria uma conta anônima neste aparelho e grava o nome de jogador nela.
+// Sem e-mail e sem senha: a função do Supabase cria a conta neste aparelho e devolve a sessão.
 async function entrarComNome() {
   const msg = $('loginMsg');
   msg.textContent = '';
@@ -2199,15 +2199,17 @@ async function entrarComNome() {
   if (!/^[A-Za-z0-9_]{3,16}$/.test(nome)) { msg.textContent = 'O nome precisa ter de 3 a 16 letras, números ou _.'; return; }
   msg.textContent = 'Entrando...';
   try {
-    const { error } = await supa.auth.signInAnonymously();
+    const r = await fetch(SUPA_URL + '/functions/v1/criar-conta-nome', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': SUPA_CHAVE },
+      body: JSON.stringify({ nome }),
+    });
+    const dados = await r.json().catch(() => ({}));
+    if (r.status === 409) { msg.textContent = 'Esse nome já está em uso. Escolha outro.'; return; }
+    if (r.status === 400) { msg.textContent = 'O nome precisa ter de 3 a 16 letras, números ou _.'; return; }
+    if (!r.ok || !dados.access_token) throw new Error(dados.detalhe || ('erro ' + r.status));
+    const { error } = await supa.auth.setSession({ access_token: dados.access_token, refresh_token: dados.refresh_token });
     if (error) throw error;
-    const { data: { session } } = await supa.auth.getSession();
-    const { error: erroNome } = await supa.from('profiles').update({ nome }).eq('id', session.user.id);
-    if (erroNome) {
-      await supa.auth.signOut();
-      msg.textContent = /duplicate|unique|lower/i.test(erroNome.message || '') ? 'Esse nome já está em uso. Escolha outro.' : 'Não deu para salvar o nome: ' + erroNome.message;
-      return;
-    }
     if (!(await carregarConta())) throw new Error('Conta não carregou');
     mostrarTela('menu');
   } catch (e) {
@@ -2217,7 +2219,6 @@ async function entrarComNome() {
 
 function traduzirErroConta(e) {
   const t = (e && e.message) || '';
-  if (/anonymous|anonymous_provider_disabled|disabled/i.test(t)) return "Entrar só com o nome ainda não está ativado no servidor. No Supabase, ative 'Anonymous Sign-Ins' em Authentication.";
   if (/rate limit|too many|seconds/i.test(t)) return 'Muitas tentativas. Espere um pouco e tente de novo.';
   return 'Não deu certo: ' + t;
 }
