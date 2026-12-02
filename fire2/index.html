@@ -166,6 +166,18 @@
     <p id="contaMsg" style="margin-top:12px"></p>
   </div>
 </div>
+<div id="inventario" class="tela oculto">
+  <div class="painel">
+    <div class="topo">
+      <div>
+        <h1 style="font-size:30px">Inventário</h1>
+        <div class="sub" id="inventarioResumo"></div>
+      </div>
+      <button class="botao sec" onclick="mostrarTela('menu')">Voltar</button>
+    </div>
+    <div id="inventarioConteudo"></div>
+  </div>
+</div>
 <div id="amigos" class="tela oculto">
   <div class="painel">
     <div class="topo">
@@ -225,6 +237,7 @@
       <button class="botao" onclick="mostrarTela('jogar')">Jogar</button>
       <button class="botao sec" onclick="mostrarTela('passe')">Passe</button>
       <button class="botao sec" onclick="mostrarTela('skins')">Skins</button>
+      <button class="botao sec" onclick="mostrarTela('inventario')">Inventário</button>
       <button class="botao sec" onclick="abrirLoja()">Loja</button>
       <button class="botao sec" onclick="abrirAdmin()">Admin</button>
       <button class="botao sec" onclick="mostrarTela('amigos')">Amigos</button>
@@ -642,7 +655,7 @@ let acertoTimer = null;
 let sol = null;
 let lojaAba = 'personagem';
 let telaAtualId = 'menu', telaAnterior = 'menu';
-const TELAS_MENU = ['login', 'menu', 'jogar', 'skins', 'loja', 'admin', 'lobby', 'passe', 'amigos', 'online', 'conta'];
+const TELAS_MENU = ['login', 'menu', 'jogar', 'skins', 'loja', 'admin', 'lobby', 'passe', 'amigos', 'online', 'conta', 'inventario'];
 let mapaView = { cx: 0, cz: 0, escala: 4 };
 
 // ======================= TERRENO =======================
@@ -2624,6 +2637,7 @@ function redesenhar() {
   else if (telaAtualId === 'amigos') carregarAmigos();
   else if (telaAtualId === 'online') renderOnline();
   else if (telaAtualId === 'conta') renderConta();
+  else if (telaAtualId === 'inventario') renderInventario();
 }
 
 function voltarDaLoja() {
@@ -3271,6 +3285,35 @@ $('nomeInput').addEventListener('change', async () => {
   salvarSave();
 });
 
+
+// ======================= INVENTÁRIO: tudo que a conta possui =======================
+function renderInventario() {
+  const total = sv.personagensDono.length + sv.roupasDono.length + sv.armasDono.length + sv.emojisDono.length;
+  $('inventarioResumo').textContent = `${total} itens · ${sv.moedas} moedas`;
+  const secao = (titulo, tipo) => {
+    const cfg = LOJA[tipo];
+    const ids = sv[cfg.dono];
+    const cards = ids.map(id => {
+      const it = cfg.itens[id];
+      const equipado = sv[cfg.equip] === id;
+      const acao = equipado
+        ? '<button class="botao sec" disabled>Equipado</button>'
+        : `<button class="botao sec" onclick="equipar('${tipo}','${id}')">Equipar</button>`;
+      return `<div class="cartao ${equipado ? 'sel' : ''}">
+        ${swatch(tipo, id)}
+        <b style="margin-top:8px">${it ? it.nome : id}</b>
+        <div style="margin-top:10px">${acao}</div></div>`;
+    }).join('');
+    return `<h2 style="margin-top:16px">${titulo} (${ids.length})</h2>` +
+      (cards ? `<div class="cartoes">${cards}</div>` : '<p class="sub">Nenhum ainda. Compre na Loja.</p>');
+  };
+  const emojis = sv.emojisDono.map(e => `<div class="cartao"><b style="font-size:36px">${e}</b>
+    <span>${(EMOJIS[e] && EMOJIS[e].nome) || ''}</span></div>`).join('');
+  $('inventarioConteudo').innerHTML =
+    secao('Personagens', 'personagem') + secao('Roupas', 'roupa') + secao('Armas', 'arma') +
+    `<h2 style="margin-top:16px">Emojis (${sv.emojisDono.length})</h2>` +
+    (emojis ? `<div class="cartoes">${emojis}</div>` : '<p class="sub">Nenhum ainda. Compre na Loja.</p>');
+}
 
 // ======================= MINHA CONTA: nome de jogador =======================
 function renderConta() {

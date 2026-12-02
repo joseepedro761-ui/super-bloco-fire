@@ -1,6 +1,6 @@
 # Super Bloco Fire 2
 
-Segundo jogo da série: conta, loja, amigos, skins em 3D que giram ao arrastar, 9 mapas, pulo duplo, dash e partida online.
+Segundo jogo da série: conta, loja, inventário, amigos, skins em 3D que giram ao arrastar, 9 mapas, pulo duplo, dash e partida online.
 
 ## Como jogar
 1. Digite seu nome de jogador (de 3 a 16 letras, números ou _) e clique em Entrar. Sem e-mail e sem senha.
