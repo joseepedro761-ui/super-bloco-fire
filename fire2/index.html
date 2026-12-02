@@ -171,6 +171,33 @@
   </div>
 </div>
 
+<div id="online" class="tela oculto">
+  <div class="painel">
+    <div class="topo">
+      <div>
+        <h1 style="font-size:30px">Partida online</h1>
+        <div class="sub">Crie uma sala e mande o código para seus amigos. Quem entrou primeiro é o host e começa a partida.</div>
+      </div>
+      <button class="botao sec" onclick="sairDaSala();mostrarTela('menu')">Voltar</button>
+    </div>
+    <div id="salaEntrar" class="linha" style="gap:10px;margin-top:16px">
+      <button class="botao" onclick="criarSalaOnline()">Criar sala</button>
+      <input type="text" id="codigoSala" maxlength="5" placeholder="Código da sala" style="padding:10px;border-radius:10px;text-transform:uppercase">
+      <button class="botao sec" onclick="entrarSalaOnline()">Entrar</button>
+    </div>
+    <div id="salaAberta" class="oculto" style="margin-top:16px">
+      <h2 style="margin:0">Sala <span id="salaCodigo"></span></h2>
+      <div class="linha" style="gap:10px;margin-top:12px">
+        <select id="salaFormato" onchange="enviarConfigSala()" style="padding:8px;border-radius:10px"></select>
+        <select id="salaMapa" onchange="enviarConfigSala()" style="padding:8px;border-radius:10px"></select>
+        <button class="botao" id="btnComecar" onclick="comecarPartidaOnline()">Começar partida</button>
+      </div>
+      <div id="salaJogadores" class="sub" style="margin-top:14px"></div>
+    </div>
+    <div id="salaMsg" style="color:#ffb3b3;margin-top:12px;min-height:20px"></div>
+  </div>
+</div>
+
 <div id="menu" class="tela">
   <div class="painel">
     <div class="topo">
@@ -189,6 +216,7 @@
       <button class="botao sec" onclick="abrirLoja()">Loja</button>
       <button class="botao sec" onclick="abrirAdmin()">Admin</button>
       <button class="botao sec" onclick="mostrarTela('amigos')">Amigos</button>
+      <button class="botao sec" onclick="mostrarTela('online')">Online</button>
       <button class="botao sec" onclick="sairDaConta()">Sair da conta</button>
     </div>
     <p class="sub" style="margin-top:20px;font-size:12px">Controles: WASD move · Espaço pula · Shift corre · Mouse mira · Clique esquerdo atira (segure para rajada) · R recarrega · P pausa · M abre o mapa. Se o mouse não travar, segure o clique direito e arraste para girar a câmera. No celular, use o botão Mapa e arraste com o dedo.</p>
@@ -481,7 +509,22 @@ const MAPAS = {
     arvores:40, rochas:260, casas:2, arbustos:40, trilhas:2, fundo:0xd6dde6, agua:0x5ba3c9, dunas:2.4,
     cores:{baixo:0x7a6f63, medio:0x8f8474, alto:0xb3a893, pico:0xf0f2f5}, folha:0x4f6b4a, caminho:0x6b5d4f,
     lagos:[],
-    pois:[{nome:'Posto Alpino', tipo:'posto'}, {nome:'Farol Alto', tipo:'farol'}, {nome:'Mina Profunda', tipo:'mina'}, {nome:'Ruínas Frias', tipo:'ruinas'}] }
+    pois:[{nome:'Posto Alpino', tipo:'posto'}, {nome:'Farol Alto', tipo:'farol'}, {nome:'Mina Profunda', tipo:'mina'}, {nome:'Ruínas Frias', tipo:'ruinas'}] },
+  floresta: { nome:'Floresta Negra', desc:'Mata fechada, pouca luz e um lago escondido.', tipo:'natural', tam:400,
+    arvores:320, rochas:30, casas:3, arbustos:180, trilhas:3, fundo:0x1f2a22, agua:0x1d4a4a, dunas:0.5,
+    cores:{baixo:0x1f3a22, medio:0x2a4a2c, alto:0x3a5c36, pico:0x4e6e48}, folha:0x1e4d2b, caminho:0x4a3a28,
+    lagos:[{x:20, z:-60, r:18}],
+    pois:[{nome:'Cabana Negra', tipo:'cabana'}, {nome:'Torre do Corvo', tipo:'torre'}, {nome:'Lago Sombrio', tipo:'lago'}, {nome:'Mina Antiga', tipo:'mina'}] },
+  praia: { nome:'Praia Azul', desc:'Areia clara, mar aberto e um farol na beira.', tipo:'natural', tam:360,
+    arvores:60, rochas:80, casas:4, arbustos:40, trilhas:1, fundo:0x9fe3ff, agua:0x2bb7e8, dunas:0.4,
+    cores:{baixo:0xf2d28a, medio:0xf7e3a8, alto:0xfff1c4, pico:0xffffff}, folha:0x3c9a5a, caminho:0xd9c08f,
+    lagos:[],
+    pois:[{nome:'Vila Pescador', tipo:'vila'}, {nome:'Farol da Praia', tipo:'farol'}, {nome:'Posto Costeiro', tipo:'posto'}, {nome:'Cabana do Surfe', tipo:'cabana'}] },
+  porto: { nome:'Porto Industrial', desc:'Galpões, guindastes e ruas de concreto.', tipo:'cidade', tam:420,
+    arvores:0, rochas:0, casas:0, arbustos:0, trilhas:0, fundo:0x8a9bb0, agua:0x000000, dunas:1,
+    cores:{baixo:0x4e5560, medio:0x5a626e, alto:0x687182, pico:0x788190}, folha:0x3a3f46, caminho:0x000000,
+    lagos:[],
+    pois:[{nome:'Pátio Central', tipo:'praca'}, {nome:'Enfermaria', tipo:'hospital'}, {nome:'Guindaste Alto', tipo:'torre'}, {nome:'Armazém 7', tipo:'posto'}] }
 };
 
 // Formatos: battle royale (zona) e partidas por equipe de 1v1 até 20v20 (sem zona).
@@ -586,7 +629,7 @@ let acertoTimer = null;
 let sol = null;
 let lojaAba = 'personagem';
 let telaAtualId = 'menu', telaAnterior = 'menu';
-const TELAS_MENU = ['login', 'menu', 'jogar', 'skins', 'loja', 'admin', 'lobby', 'passe', 'amigos'];
+const TELAS_MENU = ['login', 'menu', 'jogar', 'skins', 'loja', 'admin', 'lobby', 'passe', 'amigos', 'online'];
 let mapaView = { cx: 0, cz: 0, escala: 4 };
 
 // ======================= TERRENO =======================
@@ -1276,6 +1319,7 @@ function entidadesVivas() {
 
 function danoEm(e, d, atacante) {
   if (e.ehJogador) levarDano(d, atacante);
+  else if (e.bot && e.bot.remoto) { if (!e.bot.morto) enviarTiroOnline(e.bot, d); }
   else causarDanoBot(e.bot, d, atacante);
 }
 
@@ -1379,7 +1423,8 @@ function atualizarPartida(dt) {
   if (P.temZona) atualizarZona(dt);
   if (P.jogadorVivo) atualizarJogador(dt);
   if (!P.ativa) return;
-  for (const b of bots) atualizarBot(b, dt);
+  atualizarRemotos(dt);
+  for (const b of bots) if (!b.remoto) atualizarBot(b, dt);
   atualizarCaixas(dt);
   atualizarTracers(dt);
   animarArma(dt);
@@ -1395,6 +1440,8 @@ function atualizarPartida(dt) {
 }
 
 function verificarFim() {
+  // Online: a partida acaba quando não sobra nenhum adversário vivo
+  if (P.online && P.jogadorVivo && !bots.some(b => b.remoto && !b.morto && b.time !== P.meuTime)) return finalizarPartida('vitoria');
   if (ehBR()) {
     // Sem bots, a única ameaça é a zona: vence quem chega vivo ao fim da última fase
     if (zona.fase >= FASES_ZONA.length && P.jogadorVivo) finalizarPartida('vitoria');
@@ -1572,7 +1619,7 @@ function matarBot(b, quem) {
   b.grupo.rotation.z = Math.PI / 2;
   if (quem === 'jogador') { P.abates++; feed(`Você eliminou ${b.nome}`); }
   else if (quem === 'zona') { feed(`${b.nome} caiu fora da zona`); }
-  if (Math.random() < 0.5) criarCaixa(b.x, b.z, Math.random() < 0.6 ? 'municao' : 'kit');
+  if (!b.remoto && Math.random() < 0.5) criarCaixa(b.x, b.z, Math.random() < 0.6 ? 'municao' : 'kit');
 }
 
 function levarDano(d, atacante) {
@@ -1588,6 +1635,7 @@ function levarDano(d, atacante) {
 function morrerJogador(quem) {
   if (!P.jogadorVivo) return;
   P.jogadorVivo = false; P.atirando = false;
+  if (P.online) enviarMorteOnline(quem);
   P.caindo = true;
   feed(quem ? `Você foi eliminado por ${quem.nome}` : 'Você foi eliminado pela zona');
   finalizarPartida('derrota');
@@ -1975,6 +2023,7 @@ function desenharMapaGrande() {
 // ======================= FIM DE PARTIDA =======================
 function finalizarPartida(resultado) {
   if (!P || P.fim) return;
+  if (P.online) encerrarOnline();
   P.fim = true; P.ativa = false; P.atirando = false;
   fecharMapa(false);
   if (document.pointerLockElement) document.exitPointerLock();
@@ -2333,6 +2382,199 @@ function ligarVisorEventos() {
   addEventListener('pointerup', () => { visorArrastando = false; });
 }
 
+// ======================= PARTIDA ONLINE (host no navegador, via Supabase Realtime) =======================
+// Quem entra primeiro na sala é o host: ele escolhe o modo e começa. Cada jogador envia a própria posição
+// e os próprios tiros. Sem servidor de jogo, isso não é à prova de trapaça.
+let canalOnline = null, salaAtual = null, rosterOnline = [], intervaloEstado = null, spawnsOnline = [];
+let configSala = { formato: '1v1', mapa: 'ilha' };
+const CARACTERES_SALA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+function gerarCodigoSala() {
+  let c = '';
+  for (let i = 0; i < 5; i++) c += CARACTERES_SALA[Math.floor(Math.random() * CARACTERES_SALA.length)];
+  return c;
+}
+
+// Gerador com semente (mulberry32): todos os navegadores da partida montam o mesmo mapa
+function geradorSeed(semente) {
+  let s = semente >>> 0;
+  return () => {
+    s = (s + 0x6D2B79F5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function avisarSala(msg) { $('salaMsg').textContent = msg; }
+function souHostOnline() { return rosterOnline.length > 0 && rosterOnline[0].uid === perfilId; }
+function aparenciaAtual() { return { personagem: sv.personagem, roupa: sv.roupa, arma: sv.arma }; }
+function opcoesDeAparencia(ap) {
+  const pers = PERSONAGENS[ap.personagem] || PERSONAGENS.rex;
+  return { roupa: (ROUPAS[ap.roupa] || ROUPAS.azul).cor, pele: pers.pele, estilo: pers.estilo, corCabelo: pers.cabelo,
+    arma: (ARMAS[ap.arma] || ARMAS.padrao).cor, canoLongo: 1.0, luneta: false, visual: 'rifle' };
+}
+
+function preencherSeletoresSala() {
+  $('salaFormato').innerHTML = Object.entries(FORMATOS).filter(([, f]) => f.equipe > 0)
+    .map(([id, f]) => `<option value="${id}">${f.nome}</option>`).join('');
+  $('salaMapa').innerHTML = Object.entries(MAPAS).map(([id, m]) => `<option value="${id}">${m.nome}</option>`).join('');
+  $('salaFormato').value = configSala.formato;
+  $('salaMapa').value = configSala.mapa;
+}
+
+function renderSalaOnline() {
+  const host = souHostOnline();
+  $('salaFormato').disabled = !host; $('salaMapa').disabled = !host; $('btnComecar').disabled = !host;
+  $('salaJogadores').innerHTML = `Jogadores (${rosterOnline.length}): ` +
+    rosterOnline.map((r, i) => escapar(r.nome) + (i === 0 ? ' (host)' : '')).join(' · ');
+}
+
+function renderOnline() {
+  $('salaAberta').classList.toggle('oculto', !salaAtual);
+  $('salaEntrar').classList.toggle('oculto', !!salaAtual);
+  preencherSeletoresSala();
+  if (salaAtual) renderSalaOnline();
+}
+
+function conectarSala(codigo) {
+  sairDaSala();
+  const canal = supa.channel('sala-' + codigo, { config: { broadcast: { self: false }, presence: { key: perfilId } } });
+  canal
+    .on('presence', { event: 'sync' }, () => {
+      rosterOnline = Object.values(canal.presenceState()).map(a => a[0]).sort((a, b) => a.entrou - b.entrou);
+      renderOnline();
+    })
+    .on('broadcast', { event: 'estado' }, ({ payload }) => receberEstadoOnline(payload))
+    .on('broadcast', { event: 'tiro' }, ({ payload }) => receberTiroOnline(payload))
+    .on('broadcast', { event: 'morri' }, ({ payload }) => receberMorteOnline(payload))
+    .on('broadcast', { event: 'config' }, ({ payload }) => { configSala = payload; renderOnline(); })
+    .on('broadcast', { event: 'iniciar' }, ({ payload }) => iniciarPartidaOnline(payload))
+    .subscribe(async status => {
+      if (status === 'SUBSCRIBED') await canal.track({ uid: perfilId, nome: sv.nome, entrou: Date.now(), ap: aparenciaAtual() });
+    });
+  canalOnline = canal; salaAtual = codigo;
+  $('salaCodigo').textContent = codigo;
+  avisarSala('');
+  renderOnline();
+}
+
+function criarSalaOnline() {
+  if (!perfilId) return mostrarTela('login');
+  conectarSala(gerarCodigoSala());
+}
+
+function entrarSalaOnline() {
+  if (!perfilId) return mostrarTela('login');
+  const codigo = $('codigoSala').value.trim().toUpperCase();
+  if (codigo.length !== 5) return avisarSala('O código tem 5 letras ou números.');
+  conectarSala(codigo);
+}
+
+function sairDaSala() {
+  if (canalOnline) supa.removeChannel(canalOnline);
+  canalOnline = null; salaAtual = null; rosterOnline = [];
+}
+
+function enviarConfigSala() {
+  configSala = { formato: $('salaFormato').value, mapa: $('salaMapa').value };
+  if (canalOnline && souHostOnline()) canalOnline.send({ type: 'broadcast', event: 'config', payload: configSala });
+}
+
+function comecarPartidaOnline() {
+  if (!canalOnline || !souHostOnline()) return;
+  if (rosterOnline.length < 2) return avisarSala('Precisa de pelo menos 2 jogadores na sala.');
+  const N = FORMATOS[configSala.formato].equipe;
+  const msg = { seed: Math.floor(Math.random() * 1e9), formato: configSala.formato, mapa: configSala.mapa,
+    roster: rosterOnline.map((r, i) => ({ uid: r.uid, nome: r.nome, time: i < N ? 0 : 1, ap: r.ap })) };
+  canalOnline.send({ type: 'broadcast', event: 'iniciar', payload: msg });
+  iniciarPartidaOnline(msg);
+}
+
+// Todos recebem a mesma semente: o mapa, as posições de largada e os itens saem iguais em todo navegador
+function iniciarPartidaOnline(msg) {
+  if (!canalOnline || (P && P.ativa)) return;
+  const meu = msg.roster.findIndex(r => r.uid === perfilId);
+  if (meu < 0) return;
+  sv.formato = msg.formato; sv.mapa = msg.mapa;
+  const aleatorioOriginal = Math.random;
+  Math.random = geradorSeed(msg.seed);
+  try {
+    iniciarPartida();
+    if (!P || !P.ativa) return;
+    spawnsOnline = msg.roster.map(r => posLivre(1.2, ladoDe(r.time)) || { x: 0, z: 0 });
+  } finally {
+    Math.random = aleatorioOriginal;
+  }
+  if (!P || !P.ativa) return;
+  P.online = true; P.meuTime = msg.roster[meu].time;
+  const meuSpawn = spawnsOnline[meu];
+  P.jog.x = meuSpawn.x; P.jog.z = meuSpawn.z; P.jog.y = alturaEm(meuSpawn.x, meuSpawn.z);
+  msg.roster.forEach((r, i) => { if (i !== meu) criarRemotoOnline(r, spawnsOnline[i]); });
+  if (intervaloEstado) clearInterval(intervaloEstado);
+  intervaloEstado = setInterval(enviarEstadoOnline, 100);
+}
+
+// Jogador de outra pessoa: entra na lista de alvos como um bot, mas sem IA (a posição vem pela rede)
+function criarRemotoOnline(r, p) {
+  const grupo = criarPersonagem(opcoesDeAparencia(r.ap || {}));
+  cena.add(grupo);
+  bots.push({ uid: r.uid, remoto: true, nome: r.nome, time: r.time, x: p.x, z: p.z, alvoX: p.x, alvoZ: p.z,
+    rot: 0, vida: 110, morto: false, grupo });
+}
+
+function enviarEstadoOnline() {
+  if (!canalOnline || !P || !P.online || !P.ativa) return;
+  canalOnline.send({ type: 'broadcast', event: 'estado',
+    payload: { uid: perfilId, x: P.jog.x, z: P.jog.z, rot: P.jog.yaw || 0, morto: !P.jogadorVivo } });
+}
+
+function receberEstadoOnline(m) {
+  const b = bots.find(x => x.uid === m.uid);
+  if (!b || b.morto) return;
+  b.alvoX = m.x; b.alvoZ = m.z; b.rot = m.rot;
+}
+
+function atualizarRemotos(dt) {
+  for (const b of bots) {
+    if (!b.remoto || b.morto) continue;
+    const dx = b.alvoX - b.x, dz = b.alvoZ - b.z, k = Math.min(1, dt * 12);
+    const passo = Math.hypot(dx, dz) * k;
+    b.x += dx * k; b.z += dz * k;
+    b.grupo.position.set(b.x, alturaEm(b.x, b.z), b.z);
+    b.grupo.rotation.y = b.rot;
+    animarPersonagem(b.grupo, passo / Math.max(dt, 1e-6), dt);
+  }
+}
+
+// Tiro num jogador remoto: avisa o navegador dele, que aplica o dano na própria vida
+function enviarTiroOnline(b, dano) {
+  if (canalOnline) canalOnline.send({ type: 'broadcast', event: 'tiro', payload: { alvo: b.uid, dano, de: perfilId, deNome: sv.nome } });
+}
+
+function receberTiroOnline(m) {
+  if (m.alvo !== perfilId || !P || !P.ativa || !P.jogadorVivo) return;
+  levarDano(m.dano, { nome: m.deNome, uid: m.de });
+}
+
+function enviarMorteOnline(quem) {
+  if (canalOnline) canalOnline.send({ type: 'broadcast', event: 'morri', payload: { uid: perfilId, por: quem ? quem.uid : null } });
+}
+
+function receberMorteOnline(m) {
+  const b = bots.find(x => x.uid === m.uid);
+  if (!b || b.morto || !P || !P.ativa) return;
+  if (m.por === perfilId) { P.abates++; feed(`Você eliminou ${b.nome}`); }
+  else feed(`${b.nome} foi eliminado`);
+  matarBot(b, 'remoto');
+}
+
+function encerrarOnline() {
+  if (intervaloEstado) { clearInterval(intervaloEstado); intervaloEstado = null; }
+  for (const b of bots) if (b.remoto && b.grupo.parent) b.grupo.parent.remove(b.grupo);
+}
+
 // ======================= NAVEGAÇÃO DOS MENUS =======================
 function mostrarTela(id) {
   if (id === 'loja' && telaAtualId !== 'loja') telaAnterior = telaAtualId;
@@ -2350,6 +2592,7 @@ function redesenhar() {
   else if (telaAtualId === 'lobby') renderLobby();
   else if (telaAtualId === 'passe') renderPasse();
   else if (telaAtualId === 'amigos') carregarAmigos();
+  else if (telaAtualId === 'online') renderOnline();
 }
 
 function voltarDaLoja() {
@@ -2374,7 +2617,7 @@ function renderHome() {
 function renderJogar() {
   const ranqOk = sv.nivel >= NIVEL_RANQUEADA;
   $('formatos').innerHTML = Object.entries(FORMATOS).map(([id, f]) =>
-    `<button class="opc ${sv.formato === id ? 'sel' : ''}" ${f.online ? 'disabled title="Online em breve"' : ''} onclick="definirFormato('${id}')">${f.curto}${f.online ? ' · em breve' : ''}</button>`).join('');
+    `<button class="opc ${sv.formato === id ? 'sel' : ''}" ${f.online ? 'disabled title="Partidas por equipe: use o botão Online"' : ''} onclick="definirFormato('${id}')">${f.curto}${f.online ? ' · use Online' : ''}</button>`).join('');
   $('formatoDesc').textContent = FORMATOS[sv.formato].desc;
 
   $('modos').innerHTML = `
