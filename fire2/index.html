@@ -139,13 +139,13 @@
     <div class="topo">
       <div>
         <h1 style="font-size:30px">Super Bloco Fire 2</h1>
-        <div class="sub">Entre só com o seu e-mail. Sem senha.</div>
+        <div class="sub">Digite seu nome de jogador e entre. Sem e-mail e sem senha.</div>
       </div>
     </div>
     <div style="display:flex;flex-direction:column;gap:10px;margin-top:18px;max-width:360px">
-      <input type="email" id="loginEmail" placeholder="Seu e-mail" style="padding:10px;border-radius:10px">
-      <button class="botao" onclick="enviarLinkEmail()">Entrar</button>
-      <div class="sub" style="font-size:12px">Sem senha: mandamos um link para o seu e-mail. Clique nele e pronto. A conta fica disponível em qualquer aparelho.</div>
+      <input type="text" id="loginNome" maxlength="16" placeholder="Seu nome de jogador" style="padding:10px;border-radius:10px">
+      <button class="botao" onclick="entrarComNome()">Entrar</button>
+      <div class="sub" style="font-size:12px">Sua conta fica neste aparelho. Se você sair ou limpar os dados do navegador, não dá para voltar a ela.</div>
       <div id="loginMsg" style="color:#ffb3b3;min-height:20px"></div>
     </div>
   </div>
@@ -2191,18 +2191,26 @@ async function carregarConta() {
   return true;
 }
 
-// Sem senha: manda um link para o e-mail; quem clica no link entra. A conta é criada na primeira vez.
-async function enviarLinkEmail() {
+// Sem e-mail e sem senha: cria uma conta anônima neste aparelho e grava o nome de jogador nela.
+async function entrarComNome() {
   const msg = $('loginMsg');
   msg.textContent = '';
   if (!supa) { msg.textContent = 'Sem conexão com o servidor de contas. Verifique a internet e recarregue.'; return; }
-  const email = $('loginEmail').value.trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = 'Digite um e-mail válido.'; return; }
+  const nome = $('loginNome').value.trim();
+  if (!/^[A-Za-z0-9_]{3,16}$/.test(nome)) { msg.textContent = 'O nome precisa ter de 3 a 16 letras, números ou _.'; return; }
+  msg.textContent = 'Entrando...';
   try {
-    const voltar = location.origin + location.pathname;
-    const { error } = await supa.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: voltar } });
+    const { error } = await supa.auth.signInAnonymously();
     if (error) throw error;
-    msg.textContent = 'Enviamos um link para ' + email + '. Abra o e-mail e clique no link para entrar. Confira o spam também.';
+    const { data: { session } } = await supa.auth.getSession();
+    const { error: erroNome } = await supa.from('profiles').update({ nome }).eq('id', session.user.id);
+    if (erroNome) {
+      await supa.auth.signOut();
+      msg.textContent = /duplicate|unique|lower/i.test(erroNome.message || '') ? 'Esse nome já está em uso. Escolha outro.' : 'Não deu para salvar o nome: ' + erroNome.message;
+      return;
+    }
+    if (!(await carregarConta())) throw new Error('Conta não carregou');
+    mostrarTela('menu');
   } catch (e) {
     msg.textContent = traduzirErroConta(e);
   }
@@ -2210,13 +2218,13 @@ async function enviarLinkEmail() {
 
 function traduzirErroConta(e) {
   const t = (e && e.message) || '';
-  if (/rate limit|over_email_send_rate_limit|too many|seconds/i.test(t)) return 'Muitos e-mails pedidos. Espere um pouco e tente de novo.';
-  if (/invalid.*email|email address/i.test(t)) return 'E-mail inválido.';
+  if (/anonymous|anonymous_provider_disabled|disabled/i.test(t)) return "Entrar só com o nome ainda não está ativado no servidor. No Supabase, ative 'Anonymous Sign-Ins' em Authentication.";
+  if (/rate limit|too many|seconds/i.test(t)) return 'Muitas tentativas. Espere um pouco e tente de novo.';
   return 'Não deu certo: ' + t;
 }
 
 async function sairDaConta() {
-  if (!confirm('Sair desta conta? Para voltar, entre com o mesmo e-mail.')) return;
+  if (!confirm('Sair desta conta? Sem e-mail, não dá para voltar a esta conta depois.')) return;
   if (supa) await supa.auth.signOut();
   perfilId = null;
   mostrarTela('login');
