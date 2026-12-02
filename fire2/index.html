@@ -451,7 +451,6 @@ const CHAVE_TOQUE = 'superBlocoFire_toque';
 const toque = { jx: 0, jy: 0, pular: false, recarregar: false };   // entrada por toque (celular)
 function zerarToque() { toque.jx = 0; toque.jy = 0; toque.pular = false; toque.recarregar = false; }
 const NOMES_BOTS = ['Alfa','Bravo','Charlie','Delta','Eco','Foxtrot','Golf','Hotel','India','Juliet','Kilo','Lima','Mike','Nova','Oscar','Papa','Quebec','Romeu','Sierra','Tango'];
-const CORES_BOT = [0xe25555, 0x55c4e2, 0xe2c255, 0x7de255, 0xb255e2, 0xff8c42];
 const TIMES_COR = [0x2e8bff, 0xff3b2e];   // time 0 (você e aliados) e time 1 (inimigos)
 
 // estilo: 'capacete' | 'curto' | 'franja' | 'longo' | 'coque'
@@ -1272,10 +1271,14 @@ function modoEfetivo() {
   return (sv.modo === 'ranqueada' && sv.nivel >= NIVEL_RANQUEADA) ? 'ranqueada' : 'casual';
 }
 
+// Nas partidas, todos os personagens têm o mesmo visual: o Rex, roupa azul e arma padrão.
+// As skins escolhidas aparecem só no lobby, na loja e no menu de skins.
+const APARENCIA_PARTIDA = { personagem: 'rex', roupa: 'azul', arma: 'padrao' };
+
 function opcoesJogador(classe) {
-  const ch = PERSONAGENS[sv.personagem] || PERSONAGENS.rex;
-  const ro = ROUPAS[sv.roupa] || ROUPAS.azul;
-  const ar = ARMAS[sv.arma] || ARMAS.padrao;
+  const ch = PERSONAGENS[APARENCIA_PARTIDA.personagem];
+  const ro = ROUPAS[APARENCIA_PARTIDA.roupa];
+  const ar = ARMAS[APARENCIA_PARTIDA.arma];
   const c = CLASSES[classe];
   return { roupa: ro.cor, pele: ch.pele, estilo: ch.estilo, corCabelo: ch.cabelo, arma: ar.cor, canoLongo: c.canoLongo, luneta: !!c.luneta, visual: c.visual || 'rifle' };
 }
@@ -1287,9 +1290,8 @@ const ladoDe = time => (time === 0 ? -1 : 1);
 function criarBot(i, time) {
   const lado = ehBR() ? null : ladoDe(time);
   const p = posLivre(1, lado) || { x: (Math.random() - 0.5) * 40, z: (Math.random() - 0.5) * 40 };
-  const ids = Object.keys(PERSONAGENS);
-  const pers = PERSONAGENS[ids[Math.floor(Math.random() * ids.length)]];
-  const corRoupa = ehBR() ? CORES_BOT[i % CORES_BOT.length] : TIMES_COR[time];
+  const pers = PERSONAGENS[APARENCIA_PARTIDA.personagem];
+  const corRoupa = ehBR() ? ROUPAS[APARENCIA_PARTIDA.roupa].cor : TIMES_COR[time];
   const grupo = criarPersonagem({ roupa: corRoupa, pele: pers.pele, estilo: pers.estilo, corCabelo: pers.cabelo,
     arma: 0x202225, canoLongo: 1.0, luneta: false });
   const prefixo = ehBR() ? 'Bot ' : (time === 0 ? 'Aliado ' : 'Inimigo ');
@@ -1386,11 +1388,13 @@ function textoZona() {
 }
 
 // ======================= PARTIDA =======================
-function iniciarPartida() {
+// formatoOnline: formato da sala (partida online por equipe). Sem ele, usa o formato salvo (só offline).
+function iniciarPartida(formatoOnline) {
   if (typeof THREE === 'undefined' || !renderer) return;
   const classe = classeEfetiva();
   const modo = modoEfetivo();
-  const formato = FORMATOS[sv.formato] && !FORMATOS[sv.formato].online ? sv.formato : 'br';
+  const formato = formatoOnline && FORMATOS[formatoOnline] ? formatoOnline
+    : (FORMATOS[sv.formato] && !FORMATOS[sv.formato].online ? sv.formato : 'br');
   const equipeN = FORMATOS[formato].equipe;
   mapaId = MAPAS[sv.mapa] ? sv.mapa : 'ilha';
   mapa = MAPAS[mapaId];
@@ -2525,7 +2529,7 @@ function iniciarPartidaOnline(msg) {
   const aleatorioOriginal = Math.random;
   Math.random = geradorSeed(msg.seed);
   try {
-    iniciarPartida();
+    iniciarPartida(msg.formato);
     if (!P || !P.ativa) return;
     spawnsOnline = msg.roster.map(r => posLivre(1.2, ladoDe(r.time)) || { x: 0, z: 0 });
   } finally {
@@ -2542,7 +2546,9 @@ function iniciarPartidaOnline(msg) {
 
 // Jogador de outra pessoa: entra na lista de alvos como um bot, mas sem IA (a posição vem pela rede)
 function criarRemotoOnline(r, p) {
-  const grupo = criarPersonagem(opcoesDeAparencia(r.ap || {}));
+  const o = opcoesDeAparencia(APARENCIA_PARTIDA);
+  if (!ehBR()) o.roupa = TIMES_COR[r.time];   // por equipe: cor do time, para saber quem é aliado
+  const grupo = criarPersonagem(o);
   cena.add(grupo);
   bots.push({ uid: r.uid, remoto: true, nome: r.nome, time: r.time, x: p.x, z: p.z, alvoX: p.x, alvoZ: p.z,
     rot: 0, vida: 110, morto: false, grupo });
