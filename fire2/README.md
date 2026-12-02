@@ -8,7 +8,12 @@ Segundo jogo da série: conta, loja, inventário, amigos, skins em 3D que giram 
 2. Para jogar com amigos: no menu, clique em **Online**, crie uma sala e mande o código.
 3. Quem criou a sala é o host: escolhe o modo (1v1 a 20v20) e o mapa, e clica em **Começar partida**.
 4. Nas partidas, todos têm o mesmo visual (o Rex, roupa azul, arma padrão). As skins aparecem no lobby e na loja. Nas partidas por equipe, a cor do time (azul ou vermelho) continua para diferenciar aliados e inimigos.
-5. Controles: WASD move, Espaço pula (e pula mais uma vez no ar), Q dá dash (recarga de 3 segundos). V (ou o botão "1ª pessoa" no topo da tela) troca entre primeira e terceira pessoa. No celular, use os botões Pular e Dash.
+5. Começo da partida: todos nascem num ônibus que cruza a ilha. Aperte **Pular** (ou Espaço) para saltar, escolha onde cair com WASD/joystick; perto do chão abre o planador.
+6. Inventário: 5 quadradinhos. Começa só com a picareta; as armas ficam espalhadas pelo chão (passe por cima para pegar). Teclas 1 a 5 trocam; com o inventário cheio, E troca a arma da mão pela do chão.
+7. Picareta: bater em árvores, pedras e casas dá material (árvores, pedras e casas quebram).
+8. Construção (10 de material cada): Z parede, X piso, C escada, F cone. Olhando para cima, piso, cone e parede vão um andar acima. Clique para colocar.
+9. Mira: botão direito do mouse (com o mouse travado) ou o botão Mirar no celular aproxima a visão; a mira tem um círculo em volta do ponto.
+10. Controles: WASD move, Espaço pula (e pula mais uma vez no ar), Q dá dash (recarga de 3 segundos). V (ou o botão "1ª pessoa" no topo da tela) troca entre primeira e terceira pessoa. No celular, use os botões Pular e Dash.
 
 ## Supabase
 O jogo usa um projeto do Supabase (região São Paulo) para contas, inventário, loja, amizades e a sala online (Realtime).

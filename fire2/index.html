@@ -57,6 +57,44 @@
   .mira { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; border-radius: 50%; transform: translate(-50%, -50%);
     background: rgba(255,255,255,.95); box-shadow: 0 0 0 2px rgba(0,0,0,.5); }
   .mira.acerto { background: #ff4d4d; }
+  /* Círculo em volta do ponto da mira; fecha ao mirar */
+  .mira::after { content: ''; position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.85); transform: translate(-50%, -50%);
+    box-shadow: 0 0 0 1px rgba(0,0,0,.35), inset 0 0 0 1px rgba(0,0,0,.35); transition: width .15s, height .15s; }
+  .mira.mirando::after { width: 14px; height: 14px; border-color: #ffe066; }
+  .mira.construindo::after { border-style: dashed; border-color: #6fc3ff; }
+  .mira.escondida { display: none; }
+  /* Inventário em quadradinhos e barra de construção */
+  .barra-inv { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 6px; pointer-events: auto; }
+  .slot { width: 64px; height: 64px; border-radius: 10px; background: rgba(0,0,0,.5); border: 2px solid rgba(255,255,255,.25);
+    color: #fff; font-family: inherit; position: relative; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; padding: 2px; cursor: pointer; }
+  .slot.sel { border-color: #ffc21a; box-shadow: 0 0 0 2px rgba(255,194,26,.35); background: rgba(40,30,0,.6); }
+  .slot.vazio { opacity: .55; }
+  .slot .num { position: absolute; top: 2px; left: 5px; font-size: 10px; color: #c8d4ff; }
+  .slot .ico { font-size: 22px; line-height: 1; }
+  .slot .nm { font-size: 9px; margin-top: 2px; white-space: nowrap; overflow: hidden; max-width: 58px; }
+  .slot .mun { font-size: 9px; color: #ffe066; }
+  .barra-cons { position: absolute; left: 50%; bottom: 88px; transform: translateX(-50%); display: flex; gap: 5px;
+    align-items: center; pointer-events: auto; }
+  .barra-cons button { background: rgba(10,30,60,.65); color: #dbe8ff; border: 2px solid rgba(111,195,255,.45); border-radius: 9px;
+    padding: 5px 9px; font: inherit; font-size: 12px; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
+  .barra-cons button small { font-size: 9px; color: #9db3ff; }
+  .barra-cons button.sel { background: rgba(30,110,200,.8); border-color: #6fc3ff; color: #fff; }
+  .barra-cons .material { background: rgba(0,0,0,.5); padding: 6px 10px; border-radius: 9px; font-size: 13px; }
+  #avisoPegar { position: absolute; left: 50%; bottom: 140px; transform: translateX(-50%); display: none; background: rgba(0,0,0,.6); }
+  #btnSaltar { position: absolute; left: 50%; bottom: 170px; transform: translateX(-50%); pointer-events: auto; font-size: 18px;
+    padding: 14px 26px; border-radius: 14px; border: 0; color: #fff; font-family: inherit; font-weight: 800; cursor: pointer;
+    background: linear-gradient(#ff8c00, #ff5a00); box-shadow: 0 6px 18px rgba(0,0,0,.4); }
+  #btnMirar { right: 110px; bottom: 120px; width: 60px; height: 60px; font-size: 12px; }
+  #btnMirar.ativo { background: rgba(255,224,102,.45); }
+  .touch .barra-inv { bottom: 104px; gap: 4px; }
+  .touch .slot { width: 46px; height: 46px; }
+  .touch .slot .nm { display: none; }
+  .touch .barra-cons { bottom: 156px; }
+  .touch .barra-cons button { padding: 4px 7px; font-size: 11px; }
+  .touch .barra-cons button small { display: none; }
+  .touch #avisoPegar { bottom: 200px; }
   .feed-item { background: rgba(0,0,0,.5); padding: 4px 8px; border-radius: 8px; margin-bottom: 4px; font-size: 13px; display: inline-block; }
   #aviso { position: absolute; top: 60px; left: 50%; transform: translateX(-50%); background: rgba(255,45,85,.75); display: none; }
   #rotulos { position: absolute; inset: 0; overflow: hidden; }
@@ -245,7 +283,7 @@
       <button class="botao sec" onclick="mostrarTela('conta')">Conta</button>
       <button class="botao sec" onclick="sairDaConta()">Sair da conta</button>
     </div>
-    <p class="sub" style="margin-top:20px;font-size:12px">Controles: WASD move · Espaço pula (duas vezes no ar) · Q dá dash · V troca 1ª/3ª pessoa · Shift corre · Mouse mira · Clique esquerdo atira (segure para rajada) · R recarrega · P pausa · M abre o mapa. Se o mouse não travar, segure o clique direito e arraste para girar a câmera. No celular, use o botão Mapa e arraste com o dedo.</p>
+    <p class="sub" style="margin-top:20px;font-size:12px">Controles: WASD move · Espaço pula (duas vezes no ar; no ônibus, salta) · Q dá dash · V troca 1ª/3ª pessoa · 1 a 5 trocam o item · Z parede · X piso · C escada · F cone · E troca a arma do chão · T emojis · Botão direito mira · Shift corre · Mouse mira · Clique esquerdo atira (segure para rajada) · R recarrega · P pausa · M abre o mapa. Se o mouse não travar, segure o clique direito e arraste para girar a câmera. No celular, use o botão Mapa e arraste com o dedo.</p>
   </div>
 </div>
 
@@ -411,6 +449,17 @@
   <button class="btn-touch" id="btnRecarregar">Recarregar</button>
   <button class="btn-touch" id="btnPular">Pular</button>
   <button class="btn-touch" id="btnDash">Dash</button>
+  <button class="btn-touch" id="btnMirar">Mirar</button>
+  <div id="barraCons" class="barra-cons">
+    <div class="material">🪵 <b id="materialTxt">0</b></div>
+    <button data-peca="parede" onclick="entrarConstrucao('parede')">Parede<small>Z</small></button>
+    <button data-peca="piso" onclick="entrarConstrucao('piso')">Piso<small>X</small></button>
+    <button data-peca="escada" onclick="entrarConstrucao('escada')">Escada<small>C</small></button>
+    <button data-peca="cone" onclick="entrarConstrucao('cone')">Cone<small>F</small></button>
+  </div>
+  <div id="barraInv" class="barra-inv"></div>
+  <div id="avisoPegar" class="pilula"></div>
+  <button id="btnSaltar" class="oculto" onclick="saltarDoOnibus()">Pular do ônibus (Espaço)</button>
   <button class="btn-touch" id="btnAtirar">ATIRAR</button>
   <button class="btn-touch" id="btnEmoji">😀</button>
   <div id="emojiPainel"><button class="btn-touch" id="emojiSlot0"></button><button class="btn-touch" id="emojiSlot1"></button><button class="btn-touch" id="emojiSlot2"></button><button class="btn-touch" id="emojiSlot3"></button></div>
@@ -714,7 +763,7 @@ function resolverColisao(o, r) {
   }
 }
 
-function colidir(x, z, r) { colisores.push({ x, z, r }); }
+function colidir(x, z, r) { const c = { x, z, r }; colisores.push(c); return c; }
 
 // ======================= LOCAIS (POIs) =======================
 function gerarPois() {
@@ -1012,6 +1061,9 @@ function construirMundo() {
   cena.add(sol.target);
 
   obstGrupos = []; colisores = []; caixas = [];
+  construcoes = []; recursos = []; armasChao = []; fantasma = null; onibus = null;
+  matCons = new THREE.MeshToonMaterial({ color: 0xc08a55 });
+  planador = criarPlanador();
   MAT.folha = new THREE.MeshToonMaterial({ color: mapa.folha });
   MAT.caminho = new THREE.MeshToonMaterial({ color: mapa.caminho || 0x000000 });
 
@@ -1053,16 +1105,16 @@ function construirMundo() {
   if (mapa.tipo !== 'cidade') {
     for (let i = 0; i < mapa.casas; i++) {
       const p = posLivre(4); if (!p) continue;
-      obstGrupos.push(criarCasa(p.x, p.z)); colidir(p.x, p.z, 3.6);
+      const o = criarCasa(p.x, p.z); obstGrupos.push(o); registrarRecurso(o, colidir(p.x, p.z, 3.6), 400, 15);
     }
     for (let i = 0; i < mapa.rochas; i++) {
       const r = 1 + Math.random() * 1.2;
       const p = posLivre(r); if (!p) continue;
-      obstGrupos.push(criarRocha(p.x, p.z, r)); colidir(p.x, p.z, r * 0.9);
+      const o = criarRocha(p.x, p.z, r); obstGrupos.push(o); registrarRecurso(o, colidir(p.x, p.z, r * 0.9), 250, 12);
     }
     for (let i = 0; i < mapa.arvores; i++) {
       const p = posLivre(1.3); if (!p) continue;
-      obstGrupos.push(criarArvore(p.x, p.z)); colidir(p.x, p.z, 1.3);
+      const o = criarArvore(p.x, p.z); obstGrupos.push(o); registrarRecurso(o, colidir(p.x, p.z, 1.3), 150, 10);
     }
     for (let i = 0; i < mapa.arbustos; i++) {
       const r = 0.8 + Math.random() * 0.8;
@@ -1073,6 +1125,9 @@ function construirMundo() {
       cena.add(m);
     }
   }
+
+  // O resto (prédios, marcos dos locais) também dá material, mas não quebra
+  for (const o of obstGrupos) if (!recursos.some(r => r.obj === o)) registrarRecurso(o, null, Infinity, 5);
 
   // Flores e grama coloridas (só mapas naturais)
   if (mapa.tipo === 'natural') {
@@ -1089,6 +1144,13 @@ function construirMundo() {
   for (let i = 0; i < 70; i++) {
     const p = posLivre(0.8); if (!p) continue;
     criarCaixa(p.x, p.z, Math.random() < 0.6 ? 'municao' : 'kit');
+  }
+
+  // Armas no chão: a partida começa só com a picareta
+  const idsArmas = Object.keys(CLASSES);
+  for (let i = 0; i < 70; i++) {
+    const p = posLivre(0.8); if (!p) continue;
+    criarArmaChao(p.x, p.z, idsArmas[i % idsArmas.length]);
   }
 
   // Parede da zona
@@ -1290,11 +1352,11 @@ function modoEfetivo() {
 // As skins escolhidas aparecem só no lobby, na loja e no menu de skins.
 const APARENCIA_PARTIDA = { personagem: 'rex', roupa: 'azul', arma: 'padrao' };
 
-function opcoesJogador(classe) {
+function opcoesJogador(armaId) {
   const ch = PERSONAGENS[APARENCIA_PARTIDA.personagem];
   const ro = ROUPAS[APARENCIA_PARTIDA.roupa];
   const ar = ARMAS[APARENCIA_PARTIDA.arma];
-  const c = CLASSES[classe];
+  const c = CLASSES[armaId] || CLASSES.assalto;
   return { roupa: ro.cor, pele: ch.pele, estilo: ch.estilo, corCabelo: ch.cabelo, arma: ar.cor, canoLongo: c.canoLongo, luneta: !!c.luneta, visual: c.visual || 'rifle' };
 }
 
@@ -1438,8 +1500,14 @@ function iniciarPartida(formatoOnline) {
             yaw: Math.random() * Math.PI * 2, pitch: 0.1 };
 
   limparEmojis();
-  jogador = criarPersonagem(opcoesJogador(classe));
-  criarArmaPrimeiraPessoa(opcoesJogador(classe).arma);
+  // Inventário: começa só com a picareta; armas são achadas no chão
+  P.slots = [{ tipo: 'picareta' }, null, null, null, null];
+  P.slotAtual = 0; P.armaId = null; P.mag = 0; P.reserva = 0;
+  P.material = 0; P.modoConstrucao = null; P.mirando = false; P.fase = 'chao';
+  renderBarraInv.ultima = null;
+  jogador = null;
+  atualizarModeloJogador();
+  iniciarOnibus();
   bots = []; // sem bots: as partidas não têm adversários
 
   $('feed').innerHTML = '';
@@ -1461,6 +1529,10 @@ function atualizarPartida(dt) {
   atualizarRemotos(dt);
   for (const b of bots) if (!b.remoto) atualizarBot(b, dt);
   atualizarCaixas(dt);
+  atualizarArmasChao(dt);
+  atualizarOnibus(dt);
+  atualizarPlanador();
+  atualizarFantasma();
   atualizarTracers(dt);
   animarArma(dt);
   animarEmojis(dt);
@@ -1491,6 +1563,16 @@ function atualizarJogador(dt) {
   const c = CLASSES[P.classe];
   const entrada = !P.mapaAberto;          // com o mapa aberto, o personagem não responde
 
+  // No ônibus: acompanha o ônibus até pular. Na queda: cai e escolhe onde pousar.
+  if (P.fase === 'onibus') {
+    if (entrada && toque.pular) saltarDoOnibus();
+    toque.pular = false; P.dashPedido = false;
+    j.espacoAnt = !!teclas.Space;
+    jogador.position.set(j.x, j.y, j.z);
+    return;
+  }
+  if (P.fase === 'queda') { atualizarQueda(dt, entrada); return; }
+
   // Movimento relativo à câmera
   const fx = -Math.sin(j.yaw), fz = -Math.cos(j.yaw);
   const rx = Math.cos(j.yaw), rz = -Math.sin(j.yaw);
@@ -1509,7 +1591,8 @@ function atualizarJogador(dt) {
   const len = Math.hypot(mx, mz);
   let velMov = 0;
   if (len > 0) {
-    velMov = (entrada && teclas.ShiftLeft ? 9 : 6) * P.velMult * (usaJoy ? Math.max(0.45, joyMag) : 1);
+    velMov = (entrada && teclas.ShiftLeft ? 9 : 6) * P.velMult * (usaJoy ? Math.max(0.45, joyMag) : 1)
+      * (P.mirando && P.armaId && !P.modoConstrucao ? 0.6 : 1);
     j.x += mx / len * velMov * dt;
     j.z += mz / len * velMov * dt;
   }
@@ -1527,11 +1610,12 @@ function atualizarJogador(dt) {
     P.dashT -= dt;
   }
   resolverColisao(j, 0.6);
+  colidirConstrucoes(j, 0.6);
   limitarMundo(j);
   animarPersonagem(jogador, velMov, dt, P.jog.noChao);
 
   // Pulo e gravidade
-  const chao = alturaEm(j.x, j.z);
+  const chao = chaoEm(j.x, j.z, j.y);     // terreno ou piso/escada/cone construído
   // Pulo duplo: um pulo no chão e mais um no ar. Segurar Espaço não repete o pulo.
   const pedidoPulo = entrada && ((teclas.Space && !j.espacoAnt) || toque.pular);
   j.espacoAnt = !!teclas.Space;
@@ -1539,8 +1623,10 @@ function atualizarJogador(dt) {
   if (pedidoPulo && (j.noChao || j.pulosFeitos < 1)) { if (!j.noChao) j.pulosFeitos++; j.vy = 7.5; j.noChao = false; }
   toque.pular = false;
   if (j.noChao) {
-    j.y = chao;
-  } else {
+    if (chao < j.y - 0.4) { j.noChao = false; j.vy = 0; }   // saiu da beira de um piso: começa a cair
+    else j.y = chao;
+  }
+  if (!j.noChao) {
     j.vy -= 22 * dt;
     j.y += j.vy * dt;
     if (j.y <= chao) { j.y = chao; j.vy = 0; j.noChao = true; }
@@ -1557,29 +1643,39 @@ function atualizarJogador(dt) {
     if (P.tempo - P.ultimoDano > 5 && P.vida < P.vidaMax) P.vida = Math.min(P.vidaMax, P.vida + 6 * dt);
   }
 
-  // Recarga e tiro
+  // Recarga, tiro, picareta e construção
+  const w = P.armaId && !P.modoConstrucao ? CLASSES[P.armaId] : null;
   if (P.cooldownTiro > 0) P.cooldownTiro -= dt;
+  P.golpeCD = Math.max(0, (P.golpeCD || 0) - dt);
+  P.golpeT = Math.max(0, (P.golpeT || 0) - dt);
+  P.construirCD = Math.max(0, (P.construirCD || 0) - dt);
   if (P.recarregando > 0) {
     P.recarregando -= dt;
     if (P.recarregando <= 0) recarregarAgora();
-  } else if (entrada && (teclas.KeyR || toque.recarregar) && P.mag < c.pente && P.reserva > 0) {
+  } else if (w && entrada && (teclas.KeyR || toque.recarregar) && P.mag < w.pente && P.reserva > 0) {
     P.recarregando = P.recarga;
   }
   toque.recarregar = false;
-  if (entrada && P.atirando && P.cooldownTiro <= 0) tentarTiro();
+  if (entrada && P.atirando) {
+    if (P.modoConstrucao) colocarPeca();
+    else if (!P.armaId) golpearPicareta();
+    else if (P.cooldownTiro <= 0) tentarTiro();
+  }
 
   jogador.position.set(j.x, j.y, j.z);
   jogador.rotation.y = j.yaw;
 }
 
 function recarregarAgora() {
-  const c = CLASSES[P.classe];
+  const c = CLASSES[P.armaId];
+  if (!c) { P.recarregando = 0; return; }
   const tir = Math.min(c.pente - P.mag, P.reserva);
   P.mag += tir; P.reserva -= tir; P.recarregando = 0;
 }
 
 function tentarTiro() {
-  const c = CLASSES[P.classe];
+  const c = CLASSES[P.armaId];
+  if (!c || P.modoConstrucao) return;
   if (P.recarregando > 0) return;
   if (P.mag <= 0) { if (P.reserva > 0) P.recarregando = P.recarga; return; }
   P.mag--; P.cooldownTiro = c.cadencia;
@@ -1595,16 +1691,19 @@ function tentarTiro() {
   const origem = camera.position.clone();
   raycaster.far = 400;
   // Em equipe, aliados não são alvo (não há fogo amigo)
-  const alvos = bots.filter(b => !b.morto && (ehBR() || b.time !== 0)).map(b => b.grupo).concat(obstGrupos);
+  const meuTime = P.meuTime || 0;
+  const alvos = bots.filter(b => !b.morto && (ehBR() || b.time !== meuTime)).map(b => b.grupo)
+    .concat(obstGrupos, construcoes.map(x => x.mesh));
+  const prec = c.precisao * (P.mirando ? 0.45 : 1);   // mirando, o tiro espalha menos
 
   // Escopeta: vários projéteis em leque; os demais armas têm um só
   const n = c.pellets || 1;
   let fim = null;
   for (let k = 0; k < n; k++) {
     const dir = dirBase.clone();
-    dir.x += (Math.random() * 2 - 1) * c.precisao;
-    dir.y += (Math.random() * 2 - 1) * c.precisao;
-    dir.z += (Math.random() * 2 - 1) * c.precisao;
+    dir.x += (Math.random() * 2 - 1) * prec;
+    dir.y += (Math.random() * 2 - 1) * prec;
+    dir.z += (Math.random() * 2 - 1) * prec;
     dir.normalize();
     raycaster.set(origem, dir);
     const hits = raycaster.intersectObjects(alvos, true);
@@ -1615,6 +1714,9 @@ function tentarTiro() {
         const cabeca = hits[0].point.y - bot.grupo.position.y > 2.3;
         causarDanoBot(bot, c.dano * P.danoMult * (cabeca ? 2 : 1), 'jogador');
         mostrarAcerto();
+      } else {
+        const cons = construcoes.find(x => x.mesh === hits[0].object);
+        if (cons) danificarConstrucao(cons, c.dano * P.danoMult);
       }
     }
   }
@@ -1642,10 +1744,17 @@ function animarArma(dt) {
   const recarregando = P.recarregando > 0;
   const alvo = P.recuo * 0.22 + (recarregando ? -0.5 : 0);
   arma.rotation.x += (alvo - arma.rotation.x) * Math.min(1, dt * 14);
+  const golpe = P.golpeT > 0 ? Math.sin((1 - P.golpeT / 0.25) * Math.PI) : 0;   // 0 → 1 → 0 durante o golpe
+  if (jogador.userData.picareta) jogador.userData.picareta.rotation.x = -0.5 - golpe * 1.4;
   if (armaFP) {
     const b = armaFP.userData.base;
-    armaFP.position.set(b.x, b.y - (recarregando ? 0.18 : 0), b.z + P.recuo * 0.08);
-    armaFP.rotation.x = arma.rotation.x * 0.6;
+    if (armaFP.userData.tipo === 'picareta') {
+      armaFP.position.set(b.x, b.y, b.z);
+      armaFP.rotation.x = -golpe * 1.1;
+    } else {
+      armaFP.position.set(b.x, b.y - (recarregando ? 0.18 : 0), b.z + P.recuo * 0.08);
+      armaFP.rotation.x = arma.rotation.x * 0.6;
+    }
   }
   P.flashT = Math.max(0, (P.flashT || 0) - dt);
   flash.visible = P.flashT > 0;
@@ -1810,7 +1919,7 @@ function atualizarCaixas(dt) {
     const cx = caixas[i];
     cx.mesh.rotation.y += dt * 1.5;
     if (podePegar && Math.hypot(cx.x - j.x, cx.z - j.z) < 2.2) {
-      if (cx.tipo === 'municao') { P.reserva += c.pente * 2; feed('+ munição'); }
+      if (cx.tipo === 'municao') { darMunicao(); feed('+ munição'); }
       else { P.vida = Math.min(P.vidaMax, P.vida + 35); feed('+ kit médico'); }
       cena.remove(cx.mesh);
       cx.mesh.geometry.dispose(); cx.mesh.material.dispose();
@@ -1843,18 +1952,28 @@ function alvoCamera() {
 }
 
 let armaFP = null;
-function criarArmaPrimeiraPessoa(corArma) {
+function criarArmaPrimeiraPessoa(corArma, tipo = 'arma') {
   if (armaFP && armaFP.parent) armaFP.parent.remove(armaFP);
   const mat = new THREE.MeshToonMaterial({ color: corArma, depthTest: false });
   const mao = new THREE.MeshToonMaterial({ color: 0xffd7b0, depthTest: false });
   const g = new THREE.Group();
   const peca = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.renderOrder = 999; g.add(o); return o; };
-  peca(new THREE.BoxGeometry(0.12, 0.14, 0.5), mat, 0, 0, 0);          // corpo
-  peca(new THREE.BoxGeometry(0.06, 0.06, 0.5), mat, 0, 0.02, -0.45);   // cano
-  peca(new THREE.BoxGeometry(0.07, 0.18, 0.09), mat, 0, -0.14, 0.08);  // carregador
-  peca(new THREE.BoxGeometry(0.1, 0.12, 0.22), mat, 0, -0.02, 0.32);   // coronha
-  peca(new THREE.SphereGeometry(0.07, 8, 6), mao, 0.02, -0.1, 0.2);    // mão
-  g.position.set(0.28, -0.26, -0.55);
+  if (tipo === 'arma') {
+    peca(new THREE.BoxGeometry(0.12, 0.14, 0.5), mat, 0, 0, 0);          // corpo
+    peca(new THREE.BoxGeometry(0.06, 0.06, 0.5), mat, 0, 0.02, -0.45);   // cano
+    peca(new THREE.BoxGeometry(0.07, 0.18, 0.09), mat, 0, -0.14, 0.08);  // carregador
+    peca(new THREE.BoxGeometry(0.1, 0.12, 0.22), mat, 0, -0.02, 0.32);   // coronha
+    peca(new THREE.SphereGeometry(0.07, 8, 6), mao, 0.02, -0.1, 0.2);    // mão
+    g.position.set(0.28, -0.26, -0.55);
+  } else if (tipo === 'picareta') {
+    const pic = criarModeloPicareta(true);
+    pic.scale.set(0.45, 0.45, 0.45);
+    pic.rotation.set(-0.35, 0, -0.35);
+    g.add(pic);
+    peca(new THREE.SphereGeometry(0.07, 8, 6), mao, 0.02, -0.18, 0);
+    g.position.set(0.4, -0.38, -0.7);
+  }
+  g.userData.tipo = tipo;
   g.userData.base = g.position.clone();
   g.visible = false;
   camera.add(g);
@@ -1878,9 +1997,13 @@ function atualizarCamera() {
   const rx = Math.cos(j.yaw), rz = -Math.sin(j.yaw);
   const tr = (P && P.tremor) || 0;
   // Primeira pessoa: câmera nos olhos e o próprio corpo escondido
-  const fp = sv.primeiraPessoa && P.jogadorVivo;
-  if (jogador) jogador.visible = !fp;
+  const fp = sv.primeiraPessoa && P.jogadorVivo && P.fase === 'chao';
+  if (jogador) jogador.visible = !fp && P.fase !== 'onibus';
   if (armaFP) armaFP.visible = fp && !P.fim;
+  // Mirar: aproxima a visão (luneta aproxima mais)
+  const mirar = P.mirando && P.armaId && !P.modoConstrucao && P.fase === 'chao' && P.jogadorVivo;
+  const alvoFov = mirar ? (CLASSES[P.armaId].luneta ? 26 : 48) : 72;
+  if (Math.abs(camera.fov - alvoFov) > 0.1) { camera.fov += (alvoFov - camera.fov) * 0.25; camera.updateProjectionMatrix(); }
   if (fp) {
     const ex = j.x + dir.x * 0.3, ey = j.y + 2.85, ez = j.z + dir.z * 0.3;
     camera.position.set(ex + (tr ? (Math.random() - 0.5) * tr * 0.3 : 0), ey + (tr ? (Math.random() - 0.5) * tr * 0.2 : 0), ez);
@@ -1889,7 +2012,7 @@ function atualizarCamera() {
     return;
   }
   const ax = j.x, ay = j.y + 2.0, az = j.z;
-  const dist = 6.5;
+  const dist = P.fase === 'onibus' ? 18 : P.fase === 'queda' ? 10 : mirar ? 3.2 : 6.5;
   const cx = ax - dir.x * dist + rx * 1.0;
   let cy = ay - dir.y * dist + 0.4;
   const cz = az - dir.z * dist + rz * 1.0;
@@ -1958,13 +2081,21 @@ function atualizarHUD() {
   const c = CLASSES[P.classe];
   $('vidaTxt').textContent = P.jogadorVivo ? Math.ceil(P.vida) : 0;
   $('vidaBarra').style.width = Math.max(0, P.vida / P.vidaMax * 100) + '%';
-  $('municao').textContent = P.recarregando > 0 ? 'Recarregando...' : `${P.mag} / ${P.reserva}`;
+  $('municao').textContent = P.modoConstrucao ? `Construindo: ${PECAS[P.modoConstrucao].nome} (${CUSTO_PECA} de material)`
+    : !P.armaId ? 'Picareta' : P.recarregando > 0 ? 'Recarregando...' : `${P.mag} / ${P.reserva}`;
+  renderBarraInv();
+  const mira = $('mira');
+  mira.classList.toggle('mirando', !!(P.mirando && P.armaId && !P.modoConstrucao));
+  mira.classList.toggle('construindo', !!P.modoConstrucao);
+  mira.classList.toggle('escondida', P.fase === 'onibus');
+  $('btnSaltar').classList.toggle('oculto', P.fase !== 'onibus' || !P.jogadorVivo);
+  $('btnMirar').classList.toggle('ativo', !!P.mirando);
+  $('btnAtirar').textContent = P.modoConstrucao ? 'COLOCAR' : !P.armaId ? 'GOLPE' : 'ATIRAR';
   $('pilVivos').innerHTML = ehBR()
     ? `Tempo: <b>${fmtTempo(P.tempo)}</b>`
     : `Restam: <b>${fmtTempo(TEMPO_EQUIPE - P.tempo)}</b>`;
   $('abates').textContent = P.abates;
-  const armaNome = (ARMAS[sv.arma] || ARMAS.padrao).nome;
-  $('classeTxt').textContent = `${P.ch.nome} · ${c.nome} · ${c.arma} (${armaNome})`;
+  $('classeTxt').textContent = `${P.ch.nome} · ${c.nome} · ${P.armaId ? CLASSES[P.armaId].arma : 'Picareta'}`;
   $('zonaTxt').textContent = P.temZona ? textoZona() : 'Sem zona · partida por tempo';
 }
 
@@ -2539,6 +2670,9 @@ function conectarSala(codigo) {
     .on('broadcast', { event: 'estado' }, ({ payload }) => receberEstadoOnline(payload))
     .on('broadcast', { event: 'tiro' }, ({ payload }) => receberTiroOnline(payload))
     .on('broadcast', { event: 'morri' }, ({ payload }) => receberMorteOnline(payload))
+    .on('broadcast', { event: 'construir' }, ({ payload }) => { if (P && P.ativa) criarConstrucao(payload); })
+    .on('broadcast', { event: 'cons_dano' }, ({ payload }) => receberConsDano(payload))
+    .on('broadcast', { event: 'recurso' }, ({ payload }) => receberRecurso(payload))
     .on('broadcast', { event: 'config' }, ({ payload }) => { configSala = payload; renderOnline(); })
     .on('broadcast', { event: 'iniciar' }, ({ payload }) => iniciarPartidaOnline(payload))
     .subscribe(async status => {
@@ -2599,6 +2733,7 @@ function iniciarPartidaOnline(msg) {
   }
   if (!P || !P.ativa) return;
   P.online = true; P.meuTime = msg.roster[meu].time;
+  iniciarOnibus();          // o ônibus passa pelo lado do seu time
   const meuSpawn = spawnsOnline[meu];
   P.jog.x = meuSpawn.x; P.jog.z = meuSpawn.z; P.jog.y = alturaEm(meuSpawn.x, meuSpawn.z);
   msg.roster.forEach((r, i) => { if (i !== meu) criarRemotoOnline(r, spawnsOnline[i]); });
@@ -2619,13 +2754,15 @@ function criarRemotoOnline(r, p) {
 function enviarEstadoOnline() {
   if (!canalOnline || !P || !P.online || !P.ativa) return;
   canalOnline.send({ type: 'broadcast', event: 'estado',
-    payload: { uid: perfilId, x: P.jog.x, z: P.jog.z, rot: P.jog.yaw || 0, morto: !P.jogadorVivo } });
+    payload: { uid: perfilId, x: P.jog.x, z: P.jog.z, y: P.jog.y, fase: P.fase, rot: P.jog.yaw || 0, morto: !P.jogadorVivo } });
 }
 
 function receberEstadoOnline(m) {
   const b = bots.find(x => x.uid === m.uid);
   if (!b || b.morto) return;
   b.alvoX = m.x; b.alvoZ = m.z; b.rot = m.rot;
+  if (typeof m.y === 'number') b.alvoY = m.y;
+  b.fase = m.fase;
 }
 
 function atualizarRemotos(dt) {
@@ -2634,7 +2771,10 @@ function atualizarRemotos(dt) {
     const dx = b.alvoX - b.x, dz = b.alvoZ - b.z, k = Math.min(1, dt * 12);
     const passo = Math.hypot(dx, dz) * k;
     b.x += dx * k; b.z += dz * k;
-    b.grupo.position.set(b.x, alturaEm(b.x, b.z), b.z);
+    const yAlvo = typeof b.alvoY === 'number' ? b.alvoY : alturaEm(b.x, b.z);
+    b.y = typeof b.y === 'number' ? b.y + (yAlvo - b.y) * k : yAlvo;
+    b.grupo.position.set(b.x, b.y, b.z);
+    b.grupo.visible = b.fase !== 'onibus';
     b.grupo.rotation.y = b.rot;
     animarPersonagem(b.grupo, passo / Math.max(dt, 1e-6), dt);
   }
@@ -2908,6 +3048,7 @@ botaoToque('btnAtirar',
   () => { if (P) P.atirando = false; });
 botaoToque('btnPular', () => { toque.pular = true; });
 botaoToque('btnDash', () => { if (P && P.ativa && !P.pausada && !P.mapaAberto) P.dashPedido = true; });
+botaoToque('btnMirar', () => { if (P && P.ativa && !P.pausada) P.mirando = !P.mirando; });
 botaoToque('btnRecarregar', () => { toque.recarregar = true; });
 botaoToque('btnPausaToque', () => togglePausa());
 botaoToque('btnEmoji', () => togglePainelEmoji());
@@ -3203,11 +3344,501 @@ function adminXpPasse(n) { sv.passe.xp = Math.min(PASSE.niveis * PASSE.xpPorNive
 function adminPremium() { sv.passe.premium = true; salvarSave(); renderAdmin(); }
 function adminEmojis() { sv.emojisDono = Object.keys(EMOJIS); salvarSave(); renderAdmin(); }
 
+// ======================= INVENTÁRIO, PICARETA, CONSTRUÇÃO E ÔNIBUS =======================
+const G_CONS = 4;            // tamanho da grade de construção (metros)
+const CUSTO_PECA = 10;       // material por peça
+const PECAS = {
+  parede: { nome: 'Parede', vida: 150 },
+  piso:   { nome: 'Piso',   vida: 140 },
+  escada: { nome: 'Escada', vida: 140 },
+  cone:   { nome: 'Cone',   vida: 140 }
+};
+const ICONE_ARMA = { assalto: '🔫', atirador: '🎯', suporte: '💨', pistola: '🔫', escopeta: '💥', metralhadora: '⚙️' };
+const COR_ARMA_CHAO = { assalto: 0x4fc3f7, atirador: 0xffb300, suporte: 0x81c784, pistola: 0xb0bec5, escopeta: 0xff7043, metralhadora: 0xba68c8 };
+let construcoes = [], recursos = [], armasChao = [], fantasma = null, onibus = null, planador = null, matCons = null;
+let consContador = 0;
+
+// ---------- Inventário (quadradinhos) ----------
+function sincronizarSlot() {
+  const s = P.slots[P.slotAtual];
+  if (s && s.tipo === 'arma') { s.mag = P.mag; s.reserva = P.reserva; }
+}
+
+function selecionarSlot(i, sincronizar = true) {
+  if (!P || !P.slots || !P.slots[i]) return;
+  if (sincronizar) sincronizarSlot();
+  P.slotAtual = i; P.modoConstrucao = null; P.recarregando = 0; P.mirando = false;
+  const s = P.slots[i];
+  if (s.tipo === 'arma') {
+    const c = CLASSES[s.id];
+    P.armaId = s.id; P.mag = s.mag; P.reserva = s.reserva; P.recarga = c.recarga * P.ch.recarga;
+  } else {
+    P.armaId = null;
+  }
+  atualizarModeloJogador();
+}
+
+function darMunicao() {
+  for (const s of P.slots) if (s && s.tipo === 'arma') s.reserva += CLASSES[s.id].pente * 2;
+  if (P.armaId) P.reserva += CLASSES[P.armaId].pente * 2;   // a arma na mão (o slot dela é atualizado ao trocar)
+}
+
+function renderBarraInv() {
+  if (!P || !P.slots) return;
+  const chave = JSON.stringify([P.slots.map(s => s && (s.tipo + (s.id || ''))), P.slotAtual, P.modoConstrucao]);
+  if (chave !== renderBarraInv.ultima) {
+    renderBarraInv.ultima = chave;
+    $('barraInv').innerHTML = P.slots.map((s, i) => {
+      const sel = i === P.slotAtual && !P.modoConstrucao;
+      let icone = '', nome = '';
+      if (s && s.tipo === 'picareta') { icone = '⛏️'; nome = 'Picareta'; }
+      else if (s) { icone = ICONE_ARMA[s.id] || '🔫'; nome = CLASSES[s.id].nome; }
+      return `<button class="slot ${sel ? 'sel' : ''} ${s ? '' : 'vazio'}" onclick="selecionarSlot(${i})">
+        <span class="num">${i + 1}</span><span class="ico">${icone}</span><span class="nm">${nome}</span>
+        <span class="mun" id="slotMun${i}"></span></button>`;
+    }).join('');
+    for (const b of $('barraCons').querySelectorAll('button')) b.classList.toggle('sel', b.dataset.peca === P.modoConstrucao);
+  }
+  P.slots.forEach((s, i) => {
+    const el = $('slotMun' + i);
+    if (!el) return;
+    el.textContent = s && s.tipo === 'arma' ? (i === P.slotAtual ? `${P.mag}/${P.reserva}` : `${s.mag}/${s.reserva}`) : '';
+  });
+  $('materialTxt').textContent = P.material;
+}
+
+// ---------- Modelo do jogador conforme o item na mão ----------
+function criarModeloPicareta(primeiraPessoa) {
+  const g = new THREE.Group();
+  const cabo = new THREE.MeshToonMaterial({ color: 0x8a5a2b, depthTest: !primeiraPessoa });
+  const ferro = new THREE.MeshToonMaterial({ color: 0xa9bccf, depthTest: !primeiraPessoa });
+  const peca = (geo, m, x, y, z, rz = 0) => {
+    const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.z = rz;
+    if (primeiraPessoa) o.renderOrder = 999;
+    g.add(o); return o;
+  };
+  peca(new THREE.CylinderGeometry(0.06, 0.06, 1.3, 8), cabo, 0, 0, 0);
+  peca(new THREE.BoxGeometry(0.5, 0.14, 0.14), ferro, 0.22, 0.62, 0, -0.25);
+  peca(new THREE.BoxGeometry(0.5, 0.14, 0.14), ferro, -0.22, 0.62, 0, 0.25);
+  return g;
+}
+
+function atualizarModeloJogador() {
+  const antigo = jogador;
+  const o = opcoesJogador(P.armaId);
+  jogador = criarPersonagem(o);
+  if (antigo) {
+    jogador.position.copy(antigo.position);
+    jogador.rotation.copy(antigo.rotation);
+    if (antigo.parent) antigo.parent.remove(antigo);
+  }
+  const segurandoArma = !!P.armaId && !P.modoConstrucao;
+  if (jogador.userData.arma) jogador.userData.arma.visible = segurandoArma;
+  if (!P.armaId && !P.modoConstrucao) {
+    const pic = criarModeloPicareta(false);
+    pic.position.set(0.62, 1.55, -0.35);
+    pic.rotation.x = -0.5;
+    jogador.add(pic);
+    jogador.userData.picareta = pic;
+  }
+  criarArmaPrimeiraPessoa(o.arma, P.modoConstrucao ? 'nada' : (P.armaId ? 'arma' : 'picareta'));
+}
+
+// ---------- Armas no chão ----------
+function criarArmaChao(x, z, id, mag, reserva) {
+  const g = new THREE.Group();
+  const corpo = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.22, 0.25), new THREE.MeshToonMaterial({ color: 0x2b2f3a }));
+  const brilho = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.06, 18),
+    new THREE.MeshBasicMaterial({ color: COR_ARMA_CHAO[id] || 0xffffff, transparent: true, opacity: 0.55 }));
+  brilho.position.y = -0.75;
+  g.add(corpo, brilho);
+  const y = alturaEm(x, z) + 0.9;
+  g.position.set(x, y, z);
+  cena.add(g);
+  const a = { g, id, x, z, y, mag, reserva };
+  armasChao.push(a);
+  return a;
+}
+
+function pegarArma(a, slot) {
+  const c = CLASSES[a.id];
+  const antigo = P.slots[slot];
+  sincronizarSlot();
+  P.slots[slot] = { tipo: 'arma', id: a.id, mag: a.mag ?? c.pente, reserva: a.reserva ?? c.pente * 2 };
+  if (a.g.parent) a.g.parent.remove(a.g);
+  const k = armasChao.indexOf(a); if (k >= 0) armasChao.splice(k, 1);
+  feed(`Pegou: ${c.arma}`);
+  if (antigo && antigo.tipo === 'arma') {        // troca: a arma antiga fica no chão
+    const j = P.jog;
+    criarArmaChao(j.x + Math.sin(j.yaw) * 1.5, j.z + Math.cos(j.yaw) * 1.5, antigo.id, antigo.mag, antigo.reserva);
+  }
+  if (slot === P.slotAtual || !P.armaId) selecionarSlot(slot, false);
+}
+
+function trocarArmaChao() {
+  if (!P || !P.pertoArma) return;
+  if (!P.armaId || P.modoConstrucao) { feed('Escolha uma arma (2 a 5) para trocar'); return; }
+  pegarArma(P.pertoArma, P.slotAtual);
+}
+
+function atualizarArmasChao(dt) {
+  P.pertoArma = null;
+  for (const a of armasChao) a.g.rotation.y += dt * 1.6;
+  if (P.jogadorVivo && P.fase === 'chao') {
+    for (const a of armasChao.slice()) {
+      if (Math.hypot(a.x - P.jog.x, a.z - P.jog.z) >= 2.2) continue;
+      const vazio = P.slots.findIndex(s => !s);
+      if (vazio >= 0) { pegarArma(a, vazio); continue; }
+      P.pertoArma = a;
+      break;
+    }
+  }
+  const aviso = $('avisoPegar');
+  if (P.pertoArma) { aviso.style.display = 'block'; aviso.textContent = `Inventário cheio · E: trocar por ${CLASSES[P.pertoArma.id].arma}`; }
+  else aviso.style.display = 'none';
+}
+
+// ---------- Recursos e picareta ----------
+function registrarRecurso(obj, col, vida, ganho) { recursos.push({ obj, col, vida, ganho, removido: false }); }
+
+function removerRecurso(r) {
+  if (r.removido) return;
+  r.removido = true;
+  if (r.obj.parent) r.obj.parent.remove(r.obj);
+  if (r.col) { const i = colisores.indexOf(r.col); if (i >= 0) colisores.splice(i, 1); }
+  const k = obstGrupos.indexOf(r.obj); if (k >= 0) obstGrupos.splice(k, 1);
+}
+
+function baterRecurso(r) {
+  P.material = Math.min(999, P.material + r.ganho);
+  r.vida -= 50;
+  if (r.vida <= 0) {
+    removerRecurso(r);
+    if (P.online && canalOnline) canalOnline.send({ type: 'broadcast', event: 'recurso', payload: { i: recursos.indexOf(r) } });
+  }
+}
+
+function receberRecurso(m) {
+  const r = recursos[m.i];
+  if (r) removerRecurso(r);
+}
+
+// Golpe da picareta: acerta o que está bem na frente (até 4,5 m)
+function golpearPicareta() {
+  if ((P.golpeCD || 0) > 0) return null;
+  P.golpeCD = 0.42; P.golpeT = 0.25;
+  const j = P.jog;
+  raycaster.setFromCamera({ x: 0, y: 0 }, camera);
+  const dir = raycaster.ray.direction.clone();
+  raycaster.set(new THREE.Vector3(j.x, j.y + 1.7, j.z), dir);
+  raycaster.far = 4.5;
+  const meuTime = P.meuTime || 0;
+  const alvos = bots.filter(b => !b.morto && (ehBR() || b.time !== meuTime)).map(b => b.grupo)
+    .concat(construcoes.map(c => c.mesh), recursos.filter(r => !r.removido).map(r => r.obj));
+  const hits = raycaster.intersectObjects(alvos, true);
+  raycaster.far = 400;
+  return hits.length ? aplicarGolpe(hits[0].object) : null;
+}
+
+function aplicarGolpe(obj) {
+  const bot = achaBot(obj);
+  if (bot) { causarDanoBot(bot, 20, 'jogador'); mostrarAcerto(); return 'jogador'; }
+  const c = construcoes.find(x => x.mesh === obj);
+  if (c) { danificarConstrucao(c, 50); mostrarAcerto(); return 'construcao'; }
+  const r = recursos.find(x => !x.removido && pertence(obj, x.obj));
+  if (r) { baterRecurso(r); mostrarAcerto(); return 'recurso'; }
+  return null;
+}
+
+// ---------- Construções (parede, piso, escada, cone) ----------
+function entrarConstrucao(tipo) {
+  if (!P || !P.ativa || !P.jogadorVivo || P.fase !== 'chao' || !PECAS[tipo]) return;
+  if (P.modoConstrucao === tipo) { P.modoConstrucao = null; atualizarModeloJogador(); return; }
+  sincronizarSlot();
+  P.modoConstrucao = tipo; P.mirando = false; P.recarregando = 0;
+  atualizarModeloJogador();
+}
+
+// Onde a peça vai ficar: na grade, na frente de quem constrói. Olhando para cima, vai um andar acima.
+function calcularPeca(tipo) {
+  const j = P.jog, g = G_CONS;
+  const fx = -Math.sin(j.yaw), fz = -Math.cos(j.yaw);
+  const eixo = Math.abs(fx) >= Math.abs(fz) ? 'x' : 'z';
+  const s = (eixo === 'x' ? fx : fz) >= 0 ? 1 : -1;
+  const ci = Math.round(j.x / g), ck = Math.round(j.z / g);
+  const base = Math.round(j.y * 4) / 4;
+  const alto = j.pitch > 0.35;
+  const frenteX = eixo === 'x' ? (ci + s) * g : ci * g;
+  const frenteZ = eixo === 'z' ? (ck + s) * g : ck * g;
+  let p;
+  if (tipo === 'parede') p = { x: eixo === 'x' ? (ci + s / 2) * g : ci * g, z: eixo === 'z' ? (ck + s / 2) * g : ck * g, base: alto ? base + g : base };
+  else if (tipo === 'escada') p = { x: frenteX, z: frenteZ, base };
+  else if (alto) p = { x: ci * g, z: ck * g, base: base + g };
+  else p = { x: frenteX, z: frenteZ, base };
+  return { tipo, eixo, s, ...p };
+}
+
+function chavePeca(p) {
+  return [p.tipo, Math.round(p.x), Math.round(p.z), Math.round(p.base * 2),
+    p.tipo === 'parede' || p.tipo === 'escada' ? p.eixo : '', p.tipo === 'escada' ? p.s : ''].join(':');
+}
+
+function geoPeca(p) {
+  const g = G_CONS;
+  if (p.tipo === 'parede') return new THREE.BoxGeometry(g, g, 0.25);
+  if (p.tipo === 'piso') return new THREE.BoxGeometry(g, 0.25, g);
+  if (p.tipo === 'escada') return p.eixo === 'x' ? new THREE.BoxGeometry(g * Math.SQRT2, 0.25, g) : new THREE.BoxGeometry(g, 0.25, g * Math.SQRT2);
+  const cone = new THREE.ConeGeometry(g * 0.7071, g / 2, 4);
+  cone.rotateY(Math.PI / 4);
+  return cone;
+}
+
+function posicionarPeca(m, p) {
+  const g = G_CONS;
+  m.rotation.set(0, 0, 0);
+  if (p.tipo === 'parede') {
+    m.position.set(p.x, p.base + g / 2, p.z);
+    if (p.eixo === 'x') m.rotation.y = Math.PI / 2;
+  } else if (p.tipo === 'piso') {
+    m.position.set(p.x, p.base, p.z);
+  } else if (p.tipo === 'escada') {
+    m.position.set(p.x, p.base + g / 2, p.z);         // sobe na direção em que o jogador olha
+    if (p.eixo === 'x') m.rotation.z = p.s * Math.PI / 4;
+    else m.rotation.x = -p.s * Math.PI / 4;
+  } else {
+    m.position.set(p.x, p.base + g / 4, p.z);
+  }
+}
+
+function colocarPeca() {
+  if (!P.modoConstrucao || (P.construirCD || 0) > 0) return false;
+  P.construirCD = 0.15;
+  if (P.material < CUSTO_PECA) {
+    if (!P.avisouMaterial || P.tempo - P.avisouMaterial > 2) { feed('Sem material: bata em árvores e pedras com a picareta'); P.avisouMaterial = P.tempo; }
+    return false;
+  }
+  const p = calcularPeca(P.modoConstrucao);
+  const chave = chavePeca(p);
+  if (construcoes.some(c => c.chave === chave)) return false;
+  P.material -= CUSTO_PECA;
+  p.id = (perfilId || 'eu') + '-' + (++consContador);
+  criarConstrucao(p);
+  if (P.online && canalOnline) canalOnline.send({ type: 'broadcast', event: 'construir', payload: p });
+  return true;
+}
+
+function criarConstrucao(p) {
+  if (construcoes.some(c => c.id === p.id)) return;
+  const m = new THREE.Mesh(geoPeca(p), matCons);
+  posicionarPeca(m, p);
+  m.castShadow = true; m.receiveShadow = true;
+  cena.add(m);
+  construcoes.push({ ...p, chave: chavePeca(p), mesh: m, vida: PECAS[p.tipo].vida });
+}
+
+function removerConstrucao(c) {
+  if (c.mesh.parent) c.mesh.parent.remove(c.mesh);
+  c.mesh.geometry.dispose();
+  const i = construcoes.indexOf(c); if (i >= 0) construcoes.splice(i, 1);
+}
+
+function danificarConstrucao(c, dano) {
+  c.vida -= dano;
+  if (c.vida <= 0) removerConstrucao(c);
+  if (P.online && canalOnline) canalOnline.send({ type: 'broadcast', event: 'cons_dano', payload: { id: c.id, vida: c.vida } });
+}
+
+function receberConsDano(m) {
+  const c = construcoes.find(x => x.id === m.id);
+  if (!c) return;
+  c.vida = m.vida;
+  if (c.vida <= 0) removerConstrucao(c);
+}
+
+// Altura da superfície de piso, escada ou cone no ponto (x, z), ou null se o ponto está fora da peça
+function superficie(c, x, z) {
+  const dx = x - c.x, dz = z - c.z, m = G_CONS / 2 + 0.05;
+  if (Math.abs(dx) > m || Math.abs(dz) > m) return null;
+  if (c.tipo === 'piso') return c.base + 0.125;
+  if (c.tipo === 'escada') return c.base + G_CONS / 2 + (c.eixo === 'x' ? dx : dz) * c.s;
+  if (c.tipo === 'cone') return c.base + (G_CONS / 2) * (1 - Math.max(Math.abs(dx), Math.abs(dz)) / (G_CONS / 2));
+  return null;
+}
+
+// Chão sob os pés: o terreno ou a construção mais alta que dá para pisar (degrau de até 0,7 m)
+function chaoEm(x, z, y) {
+  let h = alturaEm(x, z);
+  for (const c of construcoes) {
+    const sup = superficie(c, x, z);
+    if (sup !== null && sup <= y + 0.7 && sup > h) h = sup;
+  }
+  return h;
+}
+
+// Paredes bloqueiam a passagem
+function colidirConstrucoes(o, r) {
+  for (const c of construcoes) {
+    if (c.tipo !== 'parede') continue;
+    if (o.y > c.base + G_CONS - 0.2 || o.y + 2.6 < c.base) continue;
+    const hx = c.eixo === 'x' ? 0.15 : G_CONS / 2, hz = c.eixo === 'x' ? G_CONS / 2 : 0.15;
+    const qx = Math.max(c.x - hx, Math.min(c.x + hx, o.x)), qz = Math.max(c.z - hz, Math.min(c.z + hz, o.z));
+    let dx = o.x - qx, dz = o.z - qz;
+    const d = Math.hypot(dx, dz);
+    if (d >= r) continue;
+    if (d < 1e-4) {
+      if (c.eixo === 'x') { dx = o.x >= c.x ? 1 : -1; dz = 0; } else { dz = o.z >= c.z ? 1 : -1; dx = 0; }
+      o.x = qx + dx * r; o.z = qz + dz * r;
+    } else {
+      o.x = qx + dx / d * r; o.z = qz + dz / d * r;
+    }
+  }
+}
+
+// Peça transparente que mostra onde a construção vai ficar (azul = dá, vermelho = falta material ou já existe)
+function atualizarFantasma() {
+  const ativo = P && P.modoConstrucao && P.jogadorVivo && P.fase === 'chao' && !P.mapaAberto;
+  if (!ativo) { if (fantasma) fantasma.visible = false; return; }
+  const p = calcularPeca(P.modoConstrucao);
+  const chave = chavePeca(p);
+  if (!fantasma || fantasma.userData.chave !== chave) {
+    if (fantasma) { if (fantasma.parent) fantasma.parent.remove(fantasma); fantasma.geometry.dispose(); fantasma.material.dispose(); }
+    fantasma = new THREE.Mesh(geoPeca(p), new THREE.MeshBasicMaterial({ color: 0x4aa8ff, transparent: true, opacity: 0.4, depthWrite: false }));
+    posicionarPeca(fantasma, p);
+    fantasma.userData.chave = chave;
+    cena.add(fantasma);
+  }
+  fantasma.visible = true;
+  const pode = P.material >= CUSTO_PECA && !construcoes.some(c => c.chave === chave);
+  fantasma.material.color.setHex(pode ? 0x4aa8ff : 0xff4d4d);
+}
+
+// ---------- Ônibus, salto e queda ----------
+function criarModeloOnibus() {
+  const g = new THREE.Group();
+  const m = cor => new THREE.MeshToonMaterial({ color: cor });
+  const peca = (geo, mat, x, y, z) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); g.add(o); return o; };
+  peca(new THREE.BoxGeometry(3.4, 3.2, 9.5), m(0x2e8bff), 0, 0, 0);          // carroceria
+  peca(new THREE.BoxGeometry(3.5, 1.1, 8.2), m(0x1b2440), 0, 0.6, -0.3);     // janelas
+  peca(new THREE.BoxGeometry(3.5, 0.3, 9.6), m(0xffc21a), 0, -0.9, 0);       // faixa
+  for (const [x, z] of [[-1.6, 3.2], [1.6, 3.2], [-1.6, -3.2], [1.6, -3.2]]) {
+    const r = peca(new THREE.CylinderGeometry(0.7, 0.7, 0.4, 12), m(0x111420), x, -1.7, z);
+    r.rotation.z = Math.PI / 2;
+  }
+  peca(new THREE.SphereGeometry(4.5, 16, 12), m(0xff5a1f), 0, 8.5, 0);       // balão
+  for (const [x, z] of [[-1.3, -2.6], [1.3, -2.6], [-1.3, 2.6], [1.3, 2.6]]) peca(new THREE.CylinderGeometry(0.05, 0.05, 5.5, 4), m(0x333333), x, 4.2, z);
+  return g;
+}
+
+function iniciarOnibus() {
+  if (onibus && onibus.mesh.parent) onibus.mesh.parent.remove(onibus.mesh);
+  const L = mapa.tam * 0.48;
+  let a, b;
+  if (P.equipeN) {                 // por equipe: o ônibus passa pelo lado do seu time
+    const x = ladoDe(P.meuTime || 0) * mapa.tam * 0.25;
+    a = { x, z: -L }; b = { x, z: L };
+  } else {                         // battle royale: cruza a ilha numa direção sorteada
+    const ang = Math.random() * Math.PI * 2;
+    a = { x: Math.cos(ang) * L, z: Math.sin(ang) * L }; b = { x: -a.x, z: -a.z };
+  }
+  const mesh = criarModeloOnibus();
+  mesh.rotation.y = Math.atan2(b.x - a.x, b.z - a.z);
+  cena.add(mesh);
+  onibus = { a, b, t: 0, dur: 26, altura: 95, mesh };
+  P.fase = 'onibus';
+  P.jog.x = a.x; P.jog.z = a.z; P.jog.y = onibus.altura - 2; P.jog.noChao = false; P.jog.vy = 0;
+  P.jog.yaw = Math.atan2(-(b.x - a.x), -(b.z - a.z));   // olhando para a frente do ônibus
+  mesh.position.set(a.x, onibus.altura, a.z);
+  feed('Você está no ônibus. Aperte Pular para saltar!');
+}
+
+function atualizarOnibus(dt) {
+  if (!onibus) return;
+  onibus.t += dt / onibus.dur;
+  const k = Math.min(1, onibus.t);
+  const x = onibus.a.x + (onibus.b.x - onibus.a.x) * k, z = onibus.a.z + (onibus.b.z - onibus.a.z) * k;
+  onibus.mesh.position.set(x, onibus.altura, z);
+  if (P.fase === 'onibus') {
+    P.jog.x = x; P.jog.z = z; P.jog.y = onibus.altura - 2;
+    if (k >= 1) saltarDoOnibus();     // fim da rota: salta sozinho
+  }
+  if (onibus.t >= 1.15) { if (onibus.mesh.parent) onibus.mesh.parent.remove(onibus.mesh); onibus = null; }
+}
+
+function saltarDoOnibus() {
+  if (!P || P.fase !== 'onibus' || !P.jogadorVivo) return;
+  P.fase = 'queda';
+  P.jog.vy = 0; P.jog.noChao = false;
+  feed('Escolha onde cair: WASD ou o joystick');
+}
+
+function atualizarQueda(dt, entrada) {
+  const j = P.jog;
+  const fx = -Math.sin(j.yaw), fz = -Math.cos(j.yaw);
+  const rx = Math.cos(j.yaw), rz = -Math.sin(j.yaw);
+  let mx = 0, mz = 0;
+  if (entrada && teclas.KeyW) { mx += fx; mz += fz; }
+  if (entrada && teclas.KeyS) { mx -= fx; mz -= fz; }
+  if (entrada && teclas.KeyD) { mx += rx; mz += rz; }
+  if (entrada && teclas.KeyA) { mx -= rx; mz -= rz; }
+  if (entrada && Math.hypot(toque.jx, toque.jy) > 0.05) { const f = -toque.jy, r = toque.jx; mx += fx * f + rx * r; mz += fz * f + rz * r; }
+  P.planando = j.y - chaoEm(j.x, j.z, j.y) < 32;   // perto do chão, abre o planador
+  const len = Math.hypot(mx, mz);
+  const vel = P.planando ? 11 : 17;
+  if (len > 0) { j.x += mx / len * vel * dt; j.z += mz / len * vel * dt; }
+  limitarMundo(j);
+  const chao = chaoEm(j.x, j.z, j.y);              // chão do ponto novo, depois de mover
+  const alvoVy = P.planando ? -7 : -26;
+  j.vy += (alvoVy - j.vy) * Math.min(1, dt * 2.5);
+  j.y += j.vy * dt;
+  toque.pular = false; P.dashPedido = false;
+  j.espacoAnt = !!teclas.Space;                      // segurar Espaço ao pousar não vira pulo
+  if (j.y <= chao) {
+    j.y = chao; j.vy = 0; j.noChao = true; j.pulosFeitos = 0;
+    P.fase = 'chao'; P.planando = false;
+    feed('Pousou! Ache armas no chão e use a picareta para pegar material.');
+  }
+  jogador.position.set(j.x, j.y, j.z);
+  jogador.rotation.y = j.yaw;
+  jogador.rotation.x = P.fase === 'queda' && !P.planando ? -1.1 : 0;   // de barriga para baixo em queda livre
+}
+
+function criarPlanador() {
+  const g = new THREE.Group();
+  const lona = new THREE.MeshToonMaterial({ color: 0xff8c00, side: THREE.DoubleSide });
+  const asa = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.08, 1.6), lona);
+  const haste = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.6, 6), MAT.preto);
+  haste.position.y = -0.8;
+  g.add(asa, haste);
+  g.visible = false;
+  cena.add(g);
+  return g;
+}
+
+function atualizarPlanador() {
+  if (!planador) return;
+  const ok = !!(P && P.fase === 'queda' && P.planando);
+  planador.visible = ok;
+  if (ok) { planador.position.set(P.jog.x, P.jog.y + 3.4, P.jog.z); planador.rotation.y = P.jog.yaw; }
+}
+
 // ======================= ENTRADA =======================
 addEventListener('keydown', e => {
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   teclas[e.code] = true;
-  if (/^Digit[1-4]$/.test(e.code) && !e.repeat && P && P.ativa) usarEmoji(Number(e.code.slice(5)) - 1);
+  if (P && P.ativa && !P.pausada && !e.repeat) {
+    // 1 a 5: itens do inventário (com o painel de emojis aberto, 1 a 4 mandam o emoji)
+    if (/^Digit[1-5]$/.test(e.code)) {
+      const n = Number(e.code.slice(5)) - 1;
+      if ($('emojiPainel').classList.contains('aberto') && n < 4) usarEmoji(n); else selecionarSlot(n);
+    }
+    if (e.code === 'KeyT') togglePainelEmoji();
+    if (e.code === 'KeyZ') entrarConstrucao('parede');
+    if (e.code === 'KeyX') entrarConstrucao('piso');
+    if (e.code === 'KeyC') entrarConstrucao('escada');
+    if (e.code === 'KeyF') entrarConstrucao('cone');
+    if (e.code === 'KeyE') trocarArmaChao();
+    if (e.code === 'Space' && P.fase === 'onibus') saltarDoOnibus();
+  }
   if (e.code === 'KeyP' && !e.repeat && P && P.ativa) togglePausa();
   if (e.code === 'KeyQ' && !e.repeat && P && P.ativa && !P.pausada) P.dashPedido = true;
   if (e.code === 'KeyV' && !e.repeat && P && P.ativa && !P.pausada) trocarVisao();
@@ -3220,14 +3851,15 @@ addEventListener('blur', () => { for (const k in teclas) teclas[k] = false; if (
 
 addEventListener('mouseup', e => {
   if (e.button === 0 && P) P.atirando = false;
-  if (e.button === 2) mirandoDir = false;
+  if (e.button === 2) { mirandoDir = false; if (P) P.mirando = false; }
 });
 
 addEventListener('mousemove', e => {
   if (!P || !P.ativa || P.pausada || P.mapaAberto || !P.jogadorVivo) return;
   if (document.pointerLockElement || mirandoDir) {
-    P.jog.yaw -= e.movementX * 0.0022;
-    P.jog.pitch = Math.max(-0.5, Math.min(0.6, P.jog.pitch - e.movementY * 0.0022));
+    const sens = 0.0022 * ((camera && camera.fov) || 72) / 72;   // mirando, a mira anda mais devagar
+    P.jog.yaw -= e.movementX * sens;
+    P.jog.pitch = Math.max(P.fase === 'chao' ? -0.5 : -1.2, Math.min(0.6, P.jog.pitch - e.movementY * sens));
   }
 });
 
@@ -3273,7 +3905,7 @@ function iniciarMotor() {
       return;
     }
     if (e.button === 0) { P.atirando = true; tentarTravarMouse(); }
-    if (e.button === 2) mirandoDir = true;
+    if (e.button === 2) { if (document.pointerLockElement) P.mirando = true; else mirandoDir = true; }
   });
   dom.addEventListener('contextmenu', e => e.preventDefault());
 
