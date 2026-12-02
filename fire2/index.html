@@ -138,18 +138,13 @@
     <div class="topo">
       <div>
         <h1 style="font-size:30px">Super Bloco Fire 2</h1>
-        <div class="sub">Entre com seu e-mail. Sem senha.</div>
+        <div class="sub">Entre só com o seu e-mail. Sem senha.</div>
       </div>
     </div>
     <div style="display:flex;flex-direction:column;gap:10px;margin-top:18px;max-width:360px">
       <input type="email" id="loginEmail" placeholder="Seu e-mail" style="padding:10px;border-radius:10px">
-      <input type="text" id="loginNome" maxlength="16" placeholder="Nome de jogador (só para conta nova)" style="padding:10px;border-radius:10px">
-      <button class="botao" id="btnEnviarCodigo" onclick="enviarCodigoEmail()">Enviar código</button>
-      <div id="blocoCodigo" class="oculto" style="flex-direction:column;gap:10px">
-        <input type="text" id="loginCodigo" inputmode="numeric" maxlength="6" placeholder="Código de 6 números" style="padding:10px;border-radius:10px">
-        <button class="botao" onclick="confirmarCodigoEmail()">Entrar</button>
-      </div>
-      <div class="sub" style="font-size:12px">Sem senha: mandamos um código para o seu e-mail. A conta fica disponível em qualquer aparelho.</div>
+      <button class="botao" onclick="enviarLinkEmail()">Entrar</button>
+      <div class="sub" style="font-size:12px">Sem senha: mandamos um link para o seu e-mail. Clique nele e pronto. A conta fica disponível em qualquer aparelho.</div>
       <div id="loginMsg" style="color:#ffb3b3;min-height:20px"></div>
     </div>
   </div>
@@ -2160,39 +2155,18 @@ async function carregarConta() {
   return true;
 }
 
-// Sem senha: o jogo manda um código de 6 números para o e-mail e a conta fica disponível em qualquer aparelho
-let emailLogin = '';
-
-async function enviarCodigoEmail() {
+// Sem senha: manda um link para o e-mail; quem clica no link entra. A conta é criada na primeira vez.
+async function enviarLinkEmail() {
   const msg = $('loginMsg');
   msg.textContent = '';
   if (!supa) { msg.textContent = 'Sem conexão com o servidor de contas. Verifique a internet e recarregue.'; return; }
   const email = $('loginEmail').value.trim().toLowerCase();
-  const nome = $('loginNome').value.trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = 'Digite um e-mail válido.'; return; }
-  if (nome && !/^[A-Za-z0-9_]{3,16}$/.test(nome)) { msg.textContent = 'Nome de jogador: de 3 a 16 letras, números ou _.'; return; }
   try {
-    const { error } = await supa.auth.signInWithOtp({ email, options: { shouldCreateUser: true, data: nome ? { nome } : {} } });
+    const voltar = location.origin + location.pathname;
+    const { error } = await supa.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: voltar } });
     if (error) throw error;
-    emailLogin = email;
-    $('blocoCodigo').classList.remove('oculto');
-    msg.textContent = 'Código enviado para ' + email + '. Confira a caixa de entrada e o spam.';
-  } catch (e) {
-    msg.textContent = traduzirErroConta(e);
-  }
-}
-
-async function confirmarCodigoEmail() {
-  const msg = $('loginMsg');
-  msg.textContent = '';
-  const codigo = $('loginCodigo').value.trim();
-  if (!/^\d{6}$/.test(codigo)) { msg.textContent = 'O código tem 6 números.'; return; }
-  try {
-    const { error } = await supa.auth.verifyOtp({ email: emailLogin, token: codigo, type: 'email' });
-    if (error) throw error;
-    await carregarConta();
-    $('loginCodigo').value = '';
-    mostrarTela('menu');
+    msg.textContent = 'Enviamos um link para ' + email + '. Abra o e-mail e clique no link para entrar. Confira o spam também.';
   } catch (e) {
     msg.textContent = traduzirErroConta(e);
   }
@@ -2200,9 +2174,7 @@ async function confirmarCodigoEmail() {
 
 function traduzirErroConta(e) {
   const t = (e && e.message) || '';
-  if (/rate limit|over_email_send_rate_limit|too many|seconds/i.test(t)) return 'Muitos códigos pedidos. Espere um pouco e tente de novo.';
-  if (/expired|otp|token/i.test(t)) return 'Código errado ou vencido. Peça um novo código.';
-  if (/Database error saving/i.test(t)) return 'Esse nome de jogador já está em uso. Escolha outro.';
+  if (/rate limit|over_email_send_rate_limit|too many|seconds/i.test(t)) return 'Muitos e-mails pedidos. Espere um pouco e tente de novo.';
   if (/invalid.*email|email address/i.test(t)) return 'E-mail inválido.';
   return 'Não deu certo: ' + t;
 }
@@ -3235,8 +3207,14 @@ function loop(ts) {
 
 // ======================= INÍCIO =======================
 $('nomeInput').value = sv.nome;
-$('nomeInput').addEventListener('change', () => {
-  sv.nome = $('nomeInput').value.trim().slice(0, 16) || 'Jogador';
+$('nomeInput').addEventListener('change', async () => {
+  const novo = $('nomeInput').value.trim() || 'Jogador';
+  if (!/^[A-Za-z0-9_]{3,16}$/.test(novo)) { alert('Nome: de 3 a 16 letras, números ou _.'); $('nomeInput').value = sv.nome; return; }
+  if (supa && perfilId) {
+    const { error } = await supa.from('profiles').update({ nome: novo }).eq('id', perfilId);
+    if (error) { alert('Esse nome já está em uso. Escolha outro.'); $('nomeInput').value = sv.nome; return; }
+  }
+  sv.nome = novo;
   salvarSave();
 });
 
