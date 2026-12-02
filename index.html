@@ -95,6 +95,38 @@
   .touch #mini { width: 150px !important; height: 150px !important; left: 10px !important; right: auto !important; bottom: 10px !important; pointer-events: none !important; }
   .touch #feed { top: 96px !important; right: 10px !important; max-width: 175px; }
   .touch #aviso { top: 130px; }
+  /* ===== v9: animações e painéis novos ===== */
+  @keyframes telaEntra { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .tela:not(.oculto) { animation: telaEntra .28s ease-out; }
+  @keyframes feedEntra { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+  .feed-item { animation: feedEntra .3s ease-out; }
+  .botao { transition: transform .08s ease, filter .15s ease; }
+  .botao:not(:disabled):active { transform: scale(.95); }
+  .botao:not(:disabled):hover { filter: brightness(1.08); }
+  #danoFlash { position: fixed; inset: 0; pointer-events: none; opacity: 0; z-index: 30;
+    background: radial-gradient(ellipse at center, rgba(255,40,40,0) 45%, rgba(255,40,40,.65) 100%); }
+  #danoFlash.ativo { animation: danoPisca .45s ease-out; }
+  @keyframes danoPisca { 0% { opacity: 1; } 100% { opacity: 0; } }
+  #contagem { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 40;
+    background: rgba(4,8,20,.55); font: 900 120px system-ui, sans-serif; color: #ffb300; text-shadow: 0 6px 24px rgba(0,0,0,.6); pointer-events: none; }
+  #contagem.oculto { display: none; }
+  #contagem.pop { animation: contPop .6s ease-out; }
+  @keyframes contPop { 0% { transform: scale(1.8); opacity: 0; } 35% { transform: scale(1); opacity: 1; } 100% { transform: scale(.92); opacity: .4; } }
+  #pagamento { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 45; background: rgba(4,8,20,.7); padding: 16px; }
+  #pagamento.oculto { display: none; }
+  .caixa-pagamento { background: #0c1433; border: 1px solid #2c3d7a; border-radius: 16px; padding: 22px; width: min(420px, 100%); }
+  .etiqueta-teste { display: inline-block; background: #ff6b35; color: #1a1300; font-weight: 800; font-size: 12px; padding: 4px 10px; border-radius: 999px; }
+  .passe-barra { height: 10px; background: #16214a; border-radius: 999px; overflow: hidden; margin-top: 10px; }
+  .passe-barra > div { height: 100%; background: linear-gradient(90deg, #ffb300, #ff5e3a); transition: width .5s ease; }
+  #passeResumo { display: flex; gap: 10px; flex-wrap: wrap; }
+  #passeResumo .chip { flex: 1 1 160px; }
+  .passe-nivel { font-size: 13px; }
+  .passe-nivel.trancado { opacity: .55; }
+  #emojiPainel { position: absolute; right: 16px; bottom: 282px; display: none; gap: 8px; pointer-events: auto; touch-action: none; }
+  #emojiPainel.aberto { display: flex; }
+  #emojiPainel .btn-touch { position: static; width: 52px; height: 52px; font-size: 24px; }
+  #btnEmoji { right: 30px; bottom: 214px; width: 56px; height: 56px; font-size: 26px; }
+  .touch .base-hud { max-width: 180px; }
 </style>
 </head>
 <body>
@@ -114,6 +146,7 @@
     <div class="resumo" id="resumoMenu"></div>
     <div class="linha home-botoes" style="margin-top:22px;justify-content:center">
       <button class="botao" onclick="mostrarTela('jogar')">Jogar</button>
+      <button class="botao sec" onclick="mostrarTela('passe')">Passe</button>
       <button class="botao sec" onclick="mostrarTela('skins')">Skins</button>
       <button class="botao sec" onclick="abrirLoja()">Loja</button>
       <button class="botao sec" onclick="abrirAdmin()">Admin</button>
@@ -148,7 +181,7 @@
       </div>
     </div>
     <div class="linha" style="margin-top:18px;justify-content:flex-end">
-      <button class="botao" id="btnJogar" onclick="iniciarPartida()">Iniciar partida</button>
+      <button class="botao" id="btnJogar" onclick="mostrarTela('lobby')">Ir para o lobby</button>
     </div>
   </div>
 </div>
@@ -167,6 +200,63 @@
   </div>
 </div>
 
+<!-- LOBBY -->
+<div id="lobby" class="tela oculto">
+  <div class="painel" style="width:min(720px,100%)">
+    <div class="topo">
+      <div>
+        <h1 style="font-size:30px">Lobby</h1>
+        <div class="sub">Confira a partida e escolha seus emojis antes de começar.</div>
+      </div>
+      <button class="botao sec" onclick="voltarDoLobby()">Voltar</button>
+    </div>
+    <div class="cartoes" id="lobbyResumo" style="margin-top:14px"></div>
+    <h2 style="margin-top:18px">Emojis (até 4)</h2>
+    <p class="sub">Toque para equipar. Durante a partida, use as teclas 1 a 4 (ou o botão 😀 no celular).</p>
+    <div class="linha" id="lobbyEmojis" style="margin-top:8px"></div>
+    <div class="linha" id="lobbySlots" style="margin-top:12px"></div>
+    <div class="linha" style="margin-top:22px;justify-content:center">
+      <button class="botao" id="btnComecar" onclick="comecarLobby()">Começar partida</button>
+    </div>
+  </div>
+</div>
+<div id="contagem" class="oculto"></div>
+
+<!-- PASSE DE BATALHA -->
+<div id="passe" class="tela oculto">
+  <div class="painel" style="width:min(860px,100%)">
+    <div class="topo">
+      <div>
+        <h1 style="font-size:30px">Passe de Batalha</h1>
+        <div class="sub">Temporada 1 · 30 níveis · ganhe XP jogando partidas</div>
+      </div>
+      <button class="botao sec" onclick="mostrarTela('menu')">Voltar</button>
+    </div>
+    <div class="resumo" id="passeResumo" style="margin-top:12px"></div>
+    <div class="passe-barra"><div id="passeBarra" style="width:0%"></div></div>
+    <div class="linha" style="margin-top:12px">
+      <button class="botao" id="btnPremium" onclick="pedirPremium()"></button>
+      <button class="botao sec" onclick="resgatarTudoPasse()">Resgatar tudo</button>
+    </div>
+    <p class="sub" id="passeMsg" style="margin-top:6px"></p>
+    <div class="cartoes" id="passeLista" style="margin-top:12px"></div>
+  </div>
+</div>
+
+<!-- COMPRA DE TESTE (sem cobrança) -->
+<div id="pagamento" class="oculto">
+  <div class="caixa-pagamento">
+    <span class="etiqueta-teste">COMPRA DE TESTE · SEM COBRANÇA</span>
+    <h2 id="pagTitulo" style="margin-top:12px"></h2>
+    <p class="sub" id="pagTexto" style="margin-top:8px"></p>
+    <div class="linha" style="margin-top:18px;justify-content:flex-end">
+      <button class="botao sec" onclick="fecharPagamento()">Cancelar</button>
+      <button class="botao" onclick="confirmarPagamentoTeste()">Confirmar teste</button>
+    </div>
+  </div>
+</div>
+<div id="danoFlash"></div>
+
 <!-- ADMIN -->
 <div id="admin" class="tela oculto">
   <div class="painel" style="width:min(560px,100%)">
@@ -183,9 +273,9 @@
   <div class="painel">
     <div class="topo">
       <h1 style="font-size:30px">Loja</h1>
-      <div class="chip">Diamantes: <span id="lojaDiamantes">0</span></div>
+      <div class="chip">Moedas: <span id="lojaMoedas">0</span></div>
     </div>
-    <p class="sub">Diamantes são ganhos jogando partidas.</p>
+    <p class="sub">Moedas são ganhas jogando partidas e no passe de batalha.</p>
     <div class="abas" id="lojaAbas"></div>
     <div class="cartoes" id="lojaItens"></div>
     <div class="linha" style="margin-top:16px"><button class="botao sec" onclick="voltarDaLoja()">Voltar</button></div>
@@ -226,6 +316,8 @@
   <button class="btn-touch" id="btnRecarregar">Recarregar</button>
   <button class="btn-touch" id="btnPular">Pular</button>
   <button class="btn-touch" id="btnAtirar">ATIRAR</button>
+  <button class="btn-touch" id="btnEmoji">😀</button>
+  <div id="emojiPainel"><button class="btn-touch" id="emojiSlot0"></button><button class="btn-touch" id="emojiSlot1"></button><button class="btn-touch" id="emojiSlot2"></button><button class="btn-touch" id="emojiSlot3"></button></div>
   <div class="base-hud">
     <div style="font-size:12px;color:#9db3ff" id="classeTxt"></div>
     <div style="margin-top:4px">Vida <b id="vidaTxt">0</b></div>
@@ -365,9 +457,26 @@ const LOJA = {
   arma:       { titulo:'Armas',       itens:ARMAS,       dono:'armasDono',       equip:'arma',       cor: c => c.cor }
 };
 
-const PADRAO = { nome:'Jogador', nivel:1, xp:0, diamantes:300, pontosRank:0, vitorias:0, abates:0, partidas:0,
+// Emojis: 4 grátis; os outros são comprados na loja ou ganhos no passe
+const EMOJIS_FREE = ['👍', '🔥', '😂', '👋'];
+const EMOJIS = {
+  '👍': { nome:'Joinha', preco:0 }, '🔥': { nome:'Fogo', preco:0 }, '😂': { nome:'Risada', preco:0 }, '👋': { nome:'Oi', preco:0 },
+  '😎': { nome:'Óculos', preco:120 }, '💀': { nome:'Caveira', preco:120 }, '🎯': { nome:'Alvo', preco:150 }, '🏆': { nome:'Troféu', preco:200 },
+  '😡': { nome:'Raiva', preco:100 }, '🤣': { nome:'Muito rir', preco:100 }, '🥶': { nome:'Congelado', preco:150 }, '🚀': { nome:'Foguete', preco:250 }
+};
+// Pacotes de moedas (compra de TESTE: nada é cobrado)
+const PACOTES = [
+  { id:'p100', moedas:100, preco:'R$ 4,90' },
+  { id:'p600', moedas:600, preco:'R$ 19,90' },
+  { id:'p1500', moedas:1500, preco:'R$ 39,90' }
+];
+const PASSE = { niveis: 30, xpPorNivel: 100, premiumPreco: 'R$ 9,90' };
+
+const PADRAO = { nome:'Jogador', nivel:1, xp:0, moedas:300, pontosRank:0, vitorias:0, abates:0, partidas:0,
   personagem:'rex', personagensDono:['rex'], roupa:'azul', roupasDono:['azul'], arma:'padrao', armasDono:['padrao'],
-  classe:'assalto', mapa:'ilha', modo:'casual', formato:'br' };
+  classe:'assalto', mapa:'ilha', modo:'casual', formato:'br',
+  emojisDono: EMOJIS_FREE.slice(), emojisEquipados: EMOJIS_FREE.slice(),
+  passe: { xp: 0, premium: false, resgatados: { free: [], prem: [] } } };
 
 // ======================= SAVE =======================
 function novoSave() { return JSON.parse(JSON.stringify(PADRAO)); }
@@ -376,6 +485,7 @@ function carregarSave() {
   try { s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { s = null; }
   if (s && s.skinsDono && !s.roupasDono) s.roupasDono = s.skinsDono;   // migração da v1
   if (s && s.skin && !s.roupa) s.roupa = s.skin;
+  if (s && s.diamantes !== undefined && s.moedas === undefined) s.moedas = s.diamantes;   // migração: diamantes viram moedas
   const r = Object.assign(novoSave(), s || {});
   for (const [chave, pad] of [['personagensDono','rex'], ['roupasDono','azul'], ['armasDono','padrao']]) {
     if (!Array.isArray(r[chave])) r[chave] = [pad];
@@ -386,6 +496,15 @@ function carregarSave() {
   if (!ARMAS[r.arma] || !r.armasDono.includes(r.arma)) r.arma = 'padrao';
   if (!MAPAS[r.mapa]) r.mapa = 'ilha';
   if (!FORMATOS[r.formato]) r.formato = 'br';
+  if (typeof r.moedas !== 'number' || isNaN(r.moedas)) r.moedas = 300;
+  r.passe = Object.assign({ xp: 0, premium: false }, r.passe || {});
+  r.passe.resgatados = Object.assign({ free: [], prem: [] }, r.passe.resgatados || {});
+  if (!Array.isArray(r.passe.resgatados.free)) r.passe.resgatados.free = [];
+  if (!Array.isArray(r.passe.resgatados.prem)) r.passe.resgatados.prem = [];
+  if (!Array.isArray(r.emojisDono)) r.emojisDono = EMOJIS_FREE.slice();
+  for (const e of EMOJIS_FREE) if (!r.emojisDono.includes(e)) r.emojisDono.push(e);
+  r.emojisEquipados = (Array.isArray(r.emojisEquipados) ? r.emojisEquipados : []).filter(e => r.emojisDono.includes(e)).slice(0, 4);
+  if (r.emojisEquipados.length === 0) r.emojisEquipados = EMOJIS_FREE.slice();
   return r;
 }
 function salvarSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(sv)); } catch (e) {} }
@@ -410,7 +529,7 @@ let acertoTimer = null;
 let sol = null;
 let lojaAba = 'personagem';
 let telaAtualId = 'menu', telaAnterior = 'menu';
-const TELAS_MENU = ['menu', 'jogar', 'skins', 'loja', 'admin'];
+const TELAS_MENU = ['menu', 'jogar', 'skins', 'loja', 'admin', 'lobby', 'passe'];
 let mapaView = { cx: 0, cz: 0, escala: 4 };
 
 // ======================= TERRENO =======================
@@ -974,6 +1093,17 @@ function criarPersonagem(o) {
   g.userData.arma = arma;
   g.userData.flash = flash;
 
+  // Braços (pivôs nos ombros): o esquerdo balança ao andar; o direito fica apontando a arma
+  const bracos = [];
+  for (const sx of [-0.56, 0.56]) {
+    const piv = new THREE.Group();
+    piv.position.set(sx, 2.0, 0);
+    g.add(piv);
+    add(piv, new THREE.BoxGeometry(0.26, 0.9, 0.26), mRoupa, 0, -0.45, 0);
+    add(piv, new THREE.SphereGeometry(0.14, 8, 6), mPele, 0, -0.95, 0);
+    bracos.push(piv);
+  }
+
   // Pernas (pivôs no quadril, para animar a caminhada)
   const pernas = [];
   for (const sx of [-0.24, 0.24]) {
@@ -984,19 +1114,26 @@ function criarPersonagem(o) {
     add(piv, new THREE.BoxGeometry(0.38, 0.18, 0.5), MAT.preto, 0, -1.12, -0.05);
     pernas.push(piv);
   }
-  g.userData.anim = { pernaE: pernas[0], pernaD: pernas[1], fase: Math.random() * 6 };
+  g.userData.anim = { pernaE: pernas[0], pernaD: pernas[1], bracoE: bracos[0], bracoD: bracos[1], fase: Math.random() * 6 };
   g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   cena.add(g);
   return g;
 }
 
-function animarPersonagem(g, velocidade, dt) {
+function animarPersonagem(g, velocidade, dt, noChao = true) {
   const a = g.userData.anim;
   if (!a) return;
   a.fase += dt * (5 + velocidade * 0.9);
   const amp = Math.min(velocidade / 6, 1) * 0.75;
-  a.pernaE.rotation.x = Math.sin(a.fase) * amp;
-  a.pernaD.rotation.x = -Math.sin(a.fase) * amp;
+  const k = Math.min(1, dt * 12);                 // suaviza a troca de pose
+  const onda = Math.sin(a.fase);
+  // Pernas: andando balançam; no ar, dobram
+  a.pernaE.rotation.x += ((noChao ? onda * amp : -0.7) - a.pernaE.rotation.x) * k;
+  a.pernaD.rotation.x += ((noChao ? -onda * amp : 0.4) - a.pernaD.rotation.x) * k;
+  // Braço esquerdo balança em oposição à perna; no ar, levanta
+  a.bracoE.rotation.x += ((noChao ? -onda * amp * 0.9 : 1.6) - a.bracoE.rotation.x) * k;
+  // Braço direito segura a arma à frente, com leve balanço
+  a.bracoD.rotation.x += ((1.35 + (noChao ? Math.sin(a.fase * 2) * amp * 0.03 : 0)) - a.bracoD.rotation.x) * k;
 }
 
 function classeEfetiva() {
@@ -1150,6 +1287,7 @@ function iniciarPartida() {
   P.jog = { x: p.x, z: p.z, y: alturaEm(p.x, p.z), vy: 0, noChao: true,
             yaw: Math.random() * Math.PI * 2, pitch: 0.1 };
 
+  limparEmojis();
   jogador = criarPersonagem(opcoesJogador(classe));
   bots = []; // sem bots: as partidas não têm adversários
 
@@ -1173,6 +1311,7 @@ function atualizarPartida(dt) {
   atualizarCaixas(dt);
   atualizarTracers(dt);
   animarArma(dt);
+  animarEmojis(dt);
   if (P.temZona) {
     zona.malha.position.set(zona.centro.x, 10, zona.centro.z);
     zona.malha.scale.set(zona.raio, 1, zona.raio);
@@ -1222,7 +1361,7 @@ function atualizarJogador(dt) {
   }
   resolverColisao(j, 0.6);
   limitarMundo(j);
-  animarPersonagem(jogador, velMov, dt);
+  animarPersonagem(jogador, velMov, dt, P.jog.noChao);
 
   // Pulo e gravidade
   const chao = alturaEm(j.x, j.z);
@@ -1323,7 +1462,10 @@ function tracer(a, b) {
 
 // Animação da arma: recuo ao atirar (cano sobe e volta), clarão no cano e arma baixa durante a recarga
 function animarArma(dt) {
-  if (!P || !jogador || !jogador.userData.arma) return;
+  if (!P || !jogador) return;
+  if (P.caindo) jogador.rotation.z += (Math.PI / 2 - jogador.rotation.z) * Math.min(1, dt * 4);   // queda ao morrer
+  P.tremor = Math.max(0, (P.tremor || 0) - dt * 2.2);
+  if (!jogador.userData.arma) return;
   const arma = jogador.userData.arma, flash = jogador.userData.flash;
   P.recuo = Math.max(0, (P.recuo || 0) - dt * 6);
   const recarregando = P.recarregando > 0;
@@ -1365,13 +1507,16 @@ function levarDano(d, atacante) {
   if (!P || !P.ativa || !P.jogadorVivo) return;
   P.vida -= d;
   P.ultimoDano = P.tempo;
+  P.tremor = Math.min(0.5, (P.tremor || 0) + 0.3);
+  const fl = $('danoFlash');
+  if (fl) { fl.classList.remove('ativo'); void fl.offsetWidth; fl.classList.add('ativo'); }
   if (P.vida <= 0) { P.vida = 0; morrerJogador(atacante); }
 }
 
 function morrerJogador(quem) {
   if (!P.jogadorVivo) return;
   P.jogadorVivo = false; P.atirando = false;
-  jogador.rotation.z = Math.PI / 2;
+  P.caindo = true;
   feed(quem ? `Você foi eliminado por ${quem.nome}` : 'Você foi eliminado pela zona');
   finalizarPartida('derrota');
 }
@@ -1532,7 +1677,8 @@ function atualizarCamera() {
   const cz = az - dir.z * dist + rz * 1.0;
   const hc = alturaEm(cx, cz) + 1.2;
   if (cy < hc) cy = hc;
-  camera.position.set(cx, cy, cz);
+  const tr = (P && P.tremor) || 0;
+  camera.position.set(cx + (tr ? (Math.random() - 0.5) * tr : 0), cy + (tr ? (Math.random() - 0.5) * tr * 0.6 : 0), cz);
   camera.lookAt(ax + dir.x * 80, ay + dir.y * 80, az + dir.z * 80);
   if (sol) {
     sol.position.set(j.x + 80, 160, j.z + 60);
@@ -1764,7 +1910,7 @@ function finalizarPartida(resultado) {
   const venceu = resultado === 'vitoria';
   const empate = resultado === 'empate';
   const xp = P.abates * 25 + (venceu ? 150 : empate ? 60 : 40) + Math.floor(P.tempo / 60) * 5;
-  const diamantes = P.abates * 5 + (venceu ? 50 : empate ? 20 : 15);
+  const moedasGanhas = P.abates * 5 + (venceu ? 50 : empate ? 20 : 15);
   const ranq = P.modo === 'ranqueada';
   const tierAntes = tierDe(sv.pontosRank).nome;
   const ptsAntes = sv.pontosRank;
@@ -1776,7 +1922,9 @@ function finalizarPartida(resultado) {
   const delta = sv.pontosRank - ptsAntes;
 
   sv.xp += xp;
-  sv.diamantes += diamantes;
+  const xpPasse = 20 + P.abates * 15 + (venceu ? 60 : empate ? 20 : 0);
+  sv.passe.xp = Math.min(PASSE.niveis * PASSE.xpPorNivel, sv.passe.xp + xpPasse);
+  sv.moedas += moedasGanhas;
   sv.partidas++;
   sv.abates += P.abates;
   if (venceu) sv.vitorias++;
@@ -1800,11 +1948,12 @@ function finalizarPartida(resultado) {
       <div class="chip">${P.abates}<small>abates</small></div>
       <div class="chip">${Math.floor(P.tempo)}s<small>tempo de partida</small></div>
       <div class="chip">+${xp} XP<small>Nível ${sv.nivel}${niveisGanhos ? ` · subiu ${niveisGanhos}!` : ''}</small></div>
-      <div class="chip">+${diamantes}<small>diamantes</small></div>
+      <div class="chip">+${moedasGanhas}<small>moedas</small></div>
+      <div class="chip">+${xpPasse}<small>XP do passe</small></div>
     </div>
     <p style="margin-top:14px">${linhaRank}</p>
     <div class="linha" style="margin-top:18px">
-      <button class="botao" onclick="iniciarPartida()">Jogar de novo</button>
+      <button class="botao" onclick="irParaLobby()">Ir para o lobby</button>
       <button class="botao sec" onclick="voltarMenu()">Menu</button>
     </div>`;
   $('resultado').classList.remove('oculto');
@@ -1869,6 +2018,8 @@ function redesenhar() {
   else if (telaAtualId === 'skins') renderSkins();
   else if (telaAtualId === 'loja') renderLoja();
   else if (telaAtualId === 'admin') renderAdmin();
+  else if (telaAtualId === 'lobby') renderLobby();
+  else if (telaAtualId === 'passe') renderPasse();
 }
 
 function voltarDaLoja() {
@@ -1882,7 +2033,7 @@ function renderHome() {
   $('statsMenu').innerHTML = `
     <div class="chip">Nível ${sv.nivel}<small>${sv.xp} / ${need} XP</small>
       <div class="barra"><div style="width:${Math.min(100, sv.xp / need * 100)}%"></div></div></div>
-    <div class="chip">${sv.diamantes}<small>diamantes</small></div>
+    <div class="chip">${sv.moedas}<small>moedas</small></div>
     <div class="chip" style="color:${tier.cor}">${tier.nome}<small>${sv.pontosRank} pts de ranque</small></div>
     <div class="chip">${sv.vitorias} vitórias<small>${sv.partidas} partidas · ${sv.abates} abates</small></div>`;
   const personagem = (PERSONAGENS[sv.personagem] || PERSONAGENS.rex).nome;
@@ -1941,7 +2092,7 @@ function renderSkins() {
       const dono = sv[cfg.dono].includes(id);
       const sel = sv[cfg.equip] === id;
       const clique = dono ? `onclick="equipar('${tipo}','${id}')"` : `onclick="abrirLojaAba('${tipo}')"`;
-      const rodape = sel ? 'Equipado' : dono ? 'Toque para usar' : `Na loja: ${it.preco} diamantes`;
+      const rodape = sel ? 'Equipado' : dono ? 'Toque para usar' : `Na loja: ${it.preco} moedas`;
       return `<div class="cartao ${sel ? 'sel' : ''} ${dono ? '' : 'trancado'}" ${clique}>
         ${swatch(tipo, id)}
         <b style="margin-top:8px">${it.nome}</b>${it.desc ? `<span>${it.desc}</span>` : ''}
@@ -1957,9 +2108,12 @@ function abrirLojaAba(aba) { lojaAba = aba; mostrarTela('loja'); }
 function trocarAba(a) { lojaAba = a; renderLoja(); }
 
 function renderLoja() {
-  $('lojaDiamantes').textContent = sv.diamantes;
-  $('lojaAbas').innerHTML = Object.entries(LOJA).map(([k, v]) =>
-    `<button class="botao ${lojaAba === k ? '' : 'sec'}" onclick="trocarAba('${k}')">${v.titulo}</button>`).join('');
+  $('lojaMoedas').textContent = sv.moedas;
+  const abas = [...Object.entries(LOJA).map(([k, v]) => [k, v.titulo]), ['emojis', 'Emojis'], ['moedas', 'Moedas']];
+  $('lojaAbas').innerHTML = abas.map(([k, t]) =>
+    `<button class="botao ${lojaAba === k ? '' : 'sec'}" onclick="trocarAba('${k}')">${t}</button>`).join('');
+  if (lojaAba === 'emojis') return renderLojaEmojis();
+  if (lojaAba === 'moedas') return renderLojaMoedas();
   const cfg = LOJA[lojaAba];
   $('lojaItens').innerHTML = Object.entries(cfg.itens).map(([id, it]) => {
     const dono = sv[cfg.dono].includes(id);
@@ -1967,7 +2121,7 @@ function renderLoja() {
     let acao;
     if (equipado) acao = '<button class="botao sec" disabled>Equipado</button>';
     else if (dono) acao = `<button class="botao sec" onclick="equipar('${lojaAba}','${id}')">Equipar</button>`;
-    else acao = `<button class="botao" ${sv.diamantes < it.preco ? 'disabled' : ''} onclick="comprar('${lojaAba}','${id}')">Comprar por ${it.preco}</button>`;
+    else acao = `<button class="botao" ${sv.moedas < it.preco ? 'disabled' : ''} onclick="comprar('${lojaAba}','${id}')">Comprar por ${it.preco}</button>`;
     return `<div class="cartao">
       ${swatch(lojaAba, id)}
       <b style="margin-top:8px">${it.nome}</b>${it.desc ? `<span>${it.desc}</span>` : ''}
@@ -1977,8 +2131,8 @@ function renderLoja() {
 
 function comprar(tipo, id) {
   const cfg = LOJA[tipo], it = cfg.itens[id], lista = sv[cfg.dono];
-  if (!it || lista.includes(id) || sv.diamantes < it.preco) return;
-  sv.diamantes -= it.preco;
+  if (!it || lista.includes(id) || sv.moedas < it.preco) return;
+  sv.moedas -= it.preco;
   lista.push(id);
   sv[cfg.equip] = id;
   salvarSave();
@@ -2079,6 +2233,8 @@ botaoToque('btnAtirar',
 botaoToque('btnPular', () => { toque.pular = true; });
 botaoToque('btnRecarregar', () => { toque.recarregar = true; });
 botaoToque('btnPausaToque', () => togglePausa());
+botaoToque('btnEmoji', () => togglePainelEmoji());
+[0, 1, 2, 3].forEach(i => botaoToque('emojiSlot' + i, () => usarEmoji(i)));
 
 // ======================= ADMIN =======================
 let adminOk = false;
@@ -2104,11 +2260,14 @@ function renderAdmin() {
   }
   const modo = getModoToque();
   el.innerHTML = `
-    <div class="resumo">Diamantes: <b>${sv.diamantes}</b> · Nível: <b>${sv.nivel}</b> · Vitórias: <b>${sv.vitorias}</b></div>
+    <div class="resumo">Moedas: <b>${sv.moedas}</b> · Nível: <b>${sv.nivel}</b> · Vitórias: <b>${sv.vitorias}</b></div>
     <h2 style="margin-top:16px">Recursos</h2>
     <div class="linha">
-      <button class="botao" onclick="adminDarDiamantes(1000)">+1000 diamantes</button>
+      <button class="botao" onclick="adminDarMoedas(1000)">+1000 moedas</button>
       <button class="botao sec" onclick="adminDesbloquearTudo()">Desbloquear todas as skins</button>
+      <button class="botao sec" onclick="adminXpPasse(500)">+500 XP de passe</button>
+      <button class="botao sec" onclick="adminPremium()">Premium do passe (teste)</button>
+      <button class="botao sec" onclick="adminEmojis()">Todos os emojis</button>
     </div>
     <h2 style="margin-top:16px">Nível</h2>
     <div class="linha">
@@ -2125,7 +2284,7 @@ function renderAdmin() {
     <h2 style="margin-top:16px">Progresso</h2>
     <button class="botao sec" id="btnZerar" onclick="adminZerar()">Zerar progresso</button>`;
 }
-function adminDarDiamantes(n) { sv.diamantes += n; salvarSave(); renderAdmin(); }
+function adminDarMoedas(n) { sv.moedas += n; salvarSave(); renderAdmin(); }
 function adminDesbloquearTudo() {
   sv.personagensDono = Object.keys(PERSONAGENS);
   sv.roupasDono = Object.keys(ROUPAS);
@@ -2148,10 +2307,222 @@ function adminZerar() {
   renderAdmin();
 }
 
+// ======================= EMOJIS =======================
+const emojisAtivos = [];
+function criarBalaoEmoji(emoji) {
+  const cv = document.createElement('canvas');
+  cv.width = 128; cv.height = 128;
+  const cx = cv.getContext('2d');
+  cx.font = '96px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
+  cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.fillText(emoji, 64, 70);
+  const mat = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthTest: false });
+  const sp = new THREE.Sprite(mat);
+  sp.scale.set(1.6, 1.6, 1);
+  return sp;
+}
+function abrirPainelEmoji() {
+  for (let i = 0; i < 4; i++) $('emojiSlot' + i).textContent = sv.emojisEquipados[i] || '';
+  $('emojiPainel').classList.add('aberto');
+}
+function fecharPainelEmoji() { $('emojiPainel').classList.remove('aberto'); }
+function togglePainelEmoji() {
+  if ($('emojiPainel').classList.contains('aberto')) fecharPainelEmoji();
+  else if (P && P.ativa && !P.pausada && !P.mapaAberto && P.jogadorVivo) abrirPainelEmoji();
+}
+function usarEmoji(slot) {
+  fecharPainelEmoji();
+  if (!P || !P.ativa || P.pausada || P.mapaAberto || P.fim || !P.jogadorVivo) return;
+  if ((P.emojiCD || 0) > 0) return;
+  const e = sv.emojisEquipados[slot];
+  if (!e) return;
+  P.emojiCD = 1.2;
+  const sp = criarBalaoEmoji(e);
+  cena.add(sp);
+  emojisAtivos.push({ sp, t: 0 });
+  feed(`Você: ${e}`);
+}
+function animarEmojis(dt) {
+  if (P) P.emojiCD = Math.max(0, (P.emojiCD || 0) - dt);
+  for (let i = emojisAtivos.length - 1; i >= 0; i--) {
+    const b = emojisAtivos[i];
+    b.t += dt;
+    if (b.t > 2.4) {
+      cena.remove(b.sp);
+      b.sp.material.map.dispose(); b.sp.material.dispose();
+      emojisAtivos.splice(i, 1);
+      continue;
+    }
+    if (jogador) b.sp.position.set(jogador.position.x, jogador.position.y + 3.6 + b.t * 0.5, jogador.position.z);
+    const entra = Math.min(1, b.t / 0.18);     // entra estourando
+    const s = 1.6 * (0.6 + 0.4 * entra + (b.t < 0.18 ? Math.sin(entra * Math.PI) * 0.25 : 0));
+    b.sp.scale.set(s, s, 1);
+    b.sp.material.opacity = b.t > 1.6 ? Math.max(0, 1 - (b.t - 1.6) / 0.8) : 1;
+  }
+}
+function limparEmojis() { for (const b of emojisAtivos) cena.remove(b.sp); emojisAtivos.length = 0; }
+
+function renderLojaEmojis() {
+  $('lojaItens').innerHTML = Object.entries(EMOJIS).filter(([, it]) => it.preco > 0).map(([e, it]) => {
+    const dono = sv.emojisDono.includes(e);
+    const acao = dono ? '<button class="botao sec" disabled>Já é seu</button>'
+      : `<button class="botao" ${sv.moedas < it.preco ? 'disabled' : ''} onclick="comprarEmoji('${e}')">Comprar por ${it.preco}</button>`;
+    return `<div class="cartao"><div style="font-size:44px">${e}</div><b style="margin-top:6px">${it.nome}</b><div style="margin-top:10px">${acao}</div></div>`;
+  }).join('');
+}
+function comprarEmoji(e) {
+  const it = EMOJIS[e];
+  if (!it || sv.emojisDono.includes(e) || sv.moedas < it.preco) return;
+  sv.moedas -= it.preco;
+  sv.emojisDono.push(e);
+  salvarSave(); redesenhar();
+}
+
+// ======================= LOBBY =======================
+let lobbyTimer = null;
+function renderLobby() {
+  $('lobbyResumo').innerHTML = [
+    ['Mapa', MAPAS[sv.mapa].nome], ['Formato', FORMATOS[sv.formato].nome],
+    ['Modo', sv.modo === 'ranqueada' ? 'Ranqueada' : 'Casual'], ['Classe', CLASSES[sv.classe].nome], ['Jogador', sv.nome]
+  ].map(([t, v]) => `<div class="cartao"><span>${t}</span><b>${v}</b></div>`).join('');
+  $('lobbyEmojis').innerHTML = sv.emojisDono.map(e =>
+    `<button class="opc ${sv.emojisEquipados.includes(e) ? 'sel' : ''}" onclick="alternarEmojiLobby('${e}')">${e} ${EMOJIS[e] ? EMOJIS[e].nome : ''}</button>`).join('');
+  $('lobbySlots').innerHTML = [0, 1, 2, 3].map(i =>
+    `<div class="cartao" style="min-width:110px;text-align:center"><span>Tecla ${i + 1}</span><b style="font-size:28px">${sv.emojisEquipados[i] || '—'}</b></div>`).join('');
+}
+function alternarEmojiLobby(e) {
+  const i = sv.emojisEquipados.indexOf(e);
+  if (i >= 0) sv.emojisEquipados.splice(i, 1);
+  else if (sv.emojisEquipados.length < 4) sv.emojisEquipados.push(e);
+  salvarSave(); renderLobby();
+}
+function comecarLobby() {
+  if (lobbyTimer) return;
+  const el = $('contagem');
+  el.classList.remove('oculto');
+  let n = 3;
+  const passo = () => {
+    el.textContent = n > 0 ? String(n) : 'VAI!';
+    el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+    if (n === 0) {
+      lobbyTimer = setTimeout(() => { lobbyTimer = null; el.classList.add('oculto'); iniciarPartida(); }, 500);
+      return;
+    }
+    n--;
+    lobbyTimer = setTimeout(passo, 800);
+  };
+  passo();
+}
+function irParaLobby() {
+  for (const id of ['resultado', 'pausa', 'hud', 'mapaGrande']) $(id).classList.add('oculto');
+  if (P) P.mapaAberto = false;
+  mostrarTela('lobby');
+}
+function voltarDoLobby() {
+  if (lobbyTimer) { clearTimeout(lobbyTimer); lobbyTimer = null; }
+  $('contagem').classList.add('oculto');
+  mostrarTela('jogar');
+}
+
+// ======================= PASSE DE BATALHA =======================
+function nivelPasse() { return Math.min(PASSE.niveis, Math.floor(sv.passe.xp / PASSE.xpPorNivel)); }
+function recompensaPasse(n, trilha) {
+  if (trilha === 'free') {
+    if (n <= 25 && n % 5 === 0) return { tipo: 'emoji', emoji: ['😎', '💀', '🎯', '🏆', '😡'][n / 5 - 1] };
+    if (n % 3 === 0) return { tipo: 'moedas', qtd: 40 };
+    return null;
+  }
+  if (n === 30) return { tipo: 'moedas', qtd: 300 };
+  if (n === 4) return { tipo: 'emoji', emoji: '🤣' };
+  if (n === 12) return { tipo: 'emoji', emoji: '🥶' };
+  if (n === 22) return { tipo: 'emoji', emoji: '🚀' };
+  return { tipo: 'moedas', qtd: 25 };
+}
+function celulaPasse(n, trilha, rotulo, alcancado) {
+  const r = recompensaPasse(n, trilha);
+  if (!r) return '';
+  const txt = r.tipo === 'moedas' ? `${r.qtd} moedas` : `Emoji ${r.emoji}`;
+  const pegou = sv.passe.resgatados[trilha].includes(n);
+  let acao;
+  if (pegou) acao = '<span>✓ resgatado</span>';
+  else if (trilha === 'prem' && !sv.passe.premium) acao = '<span>precisa do premium</span>';
+  else if (!alcancado) acao = '<span>bloqueado</span>';
+  else acao = `<button class="botao" onclick="resgatarPasse(${n},'${trilha}')">Resgatar</button>`;
+  return `<div style="margin-top:8px"><span>${rotulo}: ${txt}</span><div style="margin-top:4px">${acao}</div></div>`;
+}
+function renderPasse() {
+  const nivel = nivelPasse();
+  const dentro = nivel >= PASSE.niveis ? PASSE.xpPorNivel : sv.passe.xp - nivel * PASSE.xpPorNivel;
+  $('passeBarra').style.width = (nivel >= PASSE.niveis ? 100 : (dentro / PASSE.xpPorNivel) * 100) + '%';
+  $('passeResumo').innerHTML = `<div class="chip">Nível ${nivel}/${PASSE.niveis}<small>${sv.passe.premium ? 'Premium ativo' : 'Trilha grátis'}</small></div>
+    <div class="chip">${sv.passe.xp} XP<small>total da temporada</small></div>`;
+  const btn = $('btnPremium');
+  btn.textContent = sv.passe.premium ? 'Premium ativo' : `Desbloquear premium · ${PASSE.premiumPreco} (teste)`;
+  btn.disabled = sv.passe.premium;
+  $('passeLista').innerHTML = Array.from({ length: PASSE.niveis }, (_, i) => {
+    const n = i + 1, alcancado = n <= nivel;
+    return `<div class="cartao passe-nivel ${alcancado ? '' : 'trancado'}"><b>Nível ${n}</b>${celulaPasse(n, 'free', 'Grátis', alcancado)}${celulaPasse(n, 'prem', 'Premium', alcancado)}</div>`;
+  }).join('');
+}
+function resgatarPasse(n, trilha) {
+  const r = recompensaPasse(n, trilha);
+  if (!r || n > nivelPasse() || sv.passe.resgatados[trilha].includes(n)) return;
+  if (trilha === 'prem' && !sv.passe.premium) return;
+  if (r.tipo === 'moedas') sv.moedas += r.qtd;
+  else if (!sv.emojisDono.includes(r.emoji)) sv.emojisDono.push(r.emoji);
+  sv.passe.resgatados[trilha].push(n);
+  salvarSave(); renderPasse();
+}
+function resgatarTudoPasse() {
+  for (let n = 1; n <= nivelPasse(); n++) {
+    resgatarPasse(n, 'free');
+    if (sv.passe.premium) resgatarPasse(n, 'prem');
+  }
+  renderPasse();
+  $('passeMsg').textContent = 'Recompensas disponíveis resgatadas.';
+}
+
+// ======================= COMPRA DE TESTE (sem cobrança) =======================
+let pagamentoAcao = null;
+function abrirPagamento(titulo, texto, acao) {
+  pagamentoAcao = acao;
+  $('pagTitulo').textContent = titulo;
+  $('pagTexto').textContent = texto;
+  $('pagamento').classList.remove('oculto');
+}
+function fecharPagamento() { pagamentoAcao = null; $('pagamento').classList.add('oculto'); }
+function confirmarPagamentoTeste() {
+  const acao = pagamentoAcao;
+  fecharPagamento();
+  if (acao) acao();
+}
+function comprarPacote(id) {
+  const p = PACOTES.find(x => x.id === id);
+  if (!p) return;
+  abrirPagamento(`${p.moedas} moedas`,
+    `Simulação: este pacote custaria ${p.preco}, mas nenhum valor é cobrado. Ao confirmar, você recebe ${p.moedas} moedas de teste.`,
+    () => { sv.moedas += p.moedas; salvarSave(); redesenhar(); });
+}
+function pedirPremium() {
+  abrirPagamento('Passe premium',
+    `Simulação: o premium custaria ${PASSE.premiumPreco}, mas nenhum valor é cobrado. Ao confirmar, as recompensas premium ficam liberadas.`,
+    () => { sv.passe.premium = true; salvarSave(); renderPasse(); });
+}
+function renderLojaMoedas() {
+  $('lojaItens').innerHTML = PACOTES.map(p => `<div class="cartao"><b>${p.moedas} moedas</b><span>Pacote de teste</span><b style="margin-top:8px">${p.preco}</b><div style="margin-top:10px"><button class="botao" onclick="comprarPacote('${p.id}')">Comprar (teste)</button></div></div>`).join('')
+    + '<p class="sub" style="grid-column:1/-1">Compra de teste: nenhum valor é cobrado. Para vender de verdade, o jogo precisaria de um sistema de pagamento e de um servidor.</p>';
+}
+
+// ======================= ADMIN (passe e emojis) =======================
+function adminXpPasse(n) { sv.passe.xp = Math.min(PASSE.niveis * PASSE.xpPorNivel, sv.passe.xp + n); salvarSave(); renderAdmin(); }
+function adminPremium() { sv.passe.premium = true; salvarSave(); renderAdmin(); }
+function adminEmojis() { sv.emojisDono = Object.keys(EMOJIS); salvarSave(); renderAdmin(); }
+
 // ======================= ENTRADA =======================
 addEventListener('keydown', e => {
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   teclas[e.code] = true;
+  if (/^Digit[1-4]$/.test(e.code) && !e.repeat && P && P.ativa) usarEmoji(Number(e.code.slice(5)) - 1);
   if (e.code === 'KeyP' && !e.repeat && P && P.ativa) togglePausa();
   if (e.code === 'KeyM' && !e.repeat && P && P.ativa && !P.pausada) {
     if (P.mapaAberto) fecharMapa(true); else abrirMapa();
@@ -2258,6 +2629,7 @@ function loop(ts) {
   const dt = Math.min((ts - lastTs) / 1000, 0.05);
   lastTs = ts;
   if (P && P.ativa && !P.pausada) atualizarPartida(dt);
+  else if (P && !P.pausada) { animarArma(dt); animarEmojis(dt); }   // queda e emojis continuam depois do fim
   if (P) atualizarHUD();
   if (P && P.mapaAberto) desenharMapaGrande();
   if (renderer && cena) renderer.render(cena, camera);
