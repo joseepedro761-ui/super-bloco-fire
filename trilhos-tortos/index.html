@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Trilhos Tortos</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden; background: #9fdcff;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    touch-action: none; -webkit-user-select: none; user-select: none;
+  }
+  #gl { position: fixed; inset: 0; }
+  #gl canvas { display: block; }
+  .ov {
+    position: fixed; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 14px; padding: 18px;
+    background: rgba(20, 50, 100, .26); color: #fff; text-align: center;
+    text-shadow: 0 2px 4px rgba(0,0,0,.35);
+  }
+  .hidden { display: none !important; }
+  .box { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .row { display: flex; align-items: center; gap: 12px; }
+  h1 { margin: 0; font-size: 38px; font-weight: 900; color: #fff6d1; text-shadow: 0 4px 0 #d19a1a, 0 8px 18px rgba(0,0,0,.35); letter-spacing: 1px; }
+  h2 { margin: 0; font-size: 30px; font-weight: 900; color: #fff6d1; text-shadow: 0 4px 0 #d19a1a; }
+  #menuSkin { font-size: 15px; font-weight: 700; opacity: .95; }
+  .big {
+    font: inherit; font-weight: 900; font-size: 20px; color: #4a2e00; cursor: pointer;
+    background: #ffd23f; border: none; border-radius: 999px; padding: 12px 44px; box-shadow: 0 5px 0 #c99a12; min-width: 230px;
+  }
+  .big:active { transform: translateY(3px); }
+  .menuBtn {
+    font: inherit; font-weight: 800; font-size: 18px; color: #fff; cursor: pointer; min-width: 230px;
+    background: rgba(255,255,255,.22); border: 2px solid rgba(255,255,255,.7); border-radius: 999px; padding: 11px 40px;
+  }
+  .menuBtn:active { transform: translateY(2px); }
+  .small {
+    font: inherit; font-weight: 700; color: #fff; cursor: pointer;
+    background: transparent; border: 2px solid #fff; border-radius: 999px; padding: 8px 18px;
+  }
+  .hint { margin: 0; font-size: 12px; max-width: 300px; line-height: 1.45; opacity: .92; }
+
+  /* vitrine de skins */
+  .skinsOv {
+    justify-content: space-between; padding: 22px 16px; gap: 12px;
+    background: linear-gradient(to bottom, rgba(20,50,100,.3) 0%, rgba(20,50,100,0) 20%, rgba(20,50,100,0) 50%, rgba(20,50,100,.75) 64%, rgba(20,50,100,.9) 100%);
+  }
+  .skTop { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .skCount { font-size: 13px; font-weight: 800; background: rgba(255,255,255,.22); border-radius: 999px; padding: 4px 14px; }
+  .skTop .hint { font-size: 12px; opacity: .9; }
+  .skBottom { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+  .skPanel {
+    width: min(360px, 100%); display: flex; flex-direction: column; align-items: center; gap: 10px;
+    background: rgba(20,50,100,.5); border: 2px solid rgba(255,255,255,.35); border-radius: 22px; padding: 14px 16px 16px;
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  }
+  .skNav { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; }
+  .skTitle { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+  .skName { font-size: 24px; font-weight: 900; color: #fff6d1; text-shadow: 0 3px 0 #d19a1a; }
+  .arrow {
+    font: inherit; font-size: 30px; font-weight: 800; line-height: 1; color: #fff; cursor: pointer; flex: none;
+    width: 46px; height: 46px; padding: 0 0 4px; display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,.2); border: 2px solid rgba(255,255,255,.7); border-radius: 50%;
+  }
+  .arrow:active { transform: scale(.94); }
+  .pill { font-size: 12px; font-weight: 800; padding: 4px 12px; border-radius: 999px; text-shadow: none; }
+  .pill.free { background: #2ecc71; color: #073b1a; }
+  .pill.equip { background: #ffd23f; color: #4a2e00; }
+  .pill.lock { background: #6c7a89; color: #fff; }
+  .pill.ended { background: #e63946; color: #fff; }
+  .pill.owner { background: #9d4edd; color: #fff; }
+  .pill.preview { background: #ff9f1c; color: #4a2000; }
+  .skDesc { margin: 0; min-height: 40px; font-size: 14px; line-height: 1.4; font-weight: 600; text-shadow: 0 1px 3px rgba(0,0,0,.4); }
+  .dots { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .dot { width: 12px; height: 12px; padding: 0; cursor: pointer; border-radius: 50%; border: 2px solid #fff; background: transparent; }
+  .dot.on { background: #ffd23f; border-color: #ffd23f; }
+  .dot.off { opacity: .45; }
+  .skAct { width: 100%; min-width: 0; padding: 12px 20px; }
+  .big:disabled { opacity: .5; cursor: default; box-shadow: none; transform: none; }
+  #skinMsg { min-height: 18px; font-size: 14px; font-weight: 700; }
+
+  /* hud */
+  #hud {
+    position: fixed; top: 14px; left: 14px; right: 14px; display: flex; justify-content: space-between;
+    pointer-events: none; color: #6b4300; font-weight: 900; font-size: 20px; text-shadow: 0 2px 0 #fff, 0 0 6px #fff;
+  }
+  #hTime.frozen { color: #d62828; }
+  #best {
+    position: fixed; top: 46px; left: 0; right: 0; text-align: center; pointer-events: none;
+    color: #6b4300; font-weight: 700; font-size: 14px; text-shadow: 0 1px 0 #fff;
+  }
+  #over p { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.6; }
+
+  /* configurações e painel */
+  .field { font: inherit; font-size: 17px; padding: 10px 14px; border-radius: 12px; border: none; width: 240px; text-align: center; }
+  .err { color: #ffb4b4; min-height: 18px; font-weight: 700; }
+  .panelRow {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 280px;
+    font-weight: 700; background: rgba(255,255,255,.18); border-radius: 12px; padding: 8px 14px; cursor: pointer;
+  }
+  .panelRow input { width: 20px; height: 20px; }
+  #accName { font-weight: 800; font-size: 16px; background: rgba(255,255,255,.22); border-radius: 999px; padding: 6px 16px; }
+  #stats {
+    font-size: 15px; line-height: 1.6; background: rgba(255,255,255,.18);
+    border-radius: 12px; padding: 10px 14px; width: 280px;
+  }
+</style>
+</head>
+<body>
+<div id="gl"></div>
+
+<div id="hud" class="hidden"><span id="hScore">Pontos 0</span><span id="hTime">Tempo 0:00.0</span><span id="hHalos">Moedas 0</span></div>
+<div id="best" class="hidden">Recorde <span id="hBest">0</span></div>
+
+<div id="menu" class="ov">
+  <h1>Trilhos Tortos</h1>
+  <div id="menuSkin"></div>
+  <button class="big" id="play">Jogar</button>
+  <button class="menuBtn" id="toSkins">Skins</button>
+  <button class="menuBtn" id="toSettings">Configurações</button>
+  <p class="hint">Teclado: ← → (ou A e D) troca de faixa · ↑ ou Espaço pula · ↓ ou S agacha e deita.<br>Celular: deslize para os lados, para cima ou para baixo. Toque para pular.</p>
+</div>
+
+<div id="skins" class="ov skinsOv hidden">
+  <div class="skTop">
+    <h2>Skins</h2>
+    <div id="skCount" class="skCount"></div>
+    <p class="hint">Deslize pros lados ou use as setas</p>
+  </div>
+  <div class="skBottom">
+    <div class="skPanel">
+      <div class="skNav">
+        <button class="arrow" id="skPrev" aria-label="Skin anterior">‹</button>
+        <div class="skTitle">
+          <div id="skName" class="skName"></div>
+          <div id="skPill" class="pill"></div>
+        </div>
+        <button class="arrow" id="skNext" aria-label="Próxima skin">›</button>
+      </div>
+      <p id="skDesc" class="skDesc"></p>
+      <div id="skDots" class="dots"></div>
+      <button class="big skAct" id="skAct">Equipar</button>
+      <div id="skinMsg"></div>
+    </div>
+    <button class="small" id="skinsBack">Voltar</button>
+  </div>
+</div>
+
+<div id="settings" class="ov hidden">
+  <div id="setMain" class="box">
+    <h2>Configurações</h2>
+    <button class="menuBtn" id="panelBtn">Painel do dono</button>
+    <button class="small" id="setBack">Voltar</button>
+  </div>
+  <div id="loginBox" class="box hidden">
+    <h2>Entrar</h2>
+    <input id="user" class="field" type="text" placeholder="nome da conta" autocomplete="off">
+    <input id="pwd" class="field" type="password" placeholder="senha" autocomplete="off">
+    <div class="err" id="pwErr"></div>
+    <div class="row">
+      <button class="big" id="enter" style="min-width:0;padding:10px 30px;font-size:16px">Entrar</button>
+      <button class="small" id="loginBack">Voltar</button>
+    </div>
+  </div>
+  <div id="panelBox" class="box hidden">
+    <h2>Painel do dono</h2>
+    <div id="accName"></div>
+    <button class="menuBtn" id="equipTT">Equipar Tum Tum Sahur</button>
+    <div id="freeList" class="box" style="gap:8px"></div>
+    <div id="stats"></div>
+    <div class="row">
+      <button class="small" id="resetBest">Zerar recorde</button>
+      <button class="small" id="logout">Sair da conta</button>
+    </div>
+    <button class="small" id="panelBack">Voltar</button>
+  </div>
+</div>
+
+<div id="over" class="ov hidden">
+  <h2>Caiu!</h2>
+  <p id="overText"></p>
+  <button class="big" id="again">Jogar de novo</button>
+  <button class="small" id="tomenu">Trocar skin</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+
+const SKIN_KEYS = ['gaucho', 'jesus', 'noel', 'alien', 'tumtum', 'cara27'];
+const SKIN_NAMES = { gaucho: 'Gaúcho', jesus: 'Jesus', noel: 'Papai Noel', alien: 'Alien Ninja', tumtum: 'Tum Tum Sahur', cara27: 'Cara do 27' };
+const PUBLIC_KEYS = ['gaucho', 'jesus', 'noel', 'alien', 'cara27'];
+
+// conta do dono (o nome é fixo; acento e maiúsculas não importam)
+const ADMIN_USER = 'Josézinho do Grau';
+const ADMIN_PASS = '10123';
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim().replace(/\s+/g, ' ');
+
+const LANE_W = 2.2, TILE_LEN = 8, TILE_N = 14, SPAWN_Z = -70;
+const V0 = 9.4, GRAV = 20, SLIDE_DUR = 0.6, LEAN_DUR = 0.22, LEAN_AMP = 0.35;
+
+/* ---------- armazenamento (só neste navegador) ---------- */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+let freeMap = Object.assign({ gaucho: false, jesus: false, noel: true, alien: true, cara27: true }, store.get('tt-free', {}));
+let stats = Object.assign({ runs: 0, best: 0, halos: 0, distance: 0 }, store.get('tt-stats', {}));
+let adminOn = false; // só existe enquanto a página está aberta (quem recarrega precisa entrar de novo)
+
+// Papai Noel vai até 31/12/2026; Cara do 27 libera em 01/01/2027 (horário do navegador)
+const NEW_YEAR_2027 = new Date(2027, 0, 1).getTime();
+const isUsable = k => {
+  if (k === 'tumtum') return adminOn;
+  if (k === 'noel') return !!freeMap.noel && Date.now() < NEW_YEAR_2027;
+  if (k === 'cara27') return adminOn || (!!freeMap.cara27 && Date.now() >= NEW_YEAR_2027);
+  return !!freeMap[k];
+};
+
+/* ---------- three.js ---------- */
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+$('gl').appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9fdcff);
+scene.fog = new THREE.Fog(0xd9f1ff, 30, 110);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xffe9a8, 0.95));
+const sun = new THREE.DirectionalLight(0xffffff, 0.7);
+sun.position.set(4, 10, 6);
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffffff, 0.35); // luz de preenchimento pela frente
+fill.position.set(-3, 4, -6);
+scene.add(fill);
+
+const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 300);
+camera.position.set(0, 3.2, 6.5);
+
+function resize() {
+  renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight;
+  camera.fov = camera.aspect < 0.8 ? 74 : 60;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+resize();
+
+/* ---------- texturas procedurais ---------- */
+function canvasTex(size, draw) {
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = size;
+  draw(cv.getContext('2d'), size);
+  return new THREE.CanvasTexture(cv);
+}
+
+const COIN_TEX = canvasTex(256, (c, s) => {
+  const g = c.createRadialGradient(s * 0.4, s * 0.35, 10, s / 2, s / 2, s / 2);
+  g.addColorStop(0, '#fff6b8');
+  g.addColorStop(0.6, '#f5c220');
+  g.addColorStop(1, '#b57a00');
+  c.fillStyle = g;
+  c.fillRect(0, 0, s, s);
+  c.strokeStyle = '#8a5b00';
+  c.lineWidth = 12;
+  c.beginPath(); c.arc(s / 2, s / 2, s / 2 - 8, 0, Math.PI * 2); c.stroke();
+  c.strokeStyle = '#ffe27a';
+  c.lineWidth = 4;
+  c.beginPath(); c.arc(s / 2, s / 2, s / 2 - 28, 0, Math.PI * 2); c.stroke();
+  c.fillStyle = '#c78f10';
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    c.beginPath();
+    c.arc(s / 2 + Math.cos(a) * (s / 2 - 44), s / 2 + Math.sin(a) * (s / 2 - 44), 5, 0, Math.PI * 2);
+    c.fill();
+  }
+  c.font = 'bold 130px Georgia, serif';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillStyle = '#fff3b0';
+  c.fillText('T', s / 2 - 3, s / 2 + 2);
+  c.fillStyle = '#8a5b00';
+  c.fillText('T', s / 2 + 2, s / 2 + 5);
+});
+
+const WOOD_TEX = canvasTex(256, (c, s) => {
+  c.fillStyle = '#a06e3c';
+  c.fillRect(0, 0, s, s);
+  for (let r = 10; r < s / 2; r += 14) {
+    c.strokeStyle = `rgba(90,50,20,${0.25 + Math.random() * 0.3})`;
+    c.lineWidth = 3;
+    c.beginPath();
+    c.arc(s / 2, s / 2, r + Math.random() * 3, 0, Math.PI * 2);
+    c.stroke();
+  }
+  c.strokeStyle = 'rgba(60,30,10,.5)';
+  c.lineWidth = 2;
+  for (let i = 0; i < 14; i++) {
+    const x = Math.random() * s;
+    c.beginPath();
+    c.moveTo(x, 0);
+    c.bezierCurveTo(x + 10, s * 0.3, x - 10, s * 0.6, x + 4, s);
+    c.stroke();
+  }
+});
+
+/* ---------- geometria e material com cache ---------- */
+const GEO = {}, MAT = {};
+const geo = (key, make) => GEO[key] || (GEO[key] = make());
+const mat = c => MAT[c] || (MAT[c] = new THREE.MeshLambertMaterial({ color: c }));
+const WOOD_MAT = new THREE.MeshLambertMaterial({ map: WOOD_TEX });
+
+// camiseta com "27" (fica de frente pra câmera, que vê as costas do personagem)
+const SHIRT27_MAT = new THREE.MeshLambertMaterial({ map: canvasTex(256, (c, s) => {
+  c.fillStyle = '#111111';
+  c.fillRect(0, 0, s, s);
+  c.fillStyle = '#ffffff';
+  c.font = 'bold 170px Arial Black, Arial, sans-serif';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText('27', s / 2, s / 2 + 6);
+}) });
+
+// poncho listrado do gaúcho
+const PONCHO_MAT = new THREE.MeshLambertMaterial({ map: canvasTex(128, (c, s) => {
+  c.fillStyle = '#b8382b';
+  c.fillRect(0, 0, s, s);
+  c.fillStyle = '#f4e3c1';
+  for (let y = 8; y < s; y += 32) c.fillRect(0, y, s, 8);
+  c.fillStyle = '#2b1d12';
+  for (let y = 22; y < s; y += 32) c.fillRect(0, y, s, 3);
+}) });
+const PONCHO_GEO = new THREE.CylinderGeometry(0.4, 0.46, 0.7, 16);
+
+// contorno de desenho (casca invertida em preto)
+const OUT_MAT = new THREE.MeshBasicMaterial({ color: 0x2a1a2e, side: THREE.BackSide });
+
+function B(w, h, d, c, x = 0, y = 0, z = 0) {
+  const m = new THREE.Mesh(geo('b' + w + '_' + h + '_' + d, () => new THREE.BoxGeometry(w, h, d)), mat(c));
+  m.position.set(x, y, z);
+  return m;
+}
+function C(r1, r2, h, c, x = 0, y = 0, z = 0) {
+  const m = new THREE.Mesh(geo('c' + r1 + '_' + r2 + '_' + h, () => new THREE.CylinderGeometry(r1, r2, h, 14)), mat(c));
+  m.position.set(x, y, z);
+  return m;
+}
+function S(r, c, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1) {
+  const m = new THREE.Mesh(geo('s' + r, () => new THREE.SphereGeometry(r, 14, 12)), mat(c));
+  m.position.set(x, y, z);
+  m.scale.set(sx, sy, sz);
+  return m;
+}
+function N(r, h, c, x = 0, y = 0, z = 0) {
+  const m = new THREE.Mesh(geo('n' + r + '_' + h, () => new THREE.ConeGeometry(r, h, 14)), mat(c));
+  m.position.set(x, y, z);
+  return m;
+}
+function T(r, tube, c, x = 0, y = 0, z = 0, horizontal = false) {
+  const m = new THREE.Mesh(geo('t' + r + '_' + tube, () => new THREE.TorusGeometry(r, tube, 8, 24)), mat(c));
+  m.position.set(x, y, z);
+  if (horizontal) m.rotation.x = Math.PI / 2; // anel deitado (em volta do corpo)
+  return m;
+}
+
+/* ---------- moeda com textura ---------- */
+const COIN_GEO = new THREE.CylinderGeometry(0.36, 0.36, 0.08, 28);
+const COIN_MATS = [
+  new THREE.MeshLambertMaterial({ color: 0xe0a92a }),
+  new THREE.MeshLambertMaterial({ map: COIN_TEX }),
+  new THREE.MeshLambertMaterial({ map: COIN_TEX })
+];
+function makeCoin() {
+  const g = new THREE.Group();
+  const m = new THREE.Mesh(COIN_GEO, COIN_MATS);
+  m.rotation.x = Math.PI / 2; // a face da moeda fica virada pra câmera
+  g.add(m);
+  return g;
+}
+
+/* ---------- pista, nuvens e sol (mapa único por enquanto: céu dos anjos) ---------- */
+const tiles = [];
+for (let i = 0; i < TILE_N; i++) {
+  const g = new THREE.Group();
+  g.add(B(LANE_W * 3.4, 0.3, TILE_LEN, i % 2 ? 0xfff1c4 : 0xfbe19a, 0, -0.15, 0));
+  g.add(B(0.16, 0.36, TILE_LEN, 0xf2b705, -1.5 * LANE_W, 0, 0));
+  g.add(B(0.16, 0.36, TILE_LEN, 0xf2b705, 1.5 * LANE_W, 0, 0));
+  g.add(B(0.06, 0.02, TILE_LEN, 0xffffff, -0.5 * LANE_W, 0.02, 0));
+  g.add(B(0.06, 0.02, TILE_LEN, 0xffffff, 0.5 * LANE_W, 0.02, 0));
+  g.position.z = 4 - i * TILE_LEN;
+  scene.add(g);
+  tiles.push(g);
+}
+
+const clouds = [];
+for (let i = 0; i < 16; i++) {
+  const g = new THREE.Group();
+  g.add(S(1.6, 0xffffff, 0, 0, 0, 1.4, 0.8, 1));
+  g.add(S(1.1, 0xffffff, 1.4, 0.4, 0.3));
+  g.add(S(1.2, 0xffffff, -1.2, 0.2, -0.3));
+  g.position.set((i % 2 ? 1 : -1) * (6 + Math.random() * 12), -3 + Math.random() * 3, -100 + i * 8);
+  scene.add(g);
+  clouds.push(g);
+}
+
+const sunDisk = new THREE.Mesh(new THREE.CircleGeometry(12, 32), new THREE.MeshBasicMaterial({ color: 0xfff3b0, fog: false }));
+sunDisk.position.set(0, 9, -140);
+scene.add(sunDisk);
+
+/* ---------- personagens (origem = pés, personagem de ~1.8 de altura) ---------- */
+// monta corpo padrão com pernas em dois pedaços (joelho), braços, cabeça arredondada e orelhas
+// rosto: olhos com pupila e boca, no lado da frente da cabeça
+function rosto(y = 0.25) {
+  return [
+    S(0.045, 0xffffff, -0.09, y, -0.2),
+    S(0.045, 0xffffff, 0.09, y, -0.2),
+    S(0.024, 0x111111, -0.09, y, -0.235),
+    S(0.024, 0x111111, 0.09, y, -0.235),
+    B(0.11, 0.022, 0.02, 0x5a2a1a, 0, y - 0.09, -0.235)
+  ];
+}
+
+function build(c, o) {
+  for (const side of ['L', 'R']) {
+    const leg = c['leg' + side], knee = c['knee' + side], arm = c['arm' + side];
+    leg.add(C(0.12, 0.11, 0.38, o.pants, 0, -0.19, 0));
+    knee.add(C(0.1, 0.095, 0.33, o.pants, 0, -0.165, 0));
+    knee.add(S(0.1, o.shoe, 0, -0.33, 0.05, 1.2, 0.55, 1.7));
+    arm.add(C(0.09, 0.085, 0.6, o.sleeve, 0, -0.3, 0), S(0.1, o.skin, 0, -0.66, 0));
+  }
+  if (o.torsoFn) o.torsoFn(c);
+  else c.torso.add(C(0.3, 0.28, 0.62, o.shirt, 0, 0, 0));
+  c.torso.add(C(0.32, 0.31, 0.08, o.belt, 0, -0.27, 0));
+  const hs = o.hs || [1, 1, 1];
+  c.head.add(
+    C(0.09, 0.09, 0.12, o.skin, 0, 0.0, 0),                       // pescoço
+    S(0.24, o.skin, 0, 0.26, 0, hs[0], hs[1], hs[2]),             // cabeça
+    S(0.255, o.hair, 0, 0.46, 0.02, 1.02, 0.6, 1.0),              // cabelo (só no topo, deixa o rosto livre)
+    S(0.05, o.skin, -0.25, 0.24, 0, 0.6, 1, 1),                   // orelhas
+    S(0.05, o.skin, 0.25, 0.24, 0, 0.6, 1, 1),
+    ...rosto()
+  );
+}
+
+const LOOKS = {
+  gaucho(c) {
+    build(c, { pants: 0x6e4a2a, shoe: 0x1a1a1a, sleeve: 0xf4e3c1, skin: 0xf1c9a0, hair: 0x2b1d12, shirt: 0xf4e3c1, belt: 0x3b2414 });
+    c.torso.add(new THREE.Mesh(PONCHO_GEO, PONCHO_MAT));
+    c.head.add(
+      C(0.3, 0.3, 0.07, 0x1d1d1d, 0.02, 0.5, 0.02),                 // boina
+      S(0.05, 0x1d1d1d, 0.02, 0.56, 0.02),
+      T(0.12, 0.03, 0xd00000, 0, -0.02, 0, true)                    // lenço no pescoço
+    );
+    c.armR.add(
+      S(0.085, 0x3f7d2c, 0.02, -0.74, 0.1, 1, 1.25, 1),             // cuia do chimarrão
+      C(0.012, 0.012, 0.22, 0xcfcfcf, 0.05, -0.86, 0.14)           // bombilha
+    );
+  },
+  jesus(c) {
+    const robe = 0xf5f3ee;
+    build(c, { pants: robe, shoe: 0xc8a57a, sleeve: robe, skin: 0xf1c9a0, hair: 0x7a4a22, shirt: robe, belt: 0x7fc4ea });
+    c.hips.add(C(0.36, 0.44, 0.62, robe, 0, -0.31, 0));             // manto até o chão
+    const halo = T(0.3, 0.035, 0xffd23f, 0, 0.62, 0, true);
+    c.head.add(
+      S(0.25, 0x7a4a22, 0, 0.12, 0.14, 1, 1.9, 0.7),                 // cabelo comprido atrás
+      halo
+    );
+  },
+  noel(c) {
+    const red = 0xd62828, white = 0xffffff, black = 0x111111;
+    build(c, { pants: 0xc1121f, shoe: black, sleeve: red, skin: 0xf1c9a0, hair: white, shirt: red, belt: black });
+    c.torso.add(
+      T(0.3, 0.05, white, 0, -0.3, 0, true),                        // pelinho da barra
+      B(0.1, 0.08, 0.03, 0xffd23f, 0, -0.27, 0.31),                 // fivela atrás
+      S(0.3, 0x8b5a2b, 0.28, 0.12, 0.22, 1, 1.1, 0.9)               // saco de presentes nas costas
+    );
+    c.head.add(
+      N(0.28, 0.6, red, 0, 0.8, 0),                                 // gorro
+      T(0.27, 0.05, white, 0, 0.5, 0, true),                        // aba do gorro
+      S(0.09, white, 0, 1.12, 0)                                    // pompom
+    );
+  },
+  alien(c) {
+    const ninja = 0x141414, green = 0x7CFC6B, red = 0xd00000;
+    build(c, { pants: ninja, shoe: ninja, sleeve: ninja, skin: green, hair: 0x2f7d32, shirt: ninja, belt: red, hs: [1.08, 1.22, 1.02] });
+    const blade = B(0.05, 0.95, 0.03, 0xcfd6dc, 0.12, 0.05, 0.26); // katana nas costas
+    blade.rotation.z = -0.6;
+    c.torso.add(blade);
+    c.head.add(
+      T(0.27, 0.03, red, 0, 0.36, 0, true),                         // faixa de ninja (acima dos olhos)
+      B(0.1, 0.04, 0.34, red, 0, 0.36, 0.3),                        // ponta da faixa
+      C(0.02, 0.02, 0.24, 0x2f7d32, 0, 0.67, 0)                     // antena
+    );
+    c.ball = S(0.07, 0xff4da6, 0, 0.82, 0);                         // ponta da antena (pisca)
+    c.head.add(c.ball);
+  },
+  cara27(c) {
+    const black = 0x111111;
+    build(c, {
+      pants: 0x2b4c7e, shoe: 0xf2f2f2, sleeve: black, skin: 0xc68642, hair: 0x1a1a1a, shirt: black, belt: 0x3a2a1a,
+      torsoFn(t) {
+        // camiseta com "27" nas costas e na frente
+        t.torso.add(new THREE.Mesh(
+          geo('shirt27', () => new THREE.BoxGeometry(0.6, 0.62, 0.42)),
+          [mat(black), mat(black), mat(black), mat(black), SHIRT27_MAT, SHIRT27_MAT]
+        ));
+      }
+    });
+    c.armR.add(C(0.05, 0.05, 0.32, 0xc1121f, 0.02, -0.82, 0.02)); // rojão
+    c.ball = S(0.08, 0xffb703, 0.02, -1.0, 0.02);                   // faísca (pisca)
+    c.armR.add(c.ball);
+  },
+  tumtum(c) {
+    // tronco de madeira com bastão, estilo do meme
+    const wood = 0x5b3a20;
+    for (const side of ['L', 'R']) {
+      c['leg' + side].add(C(0.09, 0.09, 0.38, wood, 0, -0.19, 0));
+      c['knee' + side].add(C(0.085, 0.085, 0.33, wood, 0, -0.165, 0), B(0.22, 0.1, 0.3, 0x222222, 0, -0.33, 0.05));
+    }
+    c.torso.add(new THREE.Mesh(geo('log', () => new THREE.CylinderGeometry(0.32, 0.32, 0.85, 16)), WOOD_MAT));
+    c.armL.add(C(0.07, 0.07, 0.5, wood, 0, -0.25, 0.05));
+    c.armR.add(C(0.07, 0.07, 0.5, wood, 0, -0.25, 0));
+    const bat = C(0.045, 0.07, 0.95, 0xd9b382, 0.02, -0.25, 0.12);
+    bat.rotation.x = 0.5;
+    c.armR.add(bat);
+    c.head.add(new THREE.Mesh(geo('logcap', () => new THREE.CylinderGeometry(0.3, 0.3, 0.24, 16)), WOOD_MAT));
+    c.head.children[c.head.children.length - 1].position.y = 0.12;
+    c.head.add( // olhos na frente da tora
+      S(0.05, 0xffffff, -0.1, 0.19, -0.27),
+      S(0.05, 0xffffff, 0.1, 0.19, -0.27),
+      S(0.025, 0x111111, -0.1, 0.19, -0.31),
+      S(0.025, 0x111111, 0.1, 0.19, -0.31)
+    );
+  }
+};
+
+// contorno em preto em volta de cada peça (efeito de desenho)
+function addOutlines(root) {
+  const list = [];
+  root.traverse(o => { if (o.isMesh) list.push(o); });
+  for (const m of list) {
+    const out = new THREE.Mesh(m.geometry, OUT_MAT);
+    out.position.copy(m.position);
+    out.quaternion.copy(m.quaternion);
+    out.scale.copy(m.scale).multiplyScalar(1.06);
+    m.parent.add(out);
+  }
+}
+
+function makeCharacter(key) {
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  root.add(body);
+  const hips = new THREE.Group();
+  hips.position.y = 0.75;
+  body.add(hips);
+  const legL = new THREE.Group(), legR = new THREE.Group();
+  legL.position.x = -0.2; legR.position.x = 0.2;
+  const kneeL = new THREE.Group(), kneeR = new THREE.Group();
+  kneeL.position.y = -0.38; kneeR.position.y = -0.38;
+  legL.add(kneeL); legR.add(kneeR);
+  hips.add(legL, legR);
+  const torso = new THREE.Group();
+  torso.position.y = 1.05;
+  body.add(torso);
+  const armL = new THREE.Group(), armR = new THREE.Group();
+  armL.position.set(-0.44, 1.3, 0); armR.position.set(0.44, 1.3, 0);
+  body.add(armL, armR);
+  const head = new THREE.Group();
+  head.position.y = 1.36;
+  body.add(head);
+  const CH = { root, body, hips, legL, legR, kneeL, kneeR, torso, armL, armR, head, ball: null };
+  LOOKS[key](CH);
+  addOutlines(root);
+  return CH;
+}
+
+/* ---------- obstáculos e moedas ---------- */
+function makeBloco() {
+  const g = new THREE.Group();
+  g.add(B(1.3, 1.1, 1.0, 0xe63946, 0, 0.55, 0));
+  g.add(B(0.22, 1.13, 1.03, 0xffd166, 0, 0.55, 0));
+  g.add(B(1.33, 1.13, 0.22, 0xffd166, 0, 0.55, 0));
+  return g;
+}
+function makeViga() {
+  const g = new THREE.Group();
+  g.add(B(0.18, 1.25, 0.18, 0x8d99ae, -0.95, 0.625, 0));
+  g.add(B(0.18, 1.25, 0.18, 0x8d99ae, 0.95, 0.625, 0));
+  g.add(B(2.0, 0.5, 0.35, 0xfca311, 0, 1.45, 0));
+  g.add(B(0.4, 0.52, 0.37, 0x222222, -0.6, 1.45, 0));
+  g.add(B(0.4, 0.52, 0.37, 0x222222, 0.6, 1.45, 0));
+  return g;
+}
+
+let objs = [];
+function placeObj(mesh, kind, lane, z, y = 0) {
+  mesh.position.set((lane - 1) * LANE_W, y, z);
+  scene.add(mesh);
+  objs.push({ mesh, kind, lane, z, y, got: false });
+}
+function spawnPattern() {
+  const lanes = [0, 1, 2].sort(() => Math.random() - 0.5);
+  const n = Math.random() < 0.4 ? 2 : 1;
+  for (let i = 0; i < n; i++) {
+    const kind = Math.random() < 0.5 ? 'bloco' : 'viga';
+    placeObj(kind === 'bloco' ? makeBloco() : makeViga(), kind, lanes[i], SPAWN_Z);
+  }
+  if (Math.random() < 0.8) {
+    // linha reta de moedas na faixa livre
+    const ln = lanes[n];
+    for (let i = 0; i < 5; i++) {
+      placeObj(makeCoin(), 'moeda', ln, SPAWN_Z - 2 - i * 1.5, 0.9);
+    }
+  }
+}
+
+/* ---------- estado ---------- */
+let state = 'menu', skinIdx = 2, skin = SKIN_KEYS[2], CH = null, lookY = 1.1, browseKey = null;
+let distance = 0, halos = 0, elapsed = 0, nextSpawn = 0;
+let runTime = 0, timerStopped = false;
+const P = { lane: 1, x: 0, hgt: 0, vy: 0, air: false, slideT: -1, leanT: -1, leanDir: 0, runPhase: 0 };
+
+const shadow = new THREE.Mesh(
+  new THREE.CircleGeometry(0.7, 20),
+  new THREE.MeshBasicMaterial({ color: 0x6b4300, transparent: true, opacity: 0.25, depthWrite: false })
+);
+shadow.rotation.x = -Math.PI / 2;
+shadow.position.y = 0.01;
+scene.add(shadow);
+
+const score = () => Math.floor(distance) + halos * 10;
+const fmtTime = t => Math.floor(t / 60) + ':' + (t % 60).toFixed(1).padStart(4, '0');
+
+function swapCharacter(key = skin) {
+  if (CH) scene.remove(CH.root);
+  CH = makeCharacter(key);
+  CH.key = key;
+  CH.root.rotation.y = state === 'skins' ? Math.PI : 0; // na vitrine vira de frente pra câmera
+  CH.root.position.x = P.x;
+  scene.add(CH.root);
+}
+
+function setSkin(i) {
+  skinIdx = ((i % SKIN_KEYS.length) + SKIN_KEYS.length) % SKIN_KEYS.length;
+  skin = SKIN_KEYS[skinIdx];
+  store.set('tt-skin', skin); // a equipada continua depois de recarregar
+  swapCharacter();
+}
+
+function ensureUsableSkin() {
+  if (isUsable(skin)) return;
+  const idx = PUBLIC_KEYS.findIndex(k => isUsable(k));
+  if (idx >= 0) setSkin(SKIN_KEYS.indexOf(PUBLIC_KEYS[idx]));
+}
+
+/* ---------- ações do jogador ---------- */
+function move(dir) {
+  const nl = Math.max(0, Math.min(2, P.lane + dir));
+  if (nl === P.lane) return;
+  P.leanDir = nl > P.lane ? 1 : -1;
+  P.lane = nl;
+  P.leanT = 0;
+}
+function jump() {
+  if (P.air) return;
+  P.slideT = -1;
+  P.air = true;
+  P.vy = V0;
+}
+function slide() {
+  if (P.air || P.slideT >= 0) return;
+  P.slideT = 0;
+}
+function act(a) {
+  if (state !== 'play') return;
+  if (a === 'L') move(-1);
+  else if (a === 'R') move(1);
+  else if (a === 'J') jump();
+  else if (a === 'D') slide();
+}
+
+/* ---------- lógica do jogo ---------- */
+function update(dt) {
+  elapsed += dt;
+  if (!timerStopped) runTime += dt; // para de vez na primeira moeda
+  const speed = Math.min(26, 13 + elapsed * 0.35);
+  const step = speed * dt;
+  distance += step;
+  nextSpawn -= step;
+  if (nextSpawn <= 0) { spawnPattern(); nextSpawn = 16 + Math.random() * 8; }
+
+  scrollWorld(step);
+  for (const o of objs) {
+    o.z += step;
+    o.mesh.position.z = o.z;
+    if (o.kind === 'moeda') o.mesh.rotation.y += dt * 4;
+  }
+  objs = objs.filter(o => {
+    if (o.z > 6 || o.got) { scene.remove(o.mesh); return false; }
+    return true;
+  });
+
+  if (P.air) {
+    P.vy -= GRAV * dt;
+    P.hgt += P.vy * dt;
+    if (P.hgt <= 0) { P.hgt = 0; P.vy = 0; P.air = false; }
+  }
+  if (P.slideT >= 0) {
+    P.slideT += dt;
+    if (P.slideT >= SLIDE_DUR) P.slideT = -1;
+  }
+  P.x += ((P.lane - 1) * LANE_W - P.x) * Math.min(1, 14 * dt);
+
+  const ph = P.slideT >= 0 ? 0.6 : 1.8;
+  for (const o of objs) {
+    if (o.got || o.lane !== P.lane || Math.abs(o.z) > 0.85) continue;
+    if (o.kind === 'moeda') {
+      if (P.hgt < o.y + 0.45 && P.hgt + ph > o.y - 0.45) {
+        o.got = true;
+        halos++;
+        timerStopped = true;
+        scene.remove(o.mesh);
+      }
+    } else {
+      const [a, b] = o.kind === 'bloco' ? [0, 1.1] : [1.2, 1.7];
+      if (P.hgt < b && P.hgt + ph > a) return gameOver();
+    }
+  }
+  refreshHUD();
+}
+
+function scrollWorld(step) {
+  for (const t of tiles) {
+    t.position.z += step;
+    if (t.position.z > 9) t.position.z -= TILE_N * TILE_LEN;
+  }
+  for (const c of clouds) {
+    c.position.z += step * 0.6;
+    if (c.position.z > 12) c.position.z -= 120;
+  }
+}
+
+function refreshHUD() {
+  $('hScore').textContent = 'Pontos ' + score();
+  $('hHalos').textContent = 'Moedas ' + halos;
+  $('hTime').textContent = 'Tempo ' + fmtTime(runTime);
+  $('hTime').classList.toggle('frozen', timerStopped);
+  $('hBest').textContent = Math.max(stats.best, score());
+}
+
+function gameOver() {
+  const s = score();
+  stats.runs++;
+  stats.best = Math.max(stats.best, s);
+  stats.halos += halos;
+  stats.distance += Math.floor(distance);
+  store.set('tt-stats', stats);
+  $('overText').innerHTML = `Pontos: <b>${s}</b><br>Moedas: <b>${halos}</b><br>Tempo: <b>${fmtTime(runTime)}</b><br>Recorde: <b>${stats.best}</b>`;
+  go('over');
+}
+
+function resetRun() {
+  if (!isUsable(skin)) {
+    go('skins');
+    $('skinMsg').textContent = 'Escolha uma skin liberada pra jogar';
+    return;
+  }
+  for (const o of objs) scene.remove(o.mesh);
+  objs = [];
+  distance = 0; halos = 0; elapsed = 0; nextSpawn = 10;
+  runTime = 0; timerStopped = false;
+  Object.assign(P, { lane: 1, x: 0, hgt: 0, vy: 0, air: false, slideT: -1, leanT: -1, leanDir: 0 });
+  go('play');
+  refreshHUD();
+}
+
+/* ---------- animações do personagem ---------- */
+function animChar(dt) {
+  const c = CH;
+  if (!c) return;
+  P.runPhase += dt * (state === 'play' ? 16 : 5);
+  const s = Math.sin(P.runPhase);
+  const k14 = Math.min(1, 14 * dt);
+  const cs = Math.cos(P.runPhase);
+  const onGround = !P.air && P.slideT < 0;
+
+  if (P.slideT >= 0) {
+    c.legL.rotation.x = 0; c.legR.rotation.x = 0;
+    c.kneeL.rotation.x = 0; c.kneeR.rotation.x = 0;
+    c.armL.rotation.x = 0; c.armR.rotation.x = 0;
+  } else if (P.air) {
+    c.legL.rotation.x += (-0.7 - c.legL.rotation.x) * k14;
+    c.legR.rotation.x += (-0.7 - c.legR.rotation.x) * k14;
+    c.kneeL.rotation.x += (-1.1 - c.kneeL.rotation.x) * k14;
+    c.kneeR.rotation.x += (-1.1 - c.kneeR.rotation.x) * k14;
+    c.armL.rotation.x += (-2.6 - c.armL.rotation.x) * k14;
+    c.armR.rotation.x += (-2.6 - c.armR.rotation.x) * k14;
+  } else {
+    c.legL.rotation.x = s * 0.9;
+    c.legR.rotation.x = -s * 0.9;
+    c.kneeL.rotation.x = -0.9 * Math.max(0, cs);   // joelho dobra quando a perna sobe
+    c.kneeR.rotation.x = -0.9 * Math.max(0, -cs);
+    c.armL.rotation.x = -s * 0.8;
+    c.armR.rotation.x = s * 0.8;
+  }
+
+  // inclinação para a faixa: vai e volta, sem ficar inclinado
+  let lean = 0;
+  if (P.leanT >= 0) {
+    P.leanT += dt;
+    if (P.leanT >= LEAN_DUR) P.leanT = -1;
+    else lean = Math.sin((P.leanT / LEAN_DUR) * Math.PI) * LEAN_AMP * P.leanDir;
+  }
+  c.root.rotation.z = -lean;
+  // vira de frente na vitrine (mostra o rosto) e de costas na corrida, como no Subway Surfers
+  c.root.rotation.y += ((state === 'skins' ? Math.PI : 0) - c.root.rotation.y) * Math.min(1, 6 * dt);
+
+  // deitar ao agachar: desce rápido, segura, levanta rápido
+  const down = P.slideT < 0 ? 0 : Math.min(1, P.slideT / 0.06);
+  const up = P.slideT < 0 ? 0 : Math.min(1, (SLIDE_DUR - P.slideT) / 0.1);
+  const k = Math.min(down, up);
+  c.body.rotation.x = k * Math.PI / 2;
+
+  // balanço leve do corpo enquanto corre
+  const bob = onGround && k === 0 ? Math.abs(Math.sin(P.runPhase * 2)) * 0.06 : 0;
+  c.root.position.set(P.x, P.hgt + k * 0.2 + bob, 0);
+  if (c.ball) c.ball.scale.setScalar(1 + Math.abs(Math.sin(P.runPhase * 0.5)) * 0.3);
+
+  shadow.position.x = P.x;
+  shadow.scale.setScalar(1 - Math.min(P.hgt / 3, 0.5));
+}
+
+function moveCam(dt) {
+  // na vitrine a câmera desce e olha mais baixo: o personagem fica na parte de cima e o painel embaixo
+  const inShop = state === 'skins';
+  const targetLook = inShop ? -0.6 : 1.1;
+  const targetY = inShop ? 1.6 : 3.2 + P.hgt * 0.35;
+  lookY += (targetLook - lookY) * Math.min(1, 4 * dt);
+  if (state !== 'play') P.x += -P.x * Math.min(1, 8 * dt); // fora da corrida, o personagem volta pro meio
+  camera.position.x += (P.x * 0.55 - camera.position.x) * Math.min(1, 8 * dt);
+  camera.position.y += (targetY - camera.position.y) * Math.min(1, 6 * dt);
+  camera.lookAt(P.x * 0.4, lookY + P.hgt * 0.2, -8);
+}
+
+/* ---------- telas ---------- */
+function go(s) {
+  // a prévia só existe na vitrine: ao sair dela, volta a skin equipada
+  if (s !== 'skins' && CH && CH.key !== skin) swapCharacter();
+  state = s;
+  $('menu').classList.toggle('hidden', s !== 'menu');
+  $('skins').classList.toggle('hidden', s !== 'skins');
+  $('settings').classList.toggle('hidden', s !== 'settings');
+  $('over').classList.toggle('hidden', s !== 'over');
+  $('hud').classList.toggle('hidden', s !== 'play');
+  $('best').classList.toggle('hidden', s !== 'play');
+  if (s === 'menu') {
+    $('menuSkin').textContent = 'Skin: ' + SKIN_NAMES[skin];
+  }
+  if (s === 'skins') {
+    browseKey = skin;
+    renderSkins();
+    $('skinMsg').textContent = '';
+  }
+  if (s === 'settings') showSettingsPart('set');
+}
+
+/* ---------- vitrine de skins ---------- */
+const SKIN_INFO = {
+  gaucho: 'Poncho listrado, boina e cuia de chimarrão.',
+  jesus: 'Manto branco, cabelo comprido e auréola.',
+  noel: 'Roupa de Papai Noel com saco de presentes nas costas.',
+  alien: 'Ninja alienígena com katana e antena que pisca.',
+  tumtum: 'Tora de madeira com bastão. Só o dono tem.',
+  cara27: 'Camiseta com 27 e rojão com faísca. Libera na virada do ano.'
+};
+
+const skinList = () => SKIN_KEYS.filter(k => k !== 'tumtum' || adminOn);
+
+// [texto, cor] do selo de cada skin
+function skinStatus(key) {
+  const now = Date.now();
+  if (key === 'tumtum') return ['Exclusiva · só você', 'owner'];
+  if (key === 'noel') {
+    if (isUsable('noel')) return ['Grátis até 31/12', 'free'];
+    return now >= NEW_YEAR_2027 ? ['Encerrada · acabou o ano', 'ended'] : ['Travada · em breve', 'lock'];
+  }
+  if (key === 'cara27' && now < NEW_YEAR_2027) {
+    return adminOn ? ['Prévia · só você', 'preview'] : ['Libera em 01/01/2027', 'lock'];
+  }
+  return isUsable(key) ? ['Grátis por enquanto', 'free'] : ['Travada · em breve', 'lock'];
+}
+
+function renderSkins() {
+  const list = skinList();
+  if (!list.includes(browseKey)) browseKey = list.includes(skin) ? skin : list[0];
+  const key = browseKey;
+  const equipped = key === skin;
+  const usable = isUsable(key);
+  const [label, tone] = skinStatus(key);
+
+  $('skCount').textContent = `${list.filter(k => isUsable(k)).length} de ${list.length} liberadas`;
+  $('skName').textContent = SKIN_NAMES[key];
+  $('skDesc').textContent = SKIN_INFO[key];
+  $('skPill').textContent = equipped ? 'Equipada' : label;
+  $('skPill').className = 'pill ' + (equipped ? 'equip' : tone);
+
+  const btn = $('skAct');
+  btn.textContent = equipped ? 'Equipada ✓' : (usable ? 'Equipar' : 'Bloqueada');
+  btn.disabled = equipped || !usable;
+
+  const dots = $('skDots');
+  dots.innerHTML = '';
+  for (const k of list) {
+    const d = document.createElement('button');
+    d.className = 'dot' + (k === key ? ' on' : '') + (isUsable(k) ? '' : ' off');
+    d.setAttribute('aria-label', SKIN_NAMES[k]);
+    d.addEventListener('click', () => { d.blur(); previewSkin(k); });
+    dots.appendChild(d);
+  }
+}
+
+// mostra a skin no personagem sem equipar
+function previewSkin(key) {
+  browseKey = key;
+  if (!CH || CH.key !== key) swapCharacter(key);
+  $('skinMsg').textContent = '';
+  renderSkins();
+}
+
+function browseSkin(dir) {
+  const list = skinList();
+  const i = Math.max(0, list.indexOf(browseKey));
+  previewSkin(list[(i + dir + list.length) % list.length]);
+}
+
+function equipBrowsed() {
+  if (browseKey === skin || !isUsable(browseKey)) return;
+  setSkin(SKIN_KEYS.indexOf(browseKey));
+  $('skinMsg').textContent = 'Equipada: ' + SKIN_NAMES[skin];
+  renderSkins();
+}
+
+function showSettingsPart(part) {
+  $('setMain').classList.toggle('hidden', part !== 'set');
+  $('loginBox').classList.toggle('hidden', part !== 'login');
+  $('panelBox').classList.toggle('hidden', part !== 'panel');
+}
+
+function tryLogin() {
+  if (norm($('user').value) === norm(ADMIN_USER) && $('pwd').value === ADMIN_PASS) {
+    adminOn = true;
+    $('pwErr').textContent = '';
+    $('pwd').value = '';
+    renderPanel();
+    showSettingsPart('panel');
+  } else {
+    $('pwErr').textContent = 'Conta ou senha errada';
+    $('pwd').value = '';
+  }
+}
+
+function renderPanel() {
+  $('accName').textContent = 'Conta: ' + ADMIN_USER;
+  const box = $('freeList');
+  box.innerHTML = '';
+  for (const key of PUBLIC_KEYS) {
+    const row = document.createElement('label');
+    row.className = 'panelRow';
+    const span = document.createElement('span');
+    span.textContent = SKIN_NAMES[key];
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = !!freeMap[key];
+    cb.title = 'Grátis';
+    cb.addEventListener('change', () => {
+      freeMap[key] = cb.checked;
+      store.set('tt-free', freeMap);
+      ensureUsableSkin();
+    });
+    row.append(span, cb);
+    box.appendChild(row);
+  }
+  $('stats').textContent = `Partidas: ${stats.runs} · Recorde: ${stats.best} · Moedas: ${stats.halos} · Distância: ${stats.distance}`;
+}
+
+/* ---------- controles ---------- */
+const KEYS = { ArrowLeft: 'L', KeyA: 'L', ArrowRight: 'R', KeyD: 'R', ArrowUp: 'J', KeyW: 'J', Space: 'J', ArrowDown: 'D', KeyS: 'D' };
+addEventListener('keydown', e => {
+  if (e.target && e.target.tagName === 'INPUT') return;
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+  if (e.repeat) return;
+  if (state === 'skins') {
+    if (e.code === 'ArrowLeft') browseSkin(-1);
+    else if (e.code === 'ArrowRight') browseSkin(1);
+    else if (e.code === 'Enter' || e.code === 'Space') equipBrowsed();
+    else if (e.code === 'Escape') go('menu');
+    return;
+  }
+  if (state === 'play') { if (KEYS[e.code]) act(KEYS[e.code]); return; }
+  if (state === 'over' && (e.code === 'Enter' || e.code === 'Space')) { resetRun(); return; }
+  if (state === 'menu' && e.code === 'Enter') { resetRun(); return; }
+  if ((state === 'skins' || state === 'settings') && e.code === 'Escape') go('menu');
+});
+
+let pd = null;
+addEventListener('pointerdown', e => {
+  if (e.target.closest && e.target.closest('button, input')) return;
+  pd = { x: e.clientX, y: e.clientY };
+});
+addEventListener('pointerup', e => {
+  if (!pd) return;
+  const dx = e.clientX - pd.x, dy = e.clientY - pd.y;
+  pd = null;
+  if (state === 'skins') {
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) browseSkin(dx < 0 ? 1 : -1);
+    return;
+  }
+  if (state !== 'play') return;
+  const th = 24;
+  if (Math.abs(dx) > th && Math.abs(dx) >= Math.abs(dy)) act(dx < 0 ? 'L' : 'R');
+  else if (dy < -th) act('J');
+  else if (dy > th) act('D');
+  else act('J');
+});
+
+function bind(id, fn) {
+  const el = $(id);
+  el.addEventListener('click', () => { el.blur(); fn(); });
+}
+bind('play', resetRun);
+bind('again', resetRun);
+bind('tomenu', () => go('skins'));
+bind('toSkins', () => go('skins'));
+bind('skinsBack', () => go('menu'));
+bind('skPrev', () => browseSkin(-1));
+bind('skNext', () => browseSkin(1));
+bind('skAct', equipBrowsed);
+bind('toSettings', () => go('settings'));
+bind('setBack', () => go('menu'));
+bind('panelBtn', () => {
+  if (adminOn) {
+    renderPanel();
+    showSettingsPart('panel');
+    return;
+  }
+  $('user').value = '';
+  $('pwd').value = '';
+  $('pwErr').textContent = '';
+  showSettingsPart('login');
+  setTimeout(() => $('user').focus(), 50);
+});
+bind('loginBack', () => showSettingsPart('set'));
+bind('enter', tryLogin);
+bind('panelBack', () => go('menu'));
+bind('equipTT', () => {
+  setSkin(SKIN_KEYS.indexOf('tumtum'));
+  go('menu');
+});
+bind('logout', () => {
+  adminOn = false;
+  ensureUsableSkin();
+  go('settings');
+});
+bind('resetBest', () => {
+  stats.best = 0;
+  store.set('tt-stats', stats);
+  renderPanel();
+  refreshHUD();
+});
+$('pwd').addEventListener('keydown', e => { if (e.key === 'Enter') tryLogin(); });
+
+/* ---------- loop ---------- */
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.033, (now - last) / 1000);
+  last = now;
+  if (state === 'play') update(dt);
+  else if (state !== 'over') scrollWorld(dt * 6);
+  animChar(dt);
+  moveCam(dt);
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- inicialização ---------- */
+setSkin(Math.max(0, SKIN_KEYS.indexOf(store.get('tt-skin', 'noel'))));
+ensureUsableSkin();
+go('menu');
+refreshHUD();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
