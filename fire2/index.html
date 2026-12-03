@@ -99,9 +99,29 @@
   .config-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; text-align: left; }
   .modal-fundo { position: fixed; inset: 0; background: rgba(5,8,14,.82); z-index: 55; display: flex; align-items: center; justify-content: center; padding: 16px; }
   #edicao { background: rgba(5,8,14,.35); }
-  .grade-edicao { display: grid; gap: 6px; width: min(240px, 60vw); margin: 14px auto; }
-  .quad { aspect-ratio: 1; border-radius: 6px; border: 2px solid #6fc3ff; background: rgba(111,195,255,.45); cursor: pointer; }
-  .quad.tirado { background: transparent; border-style: dashed; border-color: rgba(255,255,255,.35); }
+  #rodaEdicao { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(0,0,0,.25); pointer-events: auto; z-index: 20; }
+  #rodaEdicao.oculto { display: none !important; }
+  .roda { position: relative; width: 270px; height: 270px; border-radius: 50%; border: 3px solid rgba(255,255,255,.4);
+    background: radial-gradient(circle, rgba(15,25,55,.35) 0 34%, rgba(15,25,55,.85) 35% 100%); }
+  .roda-bt { position: absolute; transform: translate(-50%, -50%); width: 66px; height: 66px; border-radius: 50%; border: 2px solid #6fc3ff;
+    background: rgba(10,40,85,.9); color: #fff; font-family: inherit; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; cursor: pointer; padding: 2px; }
+  .roda-bt:active, .roda-bt:hover { background: rgba(40,110,200,.95); }
+  .roda-bt span { font-size: 24px; line-height: 1; }
+  .roda-bt small { font-size: 9px; line-height: 1.1; margin-top: 2px; }
+  .roda-centro { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 78px; height: 78px; border-radius: 50%;
+    border: 3px solid #fff; background: #2fbf6b; color: #fff; font-size: 36px; font-weight: 900; cursor: pointer; }
+  .roda-extra { display: flex; gap: 8px; margin-top: 12px; }
+  #edicaoBarra { position: absolute; left: 50%; top: 120px; transform: translateX(-50%); display: flex; gap: 6px; flex-wrap: wrap;
+    justify-content: center; width: min(520px, 92vw); pointer-events: auto; z-index: 21; }
+  #toqueEdicao { display: none; position: absolute; left: 35%; right: 0; top: 0; bottom: 0; pointer-events: auto; touch-action: none; z-index: 19; }
+  .touch #toqueEdicao.ativo { display: block; }
+  .touch .roda { width: 220px; height: 220px; }
+  .touch .roda-bt { width: 56px; height: 56px; }
+  .touch .roda-bt span { font-size: 20px; }
+  .touch #edicaoBarra { top: 70px; }
+  .touch #edicaoBarra .botao { padding: 6px 10px; font-size: 12px; }
   #config .aba.sel { background: #ff7a00; color: #fff; }
   .config-linha input[type=range] { width: 52%; }
   #treinoInfo { position: absolute; left: 50%; top: 92px; transform: translateX(-50%); display: none; background: rgba(120,40,140,.75); white-space: nowrap; }
@@ -289,7 +309,7 @@
     <div class="topo">
       <div>
         <h1>Super Bloco Fire</h1>
-        <div class="sub">Battle royale e partidas por equipe · <b style="color:#ffc21a">versão 2.8 (edição, treino e configurações)</b></div>
+        <div class="sub">Battle royale e partidas por equipe · <b style="color:#ffc21a">versão 2.9 (edição simples e avançada)</b></div>
       </div>
       <div class="stats" id="statsMenu"></div>
     </div>
@@ -457,21 +477,6 @@
   </div>
 </div>
 
-<!-- EDIÇÃO DE CONSTRUÇÃO -->
-<div id="edicao" class="modal-fundo oculto">
-  <div class="painel" style="width:min(340px,100%);text-align:center">
-    <h2 id="edicaoTitulo">Editar</h2>
-    <p class="sub">Toque nos quadrados para tirar ou pôr de volta.</p>
-    <div id="edicaoGrade" class="grade-edicao"></div>
-    <div class="linha" style="justify-content:center;gap:8px;flex-wrap:wrap">
-      <button class="botao" onclick="confirmarEdicao()">Confirmar (G)</button>
-      <button class="botao sec" id="edicaoGirar" onclick="girarEscadaEdicao()">Girar escada</button>
-      <button class="botao sec" onclick="resetarEdicao()">Resetar</button>
-      <button class="botao sec" onclick="fecharEdicao()">Cancelar</button>
-    </div>
-  </div>
-</div>
-
 <!-- CONFIGURAÇÕES -->
 <div id="config" class="modal-fundo oculto">
   <div class="painel" style="width:min(460px,100%)">
@@ -485,6 +490,8 @@
       <div class="config-linha"><span>Mirando <b id="cfgSensMiraTxt"></b></span><input type="range" id="cfgSensMira" min="0.2" max="2" step="0.1" oninput="mudarConfig()"></div>
       <div class="config-linha"><span>Com luneta <b id="cfgSensLunetaTxt"></b></span><input type="range" id="cfgSensLuneta" min="0.2" max="2" step="0.1" oninput="mudarConfig()"></div>
       <div class="config-linha"><span>Construindo <b id="cfgSensConsTxt"></b></span><input type="range" id="cfgSensCons" min="0.2" max="3" step="0.1" oninput="mudarConfig()"></div>
+      <div class="config-linha"><span>Tipo de edição</span>
+        <select id="cfgEdicao" onchange="mudarConfig()"><option value="simples">Simples (roda com botões)</option><option value="avancada">Avançada (arrastar na peça)</option></select></div>
       <div class="config-linha"><span>Som</span><input type="checkbox" id="cfgSom" onchange="mudarConfig()"></div>
     </div>
     <div id="cfgVideo" class="oculto">
@@ -529,6 +536,22 @@
   <div id="barraInv" class="barra-inv"></div>
   <div id="avisoPegar" class="pilula" onclick="trocarArmaChao()"></div>
   <div id="treinoInfo" class="pilula"></div>
+  <div id="toqueEdicao"></div>
+  <div id="edicaoBarra" class="oculto">
+    <button class="botao" onclick="confirmarEdicao()">✔ Confirmar (G)</button>
+    <button class="botao sec" onclick="resetarEdicao()">↺ Resetar</button>
+    <button class="botao sec" onclick="trocarModoEdicao('simples')">Simples</button>
+    <button class="botao sec" onclick="fecharEdicao()">✖</button>
+    <div class="pilula" style="width:100%;text-align:center">Arraste o dedo (ou segure o clique e passe a mira) nos quadrados</div>
+  </div>
+  <div id="rodaEdicao" class="oculto">
+    <div class="pilula" id="rodaTitulo" style="margin-bottom:10px">Editar</div>
+    <div class="roda"><div id="rodaItens"></div><button class="roda-centro" onclick="confirmarEdicao()" title="Confirmar">✔</button></div>
+    <div class="roda-extra">
+      <button class="botao sec" onclick="trocarModoEdicao('avancada')">Edição avançada</button>
+      <button class="botao sec" onclick="fecharEdicao()">✖</button>
+    </div>
+  </div>
   <button id="avisoBau" class="pilula" onclick="usarE()">Abrir baú (E)</button>
   <button id="btnSaltar" class="oculto" onclick="saltarDoOnibus()">Pular do ônibus (Espaço)</button>
   <button class="btn-touch" id="btnAtirar">ATIRAR</button>
@@ -1741,7 +1764,9 @@ function atualizarJogador(dt) {
     P.recarregando = P.recarga;
   }
   toque.recarregar = false;
-  if (entrada && P.atirando) {
+  if (edicao) {
+    if (edicao.modo === 'avancada' && entrada && P.atirando && !document.body.classList.contains('touch')) arrastarEdicao(tileEm(0, 0));
+  } else if (entrada && P.atirando) {
     if (P.modoConstrucao) colocarPeca();
     else if (!P.armaId) golpearPicareta();
     else if (P.cooldownTiro <= 0) tentarTiro();
@@ -2439,6 +2464,7 @@ function continuar() {
 function togglePausa() { if (P && P.pausada) continuar(); else pausar(); }
 
 function abandonar() {
+  if (edicao) fecharEdicao();
   if (P) { P.ativa = false; P.fim = true; }
   if (document.pointerLockElement) document.exitPointerLock();
   voltarMenu();
@@ -3154,6 +3180,14 @@ const soltarOlhar = e => { if (e.pointerId === olharId) { olharId = null; olharU
 olharEl.addEventListener('pointerup', soltarOlhar);
 olharEl.addEventListener('pointercancel', soltarOlhar);
 
+// Edição avançada no celular: o dedo arrastado marca os quadrados que ele cruza
+const edEl = $('toqueEdicao');
+const dedoNaPeca = e => arrastarEdicao(tileEm(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1));
+edEl.addEventListener('pointerdown', e => { try { edEl.setPointerCapture(e.pointerId); } catch (err) {} dedoNaPeca(e); });
+edEl.addEventListener('pointermove', e => { if (e.buttons || e.pressure > 0 || e.pointerType === 'touch') dedoNaPeca(e); });
+edEl.addEventListener('pointerup', () => soltarArrasteEdicao());
+edEl.addEventListener('pointercancel', () => soltarArrasteEdicao());
+
 // Botões: atirar (segurar), pular, recarregar e pausa
 function botaoToque(id, aoApertar, aoSoltar) {
   const el = $(id);
@@ -3799,7 +3833,10 @@ function superficie(c, x, z) {
     return c.base + 0.125;
   }
   if (c.tipo === 'escada') return c.base + G_CONS / 2 + (c.eixo === 'x' ? dx : dz) * c.s;
-  if (c.tipo === 'cone') return c.base + (G_CONS / 2) * (1 - Math.max(Math.abs(dx), Math.abs(dz)) / (G_CONS / 2));
+  if (c.tipo === 'cone') {
+    if (c.buracos && c.buracos.includes(faceDe(dx, dz))) return null;     // lado aberto
+    return c.base + (G_CONS / 2) * (1 - Math.max(Math.abs(dx), Math.abs(dz)) / (G_CONS / 2));
+  }
   return null;
 }
 
@@ -4095,9 +4132,10 @@ function aplicarQualidade() {
 }
 
 // ======================= EDIÇÃO DE CONSTRUÇÕES =======================
-// Parede: grade 3x3 (abra porta, janela...). Piso: grade 2x2. Escada: girar a direção.
-let edicao = null;
+// Simples: roda com edições prontas (um toque). Avançada: quadrados em cima da própria peça, arraste o dedo ou a mira.
+let edicao = null, matConsDuplo = null;
 const GRADE_EDICAO = { parede: 3, piso: 2 };
+const NOME_LADO = ['frente', 'direita', 'trás', 'esquerda'];
 
 function acharConstrucao(obj) {
   for (let o = obj, k = 0; o && k < 3; o = o.parent, k++) {
@@ -4109,61 +4147,180 @@ function acharConstrucao(obj) {
 
 function alvoDeEdicao() {
   raycaster.setFromCamera({ x: 0, y: 0 }, camera);
-  raycaster.far = sv.primeiraPessoa ? 9 : 16;
+  raycaster.far = sv.primeiraPessoa ? 10 : 18;
   const hits = raycaster.intersectObjects(construcoes.map(c => c.mesh), true);
   raycaster.far = 400;
   return hits.length ? acharConstrucao(hits[0].object) : null;
 }
 
-function abrirEdicao(c) {
+// Lado do cone (0 frente/-z, 1 direita/+x, 2 trás/+z, 3 esquerda/-x) para um ponto relativo ao centro
+function faceDe(dx, dz) { return Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 1 : 3) : (dz > 0 ? 2 : 0); }
+
+// Direção (eixo e sentido) para onde o jogador olha, girada 0 (frente), 1 (direita), 2 (trás) ou 3 (esquerda)
+function direcaoRelativa(k) {
+  const y = P.jog.yaw;
+  const dirs = [[-Math.sin(y), -Math.cos(y)], [Math.cos(y), -Math.sin(y)], [Math.sin(y), Math.cos(y)], [-Math.cos(y), Math.sin(y)]];
+  const [dx, dz] = dirs[k];
+  const eixo = Math.abs(dx) > Math.abs(dz) ? 'x' : 'z';
+  return { eixo, s: (eixo === 'x' ? dx : dz) >= 0 ? 1 : -1 };
+}
+
+function presetsDe(c) {
+  const e = edicao;
+  const furos = b => () => { e.buracos = new Set(b); };
+  if (c.tipo === 'parede') return [
+    { n: 'Porta', ic: '🚪', ap: furos([4, 7]) },
+    { n: 'Janela', ic: '🪟', ap: furos([4]) },
+    { n: 'Meia parede', ic: '▬', ap: furos([0, 1, 2, 3, 4, 5]) },
+    { n: 'Arco', ic: '⌒', ap: furos([3, 4, 5, 6, 7, 8]) },
+    { n: 'Triângulo', ic: '🔺', ap: furos([0, 1, 3]) },
+    { n: 'Inteira', ic: '⬜', ap: furos([]) }
+  ];
+  if (c.tipo === 'piso') return [
+    { n: '¼ buraco', ic: '◱', ap: furos([0]) },
+    { n: 'Meio piso', ic: '▭', ap: furos([0, 1]) },
+    { n: '¾ buraco', ic: '◳', ap: furos([0, 1, 2]) },
+    { n: 'Inteiro', ic: '⬜', ap: furos([]) }
+  ];
+  if (c.tipo === 'escada') return ['Para frente', 'Para a direita', 'Para trás', 'Para a esquerda'].map((n, k) => ({
+    n, ic: ['⬆️', '➡️', '⬇️', '⬅️'][k], ap: () => { const d = direcaoRelativa(k); e.eixo = d.eixo; e.s = d.s; }
+  }));
+  const f = faceDe(P.jog.x - c.x, P.jog.z - c.z);       // lado virado para você
+  return [
+    { n: 'Aberto na frente', ic: '🔺', ap: furos([f]) },
+    { n: 'Aberto dos lados', ic: '◇', ap: furos([(f + 1) % 4, (f + 3) % 4]) },
+    { n: 'Rampa', ic: '◢', ap: furos([f, (f + 1) % 4, (f + 3) % 4]) },
+    { n: 'Fechado', ic: '⬛', ap: furos([]) }
+  ];
+}
+
+function abrirEdicao(c, modo) {
   if (!P || !P.ativa || !P.jogadorVivo || P.fase !== 'chao') return false;
+  if (edicao) fecharEdicao();
   c = c || alvoDeEdicao();
   if (!c) { feed('Mire numa construção para editar'); return false; }
-  if (c.tipo === 'cone') { feed('O cone não tem edição'); return false; }
-  edicao = { c, buracos: new Set(c.buracos || []), s: c.s, eixo: c.eixo };
+  modo = modo || cfg('edicaoModo');
+  edicao = { c, modo, buracos: new Set(c.buracos || []), s: c.s, eixo: c.eixo, tiles: [], grupo: null, arrasto: null };
   P.atirando = false;
-  if (document.pointerLockElement) document.exitPointerLock();   // o mouse fica livre para clicar nos quadrados
-  renderEdicao();
-  $('edicao').classList.remove('oculto');
+  if (modo === 'simples') {
+    if (document.pointerLockElement) document.exitPointerLock();     // o mouse fica livre para clicar na roda
+    renderRoda();
+    $('rodaEdicao').classList.remove('oculto');
+  } else {
+    criarTilesEdicao();
+    $('edicaoBarra').classList.remove('oculto');
+    $('toqueEdicao').classList.add('ativo');
+  }
   return true;
 }
 
-function renderEdicao() {
+function trocarModoEdicao(modo) {
   if (!edicao) return;
-  const c = edicao.c, n = GRADE_EDICAO[c.tipo];
-  $('edicaoTitulo').textContent = `Editar ${PECAS[c.tipo].nome.toLowerCase()}`;
-  $('edicaoGirar').style.display = c.tipo === 'escada' ? '' : 'none';
-  if (!n) {
-    $('edicaoGrade').innerHTML = `<p class="sub">Direção da escada: ${({ 'z:-1': 'frente', 'x:1': 'direita', 'z:1': 'trás', 'x:-1': 'esquerda' })[edicao.eixo + ':' + edicao.s] || ''}</p>`;
+  const c = edicao.c;
+  sv.edicaoModo = modo; salvarSave();
+  fecharEdicao();
+  abrirEdicao(c, modo);
+}
+
+function renderRoda() {
+  const c = edicao.c, ps = presetsDe(c), N = ps.length;
+  const R = document.body.classList.contains('touch') ? 76 : 96;
+  $('rodaTitulo').textContent = `Editar ${PECAS[c.tipo].nome.toLowerCase()}`;
+  $('rodaItens').innerHTML = ps.map((p, i) => {
+    const a = -Math.PI / 2 + i * 2 * Math.PI / N;
+    return `<button class="roda-bt" style="left:calc(50% + ${(Math.cos(a) * R).toFixed(1)}px);top:calc(50% + ${(Math.sin(a) * R).toFixed(1)}px)"
+      onclick="usarPreset(${i})"><span>${p.ic}</span><small>${p.n}</small></button>`;
+  }).join('');
+}
+
+function usarPreset(i) {
+  if (!edicao) return;
+  presetsDe(edicao.c)[i].ap();
+  confirmarEdicao();
+}
+
+// ---------- Edição avançada: quadrados na própria peça ----------
+function criarTilesEdicao() {
+  const c = edicao.c, g = G_CONS;
+  const grupo = new THREE.Group();
+  posicionarPeca(grupo, c);
+  const mk = (w, h, x, y, z, rx, idx) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ color: 0x4aa8ff, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthTest: false }));
+    m.position.set(x, y, z); m.rotation.x = rx; m.renderOrder = 998; m.userData.idx = idx;
+    grupo.add(m); edicao.tiles.push(m);
+  };
+  if (c.tipo === 'parede') {
+    const l = g / 3;
+    for (let i = 0; i < 9; i++) mk(l * 0.9, l * 0.9, (i % 3 - 1) * l, (1 - Math.floor(i / 3)) * l, 0, 0, i);
+  } else if (c.tipo === 'piso') {
+    const l = g / 2;
+    for (let i = 0; i < 4; i++) mk(l * 0.9, l * 0.9, (i % 2 - 0.5) * l, 0.2, (Math.floor(i / 2) - 0.5) * l, -Math.PI / 2, i);
+  } else if (c.tipo === 'escada') {
+    const L = g * Math.SQRT2, ax = c.eixo === 'x' ? L : g, az = c.eixo === 'x' ? g : L;
+    for (let i = 0; i < 4; i++) mk(ax / 2 * 0.9, az / 2 * 0.9, (i % 2 - 0.5) * ax / 2, 0.2, (Math.floor(i / 2) - 0.5) * az / 2, -Math.PI / 2, i);
+  } else {
+    const off = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+    for (let k = 0; k < 4; k++) mk(g * 0.34, g * 0.34, off[k][0] * g / 4, 0.25, off[k][1] * g / 4, -Math.PI / 2, k);
+  }
+  cena.add(grupo);
+  edicao.grupo = grupo;
+  pintarTiles();
+}
+
+function pintarTiles() {
+  if (!edicao) return;
+  for (const t of edicao.tiles) {
+    const tirado = edicao.buracos.has(t.userData.idx);
+    const marcado = edicao.arrasto && edicao.c.tipo === 'escada' && (t.userData.idx === edicao.arrasto.inicio || t.userData.idx === edicao.arrasto.ultimo);
+    t.material.color.setHex(tirado ? 0xff5a5a : marcado ? 0xffe066 : 0x4aa8ff);
+    t.material.opacity = tirado ? 0.22 : 0.55;
+  }
+}
+
+// Qual quadrado está sob o ponto da tela (x, y de -1 a 1)
+function tileEm(nx, ny) {
+  if (!edicao || !edicao.tiles.length) return null;
+  raycaster.setFromCamera({ x: nx, y: ny }, camera);
+  const h = raycaster.intersectObjects(edicao.tiles, false);
+  return h.length ? h[0].object.userData.idx : null;
+}
+
+// Arrastar: o primeiro quadrado decide se o arrasto tira ou põe de volta
+function arrastarEdicao(idx) {
+  if (!edicao || idx === null || idx === undefined) return;
+  const c = edicao.c;
+  if (!edicao.arrasto) edicao.arrasto = { modo: edicao.buracos.has(idx) ? 'por' : 'tirar', inicio: idx, ultimo: idx };
+  edicao.arrasto.ultimo = idx;
+  if (c.tipo !== 'escada') {
+    const total = c.tipo === 'parede' ? 9 : 4;
+    if (edicao.arrasto.modo === 'tirar') { if (!edicao.buracos.has(idx) && edicao.buracos.size < total - 1) edicao.buracos.add(idx); }
+    else edicao.buracos.delete(idx);
+  }
+  pintarTiles();
+}
+
+function soltarArrasteEdicao() {
+  if (!edicao || !edicao.arrasto) return;
+  const a = edicao.arrasto;
+  edicao.arrasto = null;
+  if (edicao.c.tipo === 'escada' && a.inicio !== a.ultimo) {
+    // a escada passa a subir do quadrado onde o arrasto começou para onde terminou
+    const p0 = new THREE.Vector3(), p1 = new THREE.Vector3();
+    edicao.tiles[a.inicio].getWorldPosition(p0); edicao.tiles[a.ultimo].getWorldPosition(p1);
+    const dx = p1.x - p0.x, dz = p1.z - p0.z;
+    edicao.eixo = Math.abs(dx) > Math.abs(dz) ? 'x' : 'z';
+    edicao.s = (edicao.eixo === 'x' ? dx : dz) >= 0 ? 1 : -1;
+    confirmarEdicao();
     return;
   }
-  $('edicaoGrade').style.gridTemplateColumns = `repeat(${n}, 1fr)`;
-  $('edicaoGrade').innerHTML = Array.from({ length: n * n }, (_, i) =>
-    `<button class="quad ${edicao.buracos.has(i) ? 'tirado' : ''}" onclick="alternarQuadrado(${i})"></button>`).join('');
-}
-
-function alternarQuadrado(i) {
-  if (!edicao) return;
-  const n = GRADE_EDICAO[edicao.c.tipo];
-  if (edicao.buracos.has(i)) edicao.buracos.delete(i);
-  else if (edicao.buracos.size < n * n - 1) edicao.buracos.add(i);       // sobra pelo menos um quadrado
-  else feed('Deixe pelo menos um quadrado');
-  renderEdicao();
-}
-
-function girarEscadaEdicao() {
-  if (!edicao) return;
-  const ordem = ['z:-1', 'x:1', 'z:1', 'x:-1'];
-  const k = (ordem.indexOf(edicao.eixo + ':' + edicao.s) + 1) % 4;
-  const [eixo, s] = ordem[k].split(':');
-  edicao.eixo = eixo; edicao.s = Number(s);
-  renderEdicao();
+  pintarTiles();
 }
 
 function resetarEdicao() {
   if (!edicao) return;
   edicao.buracos.clear();
-  renderEdicao();
+  pintarTiles();
 }
 
 function confirmarEdicao() {
@@ -4178,8 +4335,11 @@ function confirmarEdicao() {
 }
 
 function fecharEdicao() {
+  if (edicao && edicao.grupo && edicao.grupo.parent) edicao.grupo.parent.remove(edicao.grupo);
   edicao = null;
-  $('edicao').classList.add('oculto');
+  $('rodaEdicao').classList.add('oculto');
+  $('edicaoBarra').classList.add('oculto');
+  $('toqueEdicao').classList.remove('ativo');
 }
 
 function aplicarEdicao(c, buracos, s, eixo) {
@@ -4194,16 +4354,32 @@ function receberEdicao(m) {
   if (c) aplicarEdicao(c, m.buracos || [], m.s, m.eixo);
 }
 
-// Monta a peça de novo: inteira, ou em quadrados quando tem buracos
+// Monta a peça de novo: inteira, em quadrados (parede/piso) ou com lados abertos (cone)
 function reconstruirPeca(c) {
   if (c.mesh.parent) c.mesh.parent.remove(c.mesh);
-  const n = GRADE_EDICAO[c.tipo];
+  const n = GRADE_EDICAO[c.tipo], g = G_CONS;
+  const furado = c.buracos && c.buracos.length;
   let obj;
-  if (!n || !c.buracos || !c.buracos.length) {
+  if (c.tipo === 'cone' && furado) {
+    if (!matConsDuplo) { matConsDuplo = matCons.clone(); matConsDuplo.side = THREE.DoubleSide; }
+    obj = new THREE.Group();
+    const h = g / 2, y0 = -g / 4, y1 = g / 4;
+    const cantos = [[-h, -h], [h, -h], [h, h], [-h, h]];
+    for (let k = 0; k < 4; k++) {
+      if (c.buracos.includes(k)) continue;
+      const [ax, az] = cantos[k], [bx, bz] = cantos[(k + 1) % 4];
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute([ax, y0, az, bx, y0, bz, 0, y1, 0], 3));
+      geo.computeVertexNormals();
+      const tri = new THREE.Mesh(geo, matConsDuplo);
+      tri.castShadow = true; tri.receiveShadow = true;
+      obj.add(tri);
+    }
+  } else if (!n || !furado) {
     obj = new THREE.Mesh(geoPeca(c), matCons);
   } else {
     obj = new THREE.Group();
-    const g = G_CONS, lado = g / n;
+    const lado = g / n;
     for (let i = 0; i < n * n; i++) {
       if (c.buracos.includes(i)) continue;
       const col = i % n, lin = Math.floor(i / n);
@@ -4324,7 +4500,7 @@ function atualizarTreino(dt) {
 }
 
 // ======================= CONFIGURAÇÕES (Jogo e Vídeo) =======================
-const CFG_PADRAO = { sens: 1, sensMira: 0.8, sensLuneta: 0.6, sensCons: 1.2, fov: 72, mostrarFps: false };
+const CFG_PADRAO = { sens: 1, sensMira: 0.8, sensLuneta: 0.6, sensCons: 1.2, fov: 72, mostrarFps: false, edicaoModo: 'simples' };
 function cfg(k) { return sv[k] ?? CFG_PADRAO[k]; }
 
 // Sensibilidade do momento: geral × (mirando, luneta ou construção)
@@ -4353,6 +4529,7 @@ function renderConfig() {
   $('cfgQual').value = qualidadeAtual();
   $('cfgSom').checked = !sv.somDesligado;
   $('cfgFps').checked = !!cfg('mostrarFps');
+  $('cfgEdicao').value = cfg('edicaoModo');
 }
 function mudarConfig() {
   sv.sens = Number($('cfgSens').value) || 1;
@@ -4363,6 +4540,7 @@ function mudarConfig() {
   sv.qualidade = $('cfgQual').value;
   sv.somDesligado = !$('cfgSom').checked;
   sv.mostrarFps = $('cfgFps').checked;
+  sv.edicaoModo = $('cfgEdicao').value;
   salvarSave();
   aplicarQualidade();
   renderConfig();
@@ -4412,6 +4590,7 @@ addEventListener('keyup', e => { teclas[e.code] = false; });
 addEventListener('blur', () => { for (const k in teclas) teclas[k] = false; if (P) P.atirando = false; });
 
 addEventListener('mouseup', e => {
+  if (e.button === 0 && edicao) soltarArrasteEdicao();
   if (e.button === 0 && P) P.atirando = false;
   if (e.button === 2) { mirandoDir = false; if (P) P.mirando = false; }
 });
