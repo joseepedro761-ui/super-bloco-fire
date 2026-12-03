@@ -309,7 +309,7 @@
     <div class="topo">
       <div>
         <h1>Super Bloco Fire</h1>
-        <div class="sub">Battle royale e partidas por equipe · <b style="color:#ffc21a">versão 2.9 (edição simples e avançada)</b></div>
+        <div class="sub">Battle royale e partidas por equipe · <b style="color:#ffc21a">versão 2.10 (dano online corrigido)</b></div>
       </div>
       <div class="stats" id="statsMenu"></div>
     </div>
@@ -1896,6 +1896,8 @@ function atualizarTracers(dt) {
 function causarDanoBot(b, dano, quem) {
   if (b.morto) return;
   if (quem === 'jogador') mostrarNumero(String(Math.round(dano)), b.x, (b.grupo.position.y || 0) + 3.6, b.z, dano >= 40 ? '#ffe066' : '#ffffff');
+  // Jogador online: a vida dele fica no celular dele; o dano vai pela sala e a morte volta pelo evento 'morri'
+  if (b.remoto) { enviarTiroOnline(b, dano); return; }
   b.vida -= dano;
   if (b.vida <= 0) matarBot(b, quem);
 }
@@ -2858,9 +2860,9 @@ function enviarConfigSala() {
 function comecarPartidaOnline() {
   if (!canalOnline || !souHostOnline()) return;
   if (rosterOnline.length < 2) return avisarSala('Precisa de pelo menos 2 jogadores na sala.');
-  const N = FORMATOS[configSala.formato].equipe;
   const msg = { seed: Math.floor(Math.random() * 1e9), formato: configSala.formato, mapa: configSala.mapa,
-    roster: rosterOnline.map((r, i) => ({ uid: r.uid, nome: r.nome, time: i < N ? 0 : 1, ap: r.ap })) };
+    // times alternados: com 2 jogadores, sempre um de cada lado (em qualquer modo, até 20v20)
+    roster: rosterOnline.map((r, i) => ({ uid: r.uid, nome: r.nome, time: i % 2, ap: r.ap })) };
   canalOnline.send({ type: 'broadcast', event: 'iniciar', payload: msg });
   iniciarPartidaOnline(msg);
 }
@@ -2896,8 +2898,10 @@ function criarRemotoOnline(r, p) {
   if (!ehBR()) o.roupa = TIMES_COR[r.time];   // por equipe: cor do time, para saber quem é aliado
   const grupo = criarPersonagem(o);
   cena.add(grupo);
-  bots.push({ uid: r.uid, remoto: true, nome: r.nome, time: r.time, x: p.x, z: p.z, alvoX: p.x, alvoZ: p.z,
-    rot: 0, vida: 110, morto: false, grupo });
+  const b = { uid: r.uid, remoto: true, nome: r.nome, time: r.time, x: p.x, z: p.z, alvoX: p.x, alvoZ: p.z,
+    rot: 0, vida: 110, morto: false, grupo };
+  grupo.userData.bot = b;          // sem esta marca, o tiro não reconhecia o outro jogador
+  bots.push(b);
 }
 
 function enviarEstadoOnline() {
@@ -3691,8 +3695,11 @@ function golpearPicareta() {
   P.golpeCD = 0.42; P.golpeT = 0.25;
   const j = P.jog;
   raycaster.setFromCamera({ x: 0, y: 0 }, camera);
-  const dir = raycaster.ray.direction.clone();
-  raycaster.set(new THREE.Vector3(j.x, j.y + 1.7, j.z), dir);
+  // 1ª pessoa: o golpe sai dos olhos, exatamente para onde a mira aponta; 3ª pessoa: sai do peito na direção da mira
+  if (!(sv.primeiraPessoa && P.fase === 'chao')) {
+    const dir = raycaster.ray.direction.clone();
+    raycaster.set(new THREE.Vector3(j.x, j.y + 1.7, j.z), dir);
+  }
   raycaster.far = 4.5;
   const meuTime = P.meuTime || 0;
   const alvos = bots.filter(b => !b.morto && (ehBR() || b.time !== meuTime)).map(b => b.grupo)
