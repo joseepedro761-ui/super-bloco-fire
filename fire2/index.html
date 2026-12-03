@@ -88,13 +88,19 @@
     background: linear-gradient(#ff8c00, #ff5a00); box-shadow: 0 6px 18px rgba(0,0,0,.4); }
   #btnMirar { right: 110px; bottom: 120px; width: 60px; height: 60px; font-size: 12px; }
   #btnMirar.ativo { background: rgba(255,224,102,.45); }
-  .touch .barra-inv { bottom: 104px; gap: 4px; }
-  .touch .slot { width: 46px; height: 46px; }
-  .touch .slot .nm { display: none; }
-  .touch .barra-cons { bottom: 156px; }
-  .touch .barra-cons button { padding: 4px 7px; font-size: 11px; }
-  .touch .barra-cons button small { display: none; }
-  .touch #avisoPegar { bottom: 200px; }
+  .barra-cons .ic { font-size: 15px; line-height: 1; }
+  /* Celular: inventário e construção embaixo, pequenos, sem cobrir o personagem e a mira */
+  .touch .barra-inv { bottom: 6px; gap: 4px; }
+  .touch .slot { width: 40px; height: 40px; border-radius: 8px; }
+  .touch .slot .nm, .touch .slot .num { display: none; }
+  .touch .slot .ico { font-size: 18px; }
+  .touch .barra-cons { bottom: 50px; gap: 4px; }
+  .touch .barra-cons button { width: 40px; height: 34px; padding: 0; justify-content: center; }
+  .touch .barra-cons button .tx, .touch .barra-cons button small { display: none; }
+  .touch .barra-cons .material { padding: 5px 8px; font-size: 12px; }
+  .touch #avisoPegar { bottom: 92px; font-size: 12px; }
+  .touch #btnSaltar { bottom: 100px; font-size: 15px; padding: 10px 18px; }
+  .touch #classeTxt { display: none; }
   .feed-item { background: rgba(0,0,0,.5); padding: 4px 8px; border-radius: 8px; margin-bottom: 4px; font-size: 13px; display: inline-block; }
   #aviso { position: absolute; top: 60px; left: 50%; transform: translateX(-50%); background: rgba(255,45,85,.75); display: none; }
   #rotulos { position: absolute; inset: 0; overflow: hidden; }
@@ -130,8 +136,8 @@
   .touch #pilAbates { display: none; }
   .touch #zonaTxt { order: 5; flex-basis: 100%; font-size: 11px; padding: 3px 10px; white-space: nowrap;
     overflow: hidden; text-overflow: ellipsis; background: rgba(0,0,0,.35); }
-  .touch .base-hud { left: 10px; bottom: auto; top: 96px; width: 180px; font-size: 12px; padding: 8px; }
-  .touch #mini { width: 150px !important; height: 150px !important; left: 10px !important; right: auto !important; bottom: 10px !important; pointer-events: none !important; }
+  .touch .base-hud { left: 10px; bottom: auto; top: 92px; width: 150px; font-size: 11px; padding: 6px 8px; }
+  .touch #mini { width: 110px !important; height: 110px !important; left: 10px !important; right: auto !important; bottom: 10px !important; pointer-events: none !important; }
   .touch #feed { top: 96px !important; right: 10px !important; max-width: 175px; }
   .touch #aviso { top: 130px; }
   /* ===== v9: animações e painéis novos ===== */
@@ -452,10 +458,10 @@
   <button class="btn-touch" id="btnMirar">Mirar</button>
   <div id="barraCons" class="barra-cons">
     <div class="material">🪵 <b id="materialTxt">0</b></div>
-    <button data-peca="parede" onclick="entrarConstrucao('parede')">Parede<small>Z</small></button>
-    <button data-peca="piso" onclick="entrarConstrucao('piso')">Piso<small>X</small></button>
-    <button data-peca="escada" onclick="entrarConstrucao('escada')">Escada<small>C</small></button>
-    <button data-peca="cone" onclick="entrarConstrucao('cone')">Cone<small>F</small></button>
+    <button data-peca="parede" onclick="entrarConstrucao('parede')"><span class="ic">🧱</span><span class="tx">Parede</span><small>Z</small></button>
+    <button data-peca="piso" onclick="entrarConstrucao('piso')"><span class="ic">⬜</span><span class="tx">Piso</span><small>X</small></button>
+    <button data-peca="escada" onclick="entrarConstrucao('escada')"><span class="ic">📐</span><span class="tx">Escada</span><small>C</small></button>
+    <button data-peca="cone" onclick="entrarConstrucao('cone')"><span class="ic">🔺</span><span class="tx">Cone</span><small>F</small></button>
   </div>
   <div id="barraInv" class="barra-inv"></div>
   <div id="avisoPegar" class="pilula"></div>
@@ -1999,7 +2005,11 @@ function atualizarCamera() {
   // Primeira pessoa: câmera nos olhos e o próprio corpo escondido
   const fp = sv.primeiraPessoa && P.jogadorVivo && P.fase === 'chao';
   if (jogador) jogador.visible = !fp && P.fase !== 'onibus';
-  if (armaFP) armaFP.visible = fp && !P.fim;
+  // Arma/picareta da 1ª pessoa: só fica presa à câmera em 1ª pessoa; qualquer cópia velha sai
+  const fpVisivel = fp && !P.fim;
+  for (const ch of camera.children.slice()) if (ch !== armaFP || !fpVisivel) camera.remove(ch);
+  if (armaFP && fpVisivel && armaFP.parent !== camera) camera.add(armaFP);
+  if (armaFP) armaFP.visible = fpVisivel;
   // Mirar: aproxima a visão (luneta aproxima mais)
   const mirar = P.mirando && P.armaId && !P.modoConstrucao && P.fase === 'chao' && P.jogadorVivo;
   const alvoFov = mirar ? (CLASSES[P.armaId].luneta ? 26 : 48) : 72;
