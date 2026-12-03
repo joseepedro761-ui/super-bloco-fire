@@ -309,7 +309,7 @@
     <div class="topo">
       <div>
         <h1>Super Bloco Fire</h1>
-        <div class="sub">Battle royale e partidas por equipe · <b style="color:#ffc21a">versão 2.10 (dano online corrigido)</b></div>
+        <div class="sub">Battle royale e partidas por equipe · <b style="color:#ffc21a">versão 2.11 (dano online garantido)</b></div>
       </div>
       <div class="stats" id="statsMenu"></div>
     </div>
@@ -1897,7 +1897,11 @@ function causarDanoBot(b, dano, quem) {
   if (b.morto) return;
   if (quem === 'jogador') mostrarNumero(String(Math.round(dano)), b.x, (b.grupo.position.y || 0) + 3.6, b.z, dano >= 40 ? '#ffe066' : '#ffffff');
   // Jogador online: a vida dele fica no celular dele; o dano vai pela sala e a morte volta pelo evento 'morri'
-  if (b.remoto) { enviarTiroOnline(b, dano); return; }
+  if (b.remoto) {
+    P.danoDado[b.uid] = (P.danoDado[b.uid] || 0) + dano;    // total acumulado: se uma mensagem se perder, a próxima traz o total
+    enviarEstadoOnline(true);
+    return;
+  }
   b.vida -= dano;
   if (b.vida <= 0) matarBot(b, quem);
 }
@@ -1927,7 +1931,12 @@ function levarDano(d, atacante) {
 function morrerJogador(quem) {
   if (!P.jogadorVivo) return;
   P.jogadorVivo = false; P.atirando = false;
-  if (P.online) enviarMorteOnline(quem);
+  P.mortoPor = quem && quem.uid ? quem.uid : null;
+  if (P.online) {
+    enviarMorteOnline(quem);
+    const final = payloadEstado(), canal = canalOnline;
+    for (const ms of [120, 300, 600, 1000]) setTimeout(() => { if (canal) canal.send({ type: 'broadcast', event: 'estado', payload: final }); }, ms);
+  }
   P.caindo = true;
   feed(quem ? `Você foi eliminado por ${quem.nome}` : 'Você foi eliminado pela zona');
   finalizarPartida('derrota');
@@ -2497,7 +2506,7 @@ let supa = null, perfilId = null;
 
 function iniciarConta() {
   if (!window.supabase) return false;
-  if (!supa) supa = window.supabase.createClient(SUPA_URL, SUPA_CHAVE);
+  if (!supa) supa = window.supabase.createClient(SUPA_URL, SUPA_CHAVE, { realtime: { params: { eventsPerSecond: 40 } } });
   return true;
 }
 
@@ -2884,6 +2893,7 @@ function iniciarPartidaOnline(msg) {
   }
   if (!P || !P.ativa) return;
   P.online = true; P.meuTime = msg.roster[meu].time;
+  P.danoDado = {}; P.danoVisto = {}; P.mortoPor = null;
   iniciarOnibus();          // o ônibus passa pelo lado do seu time
   const meuSpawn = spawnsOnline[meu];
   P.jog.x = meuSpawn.x; P.jog.z = meuSpawn.z; P.jog.y = alturaEm(meuSpawn.x, meuSpawn.z);
@@ -2904,15 +2914,28 @@ function criarRemotoOnline(r, p) {
   bots.push(b);
 }
 
-function enviarEstadoOnline() {
+function payloadEstado() {
+  return { uid: perfilId, x: P.jog.x, z: P.jog.z, y: P.jog.y, fase: P.fase, rot: P.jog.yaw || 0,
+    morto: !P.jogadorVivo, por: P.mortoPor || null, dd: P.danoDado || {} };
+}
+
+function enviarEstadoOnline(forcar) {
   if (!canalOnline || !P || !P.online || !P.ativa) return;
-  canalOnline.send({ type: 'broadcast', event: 'estado',
-    payload: { uid: perfilId, x: P.jog.x, z: P.jog.z, y: P.jog.y, fase: P.fase, rot: P.jog.yaw || 0, morto: !P.jogadorVivo } });
+  const agora = performance.now();
+  if (forcar && agora - (P.ultimoEstado || 0) < 30) return;   // não passa do limite de mensagens
+  P.ultimoEstado = agora;
+  canalOnline.send({ type: 'broadcast', event: 'estado', payload: payloadEstado() });
 }
 
 function receberEstadoOnline(m) {
   const b = bots.find(x => x.uid === m.uid);
-  if (!b || b.morto) return;
+  if (!b || b.morto || !P) return;
+  // dano que esse jogador já causou em mim (total); aplica só a parte nova
+  if (m.dd && P.ativa && P.jogadorVivo) {
+    const total = m.dd[perfilId] || 0, visto = P.danoVisto[m.uid] || 0;
+    if (total > visto) { P.danoVisto[m.uid] = total; levarDano(total - visto, { nome: b.nome, uid: m.uid }); }
+  }
+  if (m.morto) { receberMorteOnline({ uid: m.uid, por: m.por }); return; }
   b.alvoX = m.x; b.alvoZ = m.z; b.rot = m.rot;
   if (typeof m.y === 'number') b.alvoY = m.y;
   b.fase = m.fase;
