@@ -89,6 +89,15 @@
   #btnMirar { right: 110px; bottom: 120px; width: 60px; height: 60px; font-size: 12px; }
   #btnMirar.ativo { background: rgba(255,224,102,.45); }
   .barra-cons .ic { font-size: 15px; line-height: 1; }
+  .num-flutua { position: absolute; transform: translate(-50%, -50%); font-weight: 900; font-size: 20px; pointer-events: none;
+    text-shadow: 0 2px 0 #000, 0 0 6px rgba(0,0,0,.6); animation: numSobe .9s ease-out forwards; }
+  @keyframes numSobe { from { opacity: 1; margin-top: 0; } to { opacity: 0; margin-top: -46px; } }
+  #avisoBau { position: absolute; left: 50%; bottom: 168px; transform: translateX(-50%); display: none; pointer-events: auto;
+    background: rgba(120,80,0,.8); border: 2px solid #ffc21a; color: #fff; font-family: inherit; font-weight: 800; cursor: pointer; }
+  #avisoPegar { pointer-events: auto; cursor: pointer; }
+  .touch #avisoBau { bottom: 118px; }
+  .config-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; text-align: left; }
+  .config-linha select { background: #0c1433; color: #fff; border: 1px solid #33468c; border-radius: 8px; padding: 6px; font-family: inherit; }
   /* Celular: inventário e construção embaixo, pequenos, sem cobrir o personagem e a mira */
   .touch .barra-inv { bottom: 6px; gap: 4px; }
   .touch .slot { width: 40px; height: 40px; border-radius: 8px; }
@@ -271,7 +280,7 @@
     <div class="topo">
       <div>
         <h1>Super Bloco Fire</h1>
-        <div class="sub">Battle royale e partidas por equipe · <b style="color:#ffc21a">versão 2.5 (ônibus e construção)</b></div>
+        <div class="sub">Battle royale e partidas por equipe · <b style="color:#ffc21a">versão 2.6 (sons, escudo e baús)</b></div>
       </div>
       <div class="stats" id="statsMenu"></div>
     </div>
@@ -289,7 +298,7 @@
       <button class="botao sec" onclick="mostrarTela('conta')">Conta</button>
       <button class="botao sec" onclick="sairDaConta()">Sair da conta</button>
     </div>
-    <p class="sub" style="margin-top:20px;font-size:12px">Controles: WASD move · Espaço pula (duas vezes no ar; no ônibus, salta) · Q dá dash · V troca 1ª/3ª pessoa · 1 a 5 trocam o item · Z parede · X piso · C escada · F cone · E troca a arma do chão · T emojis · Botão direito mira · Shift corre · Mouse mira · Clique esquerdo atira (segure para rajada) · R recarrega · P pausa · M abre o mapa. Se o mouse não travar, segure o clique direito e arraste para girar a câmera. No celular, use o botão Mapa e arraste com o dedo.</p>
+    <p class="sub" style="margin-top:20px;font-size:12px">Controles: WASD move · E abre baú · Espaço pula (duas vezes no ar; no ônibus, salta) · Q dá dash · V troca 1ª/3ª pessoa · 1 a 5 trocam o item · Z parede · X piso · C escada · F cone · E troca a arma do chão · T emojis · Botão direito mira · Shift corre · Mouse mira · Clique esquerdo atira (segure para rajada) · R recarrega · P pausa · M abre o mapa. Se o mouse não travar, segure o clique direito e arraste para girar a câmera. No celular, use o botão Mapa e arraste com o dedo.</p>
   </div>
 </div>
 
@@ -429,6 +438,11 @@
 <div id="pausa" class="tela oculto" style="background: rgba(4,8,20,.55);">
   <div class="painel" style="width:min(420px,100%);text-align:center">
     <h1 style="font-size:30px">Pausado</h1>
+    <div class="config-linha"><span>Sensibilidade <b id="cfgSensTxt">1.0x</b></span>
+      <input type="range" id="cfgSens" min="0.3" max="2.5" step="0.1" oninput="mudarConfig()"></div>
+    <div class="config-linha"><span>Qualidade gráfica</span>
+      <select id="cfgQual" onchange="mudarConfig()"><option value="alta">Alta (com sombras)</option><option value="baixa">Leve (mais rápido)</option></select></div>
+    <div class="config-linha"><span>Som</span><input type="checkbox" id="cfgSom" onchange="mudarConfig()"></div>
     <div class="linha" style="justify-content:center;margin-top:16px">
       <button class="botao" onclick="continuar()">Continuar</button>
       <button class="botao sec" onclick="abandonar()">Sair (sem recompensas)</button>
@@ -464,7 +478,8 @@
     <button data-peca="cone" onclick="entrarConstrucao('cone')"><span class="ic">🔺</span><span class="tx">Cone</span><small>F</small></button>
   </div>
   <div id="barraInv" class="barra-inv"></div>
-  <div id="avisoPegar" class="pilula"></div>
+  <div id="avisoPegar" class="pilula" onclick="trocarArmaChao()"></div>
+  <button id="avisoBau" class="pilula" onclick="usarE()">Abrir baú (E)</button>
   <button id="btnSaltar" class="oculto" onclick="saltarDoOnibus()">Pular do ônibus (Espaço)</button>
   <button class="btn-touch" id="btnAtirar">ATIRAR</button>
   <button class="btn-touch" id="btnEmoji">😀</button>
@@ -473,6 +488,8 @@
     <div style="font-size:12px;color:#9db3ff" id="classeTxt"></div>
     <div style="margin-top:4px">Vida <b id="vidaTxt">0</b></div>
     <div class="barra"><div id="vidaBarra" style="background:linear-gradient(90deg,#ff3d3d,#ff9b3d)"></div></div>
+    <div style="margin-top:4px">Escudo <b id="escudoTxt">0</b></div>
+    <div class="barra"><div id="escudoBarra" style="background:linear-gradient(90deg,#2f80ff,#6fd3ff);width:0%"></div></div>
     <div style="margin-top:8px">Munição: <b id="municao">0</b></div>
   </div>
   <canvas id="mini" width="200" height="200" style="position:absolute;right:14px;bottom:14px;border-radius:12px;border:1px solid #2c3d7a"></canvas>
@@ -982,7 +999,7 @@ function criarCasa(x, z) {
 }
 
 function criarCaixa(x, z, tipo) {
-  const cor = tipo === 'municao' ? 0x3fbf5f : 0xe53935;
+  const cor = tipo === 'municao' ? 0x3fbf5f : tipo === 'escudo' ? 0x3fa9ff : 0xe53935;
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 1.1),
     new THREE.MeshToonMaterial({ color: cor, emissive: cor, emissiveIntensity: 0.3 }));
   mesh.position.set(x, alturaEm(x, z) + 0.8, z);
@@ -1056,7 +1073,7 @@ function construirMundo() {
   cena.fog = new THREE.Fog(mapa.fundo, mapa.tam * 0.5, mapa.tam * 1.2);
   cena.add(new THREE.HemisphereLight(0xffffff, 0x3a4a5a, 0.9));
   sol = new THREE.DirectionalLight(0xffffff, 0.9);
-  sol.castShadow = true;
+  sol.castShadow = qualidadeAtual() !== 'baixa';
   sol.shadow.mapSize.width = 2048;
   sol.shadow.mapSize.height = 2048;
   sol.shadow.camera.left = -70; sol.shadow.camera.right = 70;
@@ -1149,8 +1166,13 @@ function construirMundo() {
   // Caixas de loot
   for (let i = 0; i < 70; i++) {
     const p = posLivre(0.8); if (!p) continue;
-    criarCaixa(p.x, p.z, Math.random() < 0.6 ? 'municao' : 'kit');
+    const r = Math.random();
+    criarCaixa(p.x, p.z, r < 0.45 ? 'municao' : r < 0.72 ? 'kit' : 'escudo');
   }
+
+  // Baús dourados
+  baus = [];
+  for (let i = 0; i < 28; i++) { const p = posLivre(1.2); if (p) criarBau(p.x, p.z); }
 
   // Armas no chão: a partida começa só com a picareta
   const idsArmas = Object.keys(CLASSES);
@@ -1491,6 +1513,7 @@ function iniciarPartida(formatoOnline) {
       .map(p => ({ x: p.x, z: p.z, r: p.tipo === 'oasis' ? 10 : 14 })));
 
   construirMundo();
+  aplicarQualidade();
   criarRotulos();
 
   const vidaMax = Math.round(c.vida * ch.vida);
@@ -1510,6 +1533,7 @@ function iniciarPartida(formatoOnline) {
   P.slots = [{ tipo: 'picareta' }, null, null, null, null];
   P.slotAtual = 0; P.armaId = null; P.mag = 0; P.reserva = 0;
   P.material = 0; P.modoConstrucao = null; P.mirando = false; P.fase = 'chao';
+  P.escudo = 0; P.escudoMax = 100;
   renderBarraInv.ultima = null;
   jogador = null;
   atualizarModeloJogador();
@@ -1536,6 +1560,7 @@ function atualizarPartida(dt) {
   for (const b of bots) if (!b.remoto) atualizarBot(b, dt);
   atualizarCaixas(dt);
   atualizarArmasChao(dt);
+  atualizarBaus();
   atualizarOnibus(dt);
   atualizarPlanador();
   atualizarFantasma();
@@ -1626,7 +1651,7 @@ function atualizarJogador(dt) {
   const pedidoPulo = entrada && ((teclas.Space && !j.espacoAnt) || toque.pular);
   j.espacoAnt = !!teclas.Space;
   if (j.noChao) j.pulosFeitos = 0;
-  if (pedidoPulo && (j.noChao || j.pulosFeitos < 1)) { if (!j.noChao) j.pulosFeitos++; j.vy = 7.5; j.noChao = false; }
+  if (pedidoPulo && (j.noChao || j.pulosFeitos < 1)) { if (!j.noChao) j.pulosFeitos++; j.vy = 7.5; j.noChao = false; som('pulo'); }
   toque.pular = false;
   if (j.noChao) {
     if (chao < j.y - 0.4) { j.noChao = false; j.vy = 0; }   // saiu da beira de um piso: começa a cair
@@ -1685,6 +1710,7 @@ function tentarTiro() {
   if (P.recarregando > 0) return;
   if (P.mag <= 0) { if (P.reserva > 0) P.recarregando = P.recarga; return; }
   P.mag--; P.cooldownTiro = c.cadencia;
+  som(c.pellets || c.dano >= 40 ? 'tiroForte' : 'tiro');
   P.recuo = 1;                                  // dispara a animação de recuo
   if (jogador && jogador.userData.flash) {      // clarão no cano
     jogador.userData.flash.visible = true;
@@ -1781,6 +1807,7 @@ function atualizarTracers(dt) {
 // quem: 'jogador' | 'zona' | objeto de bot (quando outro bot elimina)
 function causarDanoBot(b, dano, quem) {
   if (b.morto) return;
+  if (quem === 'jogador') mostrarNumero(String(Math.round(dano)), b.x, (b.grupo.position.y || 0) + 3.6, b.z, dano >= 40 ? '#ffe066' : '#ffffff');
   b.vida -= dano;
   if (b.vida <= 0) matarBot(b, quem);
 }
@@ -1796,8 +1823,11 @@ function matarBot(b, quem) {
 
 function levarDano(d, atacante) {
   if (!P || !P.ativa || !P.jogadorVivo) return;
-  P.vida -= d;
+  const absorvido = Math.min(P.escudo || 0, d);           // o escudo leva o dano primeiro
+  P.escudo = (P.escudo || 0) - absorvido;
+  P.vida -= d - absorvido;
   P.ultimoDano = P.tempo;
+  som('dano');
   P.tremor = Math.min(0.5, (P.tremor || 0) + 0.3);
   const fl = $('danoFlash');
   if (fl) { fl.classList.remove('ativo'); void fl.offsetWidth; fl.classList.add('ativo'); }
@@ -1925,8 +1955,9 @@ function atualizarCaixas(dt) {
     const cx = caixas[i];
     cx.mesh.rotation.y += dt * 1.5;
     if (podePegar && Math.hypot(cx.x - j.x, cx.z - j.z) < 2.2) {
-      if (cx.tipo === 'municao') { darMunicao(); feed('+ munição'); }
-      else { P.vida = Math.min(P.vidaMax, P.vida + 35); feed('+ kit médico'); }
+      if (cx.tipo === 'municao') { darMunicao(); feed('+ munição'); som('pegar'); }
+      else if (cx.tipo === 'escudo') { ganharEscudo(50); feed('+ 50 de escudo'); }
+      else { P.vida = Math.min(P.vidaMax, P.vida + 35); feed('+ kit médico'); som('pegar'); }
       cena.remove(cx.mesh);
       cx.mesh.geometry.dispose(); cx.mesh.material.dispose();
       caixas.splice(i, 1);
@@ -2091,6 +2122,8 @@ function atualizarHUD() {
   const c = CLASSES[P.classe];
   $('vidaTxt').textContent = P.jogadorVivo ? Math.ceil(P.vida) : 0;
   $('vidaBarra').style.width = Math.max(0, P.vida / P.vidaMax * 100) + '%';
+  $('escudoTxt').textContent = Math.ceil(P.escudo || 0);
+  $('escudoBarra').style.width = Math.max(0, (P.escudo || 0) / (P.escudoMax || 100) * 100) + '%';
   $('municao').textContent = P.modoConstrucao ? `Construindo: ${PECAS[P.modoConstrucao].nome} (${CUSTO_PECA} de material)`
     : !P.armaId ? 'Picareta' : P.recarregando > 0 ? 'Recarregando...' : `${P.mag} / ${P.reserva}`;
   renderBarraInv();
@@ -2327,6 +2360,7 @@ function pausar() {
   P.pausada = true; P.atirando = false;
   for (const k in teclas) teclas[k] = false;
   if (document.pointerLockElement) document.exitPointerLock();
+  renderConfig();
   $('pausa').classList.remove('oculto');
 }
 
@@ -2683,6 +2717,7 @@ function conectarSala(codigo) {
     .on('broadcast', { event: 'construir' }, ({ payload }) => { if (P && P.ativa) criarConstrucao(payload); })
     .on('broadcast', { event: 'cons_dano' }, ({ payload }) => receberConsDano(payload))
     .on('broadcast', { event: 'recurso' }, ({ payload }) => receberRecurso(payload))
+    .on('broadcast', { event: 'bau' }, ({ payload }) => { if (P && P.ativa) abrirBau(baus[payload.i], false); })
     .on('broadcast', { event: 'config' }, ({ payload }) => { configSala = payload; renderOnline(); })
     .on('broadcast', { event: 'iniciar' }, ({ payload }) => iniciarPartidaOnline(payload))
     .subscribe(async status => {
@@ -3033,8 +3068,9 @@ olharEl.addEventListener('pointermove', e => {
   const dx = e.clientX - olharUlt.x, dy = e.clientY - olharUlt.y;
   olharUlt = { x: e.clientX, y: e.clientY };
   if (!P || !P.ativa || P.pausada || P.mapaAberto || !P.jogadorVivo) return;
-  P.jog.yaw -= dx * 0.0042;
-  P.jog.pitch = Math.max(-0.5, Math.min(0.6, P.jog.pitch - dy * 0.0042));
+  const sensT = 0.0042 * (sv.sens || 1) * ((camera && camera.fov) || 72) / 72;
+  P.jog.yaw -= dx * sensT;
+  P.jog.pitch = Math.max(P.fase === 'chao' ? -0.5 : -1.2, Math.min(0.6, P.jog.pitch - dy * sensT));
 });
 const soltarOlhar = e => { if (e.pointerId === olharId) { olharId = null; olharUlt = null; } };
 olharEl.addEventListener('pointerup', soltarOlhar);
@@ -3478,6 +3514,7 @@ function pegarArma(a, slot) {
   if (a.g.parent) a.g.parent.remove(a.g);
   const k = armasChao.indexOf(a); if (k >= 0) armasChao.splice(k, 1);
   feed(`Pegou: ${c.arma}`);
+  som('pegar');
   if (antigo && antigo.tipo === 'arma') {        // troca: a arma antiga fica no chão
     const j = P.jog;
     criarArmaChao(j.x + Math.sin(j.yaw) * 1.5, j.z + Math.cos(j.yaw) * 1.5, antigo.id, antigo.mag, antigo.reserva);
@@ -3521,9 +3558,12 @@ function removerRecurso(r) {
 
 function baterRecurso(r) {
   P.material = Math.min(999, P.material + r.ganho);
+  const pos = r.obj.position;
+  if (pos) mostrarNumero(`+${r.ganho} 🪵`, pos.x, (pos.y || 0) + 2.5, pos.z, '#ffe08a');
   r.vida -= 50;
   if (r.vida <= 0) {
     removerRecurso(r);
+    som('quebrar');
     if (P.online && canalOnline) canalOnline.send({ type: 'broadcast', event: 'recurso', payload: { i: recursos.indexOf(r) } });
   }
 }
@@ -3547,7 +3587,9 @@ function golpearPicareta() {
     .concat(construcoes.map(c => c.mesh), recursos.filter(r => !r.removido).map(r => r.obj));
   const hits = raycaster.intersectObjects(alvos, true);
   raycaster.far = 400;
-  return hits.length ? aplicarGolpe(hits[0].object) : null;
+  const res = hits.length ? aplicarGolpe(hits[0].object) : null;
+  som(res ? 'picareta' : 'golpe');
+  return res;
 }
 
 function aplicarGolpe(obj) {
@@ -3631,6 +3673,7 @@ function colocarPeca() {
   const chave = chavePeca(p);
   if (construcoes.some(c => c.chave === chave)) return false;
   P.material -= CUSTO_PECA;
+  som('construir');
   p.id = (perfilId || 'eu') + '-' + (++consContador);
   criarConstrucao(p);
   if (P.online && canalOnline) canalOnline.send({ type: 'broadcast', event: 'construir', payload: p });
@@ -3654,7 +3697,8 @@ function removerConstrucao(c) {
 
 function danificarConstrucao(c, dano) {
   c.vida -= dano;
-  if (c.vida <= 0) removerConstrucao(c);
+  mostrarNumero(String(Math.round(dano)), c.x, c.base + 2, c.z, '#cfe3ff');
+  if (c.vida <= 0) { removerConstrucao(c); som('quebrar'); }
   if (P.online && canalOnline) canalOnline.send({ type: 'broadcast', event: 'cons_dano', payload: { id: c.id, vida: c.vida } });
 }
 
@@ -3778,6 +3822,7 @@ function saltarDoOnibus() {
   if (!P || P.fase !== 'onibus' || !P.jogadorVivo) return;
   P.fase = 'queda';
   P.jog.vy = 0; P.jog.noChao = false;
+  som('salto');
   feed('Escolha onde cair: WASD ou o joystick');
 }
 
@@ -3831,6 +3876,151 @@ function atualizarPlanador() {
   if (ok) { planador.position.set(P.jog.x, P.jog.y + 3.4, P.jog.z); planador.rotation.y = P.jog.yaw; }
 }
 
+// ======================= SONS (gerados no navegador, sem arquivos) =======================
+let audioCtx = null, ruidoBuf = null;
+function ctxSom() {
+  if (sv.somDesligado) return null;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    if (!ruidoBuf) {
+      ruidoBuf = audioCtx.createBuffer(1, audioCtx.sampleRate, audioCtx.sampleRate);
+      const d = ruidoBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    return audioCtx;
+  } catch (e) { return null; }
+}
+function tom(ctx, t, f1, f2, dur, tipo, vol) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = tipo; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+function chiado(ctx, t, dur, filtro, freq, vol) {
+  const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  s.buffer = ruidoBuf; f.type = filtro; f.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f); f.connect(g); g.connect(ctx.destination); s.start(t); s.stop(t + dur + 0.02);
+}
+const SONS = {
+  tiro:      (c, t) => { chiado(c, t, 0.12, 'lowpass', 2200, 0.35); tom(c, t, 160, 60, 0.1, 'square', 0.12); },
+  tiroForte: (c, t) => { chiado(c, t, 0.3, 'lowpass', 1400, 0.5); tom(c, t, 110, 40, 0.25, 'square', 0.18); },
+  picareta:  (c, t) => { tom(c, t, 950, 520, 0.07, 'triangle', 0.25); chiado(c, t, 0.05, 'highpass', 2500, 0.15); },
+  golpe:     (c, t) => { chiado(c, t, 0.12, 'bandpass', 900, 0.12); },
+  construir: (c, t) => { tom(c, t, 240, 180, 0.06, 'square', 0.12); tom(c, t + 0.07, 300, 220, 0.06, 'square', 0.12); },
+  quebrar:   (c, t) => { chiado(c, t, 0.3, 'lowpass', 900, 0.35); tom(c, t, 120, 50, 0.2, 'sawtooth', 0.08); },
+  pegar:     (c, t) => { tom(c, t, 660, 990, 0.12, 'sine', 0.18); },
+  pulo:      (c, t) => { tom(c, t, 300, 540, 0.1, 'sine', 0.12); },
+  dano:      (c, t) => { tom(c, t, 220, 90, 0.16, 'sawtooth', 0.16); },
+  escudo:    (c, t) => { tom(c, t, 420, 860, 0.25, 'sine', 0.16); },
+  salto:     (c, t) => { chiado(c, t, 0.7, 'bandpass', 600, 0.25); },
+  bau:       (c, t) => { [523, 659, 784, 1046].forEach((f, i) => tom(c, t + i * 0.07, f, f, 0.16, 'triangle', 0.16)); }
+};
+function som(tipo) {
+  const ctx = ctxSom();
+  if (!ctx || !SONS[tipo]) return;
+  try { SONS[tipo](ctx, ctx.currentTime); } catch (e) {}
+}
+
+// ======================= NÚMEROS NA TELA (dano e material) =======================
+function mostrarNumero(texto, x, y, z, cor) {
+  if (!camera || !P) return;
+  const v = new THREE.Vector3(x, y, z).project(camera);
+  if (!(v.z < 1)) return;                                 // atrás da câmera
+  const el = document.createElement('div');
+  el.className = 'num-flutua';
+  el.textContent = texto;
+  el.style.color = cor || '#fff';
+  el.style.left = ((v.x + 1) / 2 * innerWidth) + 'px';
+  el.style.top = ((1 - v.y) / 2 * innerHeight) + 'px';
+  $('rotulos').appendChild(el);
+  setTimeout(() => el.remove(), 900);
+}
+
+// ======================= BAÚS =======================
+let baus = [];
+function criarBau(x, z) {
+  const g = new THREE.Group();
+  const madeira = new THREE.MeshToonMaterial({ color: 0x8a5a2b });
+  const ouro = new THREE.MeshToonMaterial({ color: 0xffc21a, emissive: 0xffa000, emissiveIntensity: 0.35 });
+  const base = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.8, 0.9), madeira); base.position.y = 0.4;
+  const tampa = new THREE.Group(); tampa.position.set(0, 0.8, 0.45);
+  const tampaM = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.3, 0.95), ouro); tampaM.position.set(0, 0.15, -0.45);
+  tampa.add(tampaM);
+  const fecho = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.25, 0.08), ouro); fecho.position.set(0, 0.65, -0.48);
+  g.add(base, tampa, fecho);
+  g.position.set(x, alturaEm(x, z), z);
+  g.rotation.y = Math.random() * Math.PI * 2;
+  cena.add(g);
+  baus.push({ g, tampa, x, z, aberto: false });
+}
+
+function abrirBau(b, avisar = true) {
+  if (!b || b.aberto) return;
+  b.aberto = true;
+  b.tampa.rotation.x = 1.2;
+  if (!avisar) return;                                     // aberto por outro jogador: só a tampa
+  som('bau');
+  const ids = Object.keys(CLASSES);
+  const id = ids[Math.floor(Math.random() * ids.length)];
+  const ang = b.g.rotation.y;
+  criarArmaChao(b.x - Math.sin(ang) * 1.8, b.z - Math.cos(ang) * 1.8, id);
+  P.material = Math.min(999, P.material + 30);
+  darMunicao();
+  const escudo = Math.random() < 0.5;
+  if (escudo) ganharEscudo(25);
+  feed(`Baú: ${CLASSES[id].arma}, munição, +30 material${escudo ? ', +25 escudo' : ''}`);
+  mostrarNumero('+30 🪵', b.x, alturaEm(b.x, b.z) + 2, b.z, '#ffe08a');
+  if (P.online && canalOnline) canalOnline.send({ type: 'broadcast', event: 'bau', payload: { i: baus.indexOf(b) } });
+}
+
+function atualizarBaus() {
+  P.pertoBau = null;
+  if (P.jogadorVivo && P.fase === 'chao') {
+    for (const b of baus) {
+      if (!b.aberto && Math.hypot(b.x - P.jog.x, b.z - P.jog.z) < 2.6) { P.pertoBau = b; break; }
+    }
+  }
+  $('avisoBau').style.display = P.pertoBau ? 'block' : 'none';
+}
+
+function usarE() {
+  if (!P) return;
+  if (P.pertoBau) abrirBau(P.pertoBau);
+  else trocarArmaChao();
+}
+
+// ======================= ESCUDO =======================
+function ganharEscudo(n) {
+  P.escudo = Math.min(P.escudoMax, (P.escudo || 0) + n);
+  som('escudo');
+}
+
+// ======================= CONFIGURAÇÕES =======================
+function qualidadeAtual() { return sv.qualidade || (document.body.classList.contains('touch') ? 'baixa' : 'alta'); }
+function aplicarQualidade() {
+  if (!renderer) return;
+  const baixa = qualidadeAtual() === 'baixa';
+  renderer.setPixelRatio(baixa ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(innerWidth, innerHeight);
+  if (sol) sol.castShadow = !baixa;                       // sem sombras o jogo fica bem mais leve
+}
+function renderConfig() {
+  $('cfgSens').value = sv.sens || 1;
+  $('cfgSensTxt').textContent = (sv.sens || 1).toFixed(1) + 'x';
+  $('cfgQual').value = qualidadeAtual();
+  $('cfgSom').checked = !sv.somDesligado;
+}
+function mudarConfig() {
+  sv.sens = Number($('cfgSens').value) || 1;
+  sv.qualidade = $('cfgQual').value;
+  sv.somDesligado = !$('cfgSom').checked;
+  salvarSave();
+  aplicarQualidade();
+  renderConfig();
+}
+
 // ======================= ENTRADA =======================
 addEventListener('keydown', e => {
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
@@ -3846,7 +4036,7 @@ addEventListener('keydown', e => {
     if (e.code === 'KeyX') entrarConstrucao('piso');
     if (e.code === 'KeyC') entrarConstrucao('escada');
     if (e.code === 'KeyF') entrarConstrucao('cone');
-    if (e.code === 'KeyE') trocarArmaChao();
+    if (e.code === 'KeyE') usarE();
     if (e.code === 'Space' && P.fase === 'onibus') saltarDoOnibus();
   }
   if (e.code === 'KeyP' && !e.repeat && P && P.ativa) togglePausa();
@@ -3867,7 +4057,7 @@ addEventListener('mouseup', e => {
 addEventListener('mousemove', e => {
   if (!P || !P.ativa || P.pausada || P.mapaAberto || !P.jogadorVivo) return;
   if (document.pointerLockElement || mirandoDir) {
-    const sens = 0.0022 * ((camera && camera.fov) || 72) / 72;   // mirando, a mira anda mais devagar
+    const sens = 0.0022 * (sv.sens || 1) * ((camera && camera.fov) || 72) / 72;   // mirando, a mira anda mais devagar
     P.jog.yaw -= e.movementX * sens;
     P.jog.pitch = Math.max(P.fase === 'chao' ? -0.5 : -1.2, Math.min(0.6, P.jog.pitch - e.movementY * sens));
   }

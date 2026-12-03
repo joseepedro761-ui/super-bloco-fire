@@ -13,7 +13,11 @@ Segundo jogo da série: conta, loja, inventário, amigos, skins em 3D que giram 
 7. Picareta: bater em árvores, pedras e casas dá material (árvores, pedras e casas quebram).
 8. Construção (10 de material cada): Z parede, X piso, C escada, F cone. Olhando para cima, piso, cone e parede vão um andar acima. Clique para colocar.
 9. Mira: botão direito do mouse (com o mouse travado) ou o botão Mirar no celular aproxima a visão; a mira tem um círculo em volta do ponto.
-10. Controles: WASD move, Espaço pula (e pula mais uma vez no ar), Q dá dash (recarga de 3 segundos). V (ou o botão "1ª pessoa" no topo da tela) troca entre primeira e terceira pessoa. No celular, use os botões Pular e Dash.
+10. Escudo (barra azul) leva o dano antes da vida; caixas azuis dão 50 de escudo.
+11. Baús dourados: chegue perto e aperte E (ou toque em "Abrir baú") para ganhar arma, munição, material e às vezes escudo.
+12. Sons gerados no próprio navegador; números de dano e de material aparecem na tela.
+13. Configurações na pausa: sensibilidade, qualidade gráfica (Leve tira as sombras e deixa o jogo mais rápido; é o padrão no celular) e som.
+14. Controles: WASD move, Espaço pula (e pula mais uma vez no ar), Q dá dash (recarga de 3 segundos). V (ou o botão "1ª pessoa" no topo da tela) troca entre primeira e terceira pessoa. No celular, use os botões Pular e Dash.
 
 ## Supabase
 O jogo usa um projeto do Supabase (região São Paulo) para contas, inventário, loja, amizades e a sala online (Realtime).
