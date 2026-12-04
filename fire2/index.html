@@ -26,7 +26,7 @@
   .barra > div { height: 100%; background: linear-gradient(90deg, #37d67a, #c6ff3d); transition: width .3s; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
   @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
-  .cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+  .cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
   .cartao { background: #111b40; border: 2px solid #2a3870; border-radius: 14px; padding: 12px; cursor: pointer; transition: transform .1s, border-color .15s; }
   .cartao:hover { transform: translateY(-2px); border-color: #5b7bff; }
   .cartao.sel { border-color: #ffb300; box-shadow: 0 0 0 2px rgba(255,179,0,.25) inset; }
@@ -97,6 +97,53 @@
   #avisoPegar { pointer-events: auto; cursor: pointer; }
   .touch #avisoBau { bottom: 118px; }
   .config-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; text-align: left; }
+  .menu-cab { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .perfil-mini { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+    border-radius: 14px; padding: 6px 14px 6px 6px; cursor: pointer; min-width: 220px; }
+  .perfil-mini img { width: 52px; height: 64px; object-fit: contain; background: rgba(0,0,0,.25); border-radius: 10px; }
+  .xpbar { height: 7px; background: rgba(255,255,255,.12); border-radius: 99px; overflow: hidden; margin: 4px 0 2px; }
+  .xpbar > div { height: 100%; background: linear-gradient(90deg, #ffc21a, #ff7a00); border-radius: 99px; }
+  .menu-principal { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; margin-top: 18px; }
+  .menu-principal .botao { font-size: 18px; padding: 16px 10px; }
+  .menu-principal .botao.jogar-grande { font-size: 26px; letter-spacing: 1px; }
+  .menu-secundario { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
+  .menu-secundario .botao { padding: 10px 6px; font-size: 14px; position: relative; }
+  .badge { display: none; position: absolute; top: -6px; right: -6px; background: #ff3b3b; color: #fff; border-radius: 99px;
+    font-size: 11px; min-width: 20px; height: 20px; line-height: 20px; padding: 0 5px; }
+  details.controles { margin-top: 16px; font-size: 12px; color: #9db3ff; }
+  details.controles summary { cursor: pointer; font-weight: 700; }
+  .lobby-grade { display: grid; grid-template-columns: 300px 1fr; gap: 16px; margin-top: 12px; }
+  .lobby-pers { background: radial-gradient(circle at 50% 40%, rgba(255,122,0,.25), rgba(10,15,35,.6) 70%); border-radius: 18px;
+    border: 1px solid rgba(255,255,255,.12); padding: 10px; text-align: center; }
+  #lobbyCanvas { width: 100%; height: 340px; display: block; cursor: grab; touch-action: none; }
+  .lobby-mapa { display: flex; gap: 12px; align-items: center; }
+  .lobby-mapa img { width: 110px; height: 110px; border-radius: 12px; image-rendering: pixelated; border: 2px solid rgba(255,255,255,.2); }
+  .botao.mini { padding: 4px 12px; font-size: 14px; }
+  .botao.grande { font-size: 24px; padding: 16px 46px; }
+  .amigo { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap;
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 8px 10px; }
+  .avatar-letra { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; color: #fff; }
+  .status { font-size: 12px; color: #c8d4ff; display: flex; align-items: center; gap: 6px; }
+  .status i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .tag { color: #fff; font-weight: 800; font-size: 12px; padding: 3px 8px; border-radius: 8px; }
+  .conta-topo { display: flex; gap: 14px; align-items: center; margin-top: 12px; }
+  .conta-topo img { width: 110px; height: 150px; object-fit: contain; background: rgba(0,0,0,.25); border-radius: 14px; }
+  .stats-grade { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .conquistas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .conquista { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 8px; text-align: center; opacity: .55; }
+  .conquista.ok { opacity: 1; border-color: #ffc21a; box-shadow: 0 0 12px rgba(255,194,26,.25); }
+  .conquista .ic { font-size: 26px; }
+  .conquista b { display: block; font-size: 12px; }
+  .conquista small { font-size: 10px; color: #c8d4ff; }
+  #convite { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 80; background: rgba(12,20,48,.96);
+    border: 2px solid #ffc21a; border-radius: 16px; padding: 12px 16px; display: flex; gap: 12px; align-items: center; box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+  #convite.oculto { display: none !important; }
+  @media (max-width: 760px) {
+    .menu-principal { grid-template-columns: 1fr 1fr; } .menu-principal .botao.jogar-grande { grid-column: span 2; }
+    .menu-secundario { grid-template-columns: repeat(3, 1fr); }
+    .lobby-grade { grid-template-columns: 1fr; } #lobbyCanvas { height: 240px; }
+    .stats-grade { grid-template-columns: repeat(2, 1fr); } .conquistas { grid-template-columns: repeat(3, 1fr); }
+  }
   .modal-fundo { position: fixed; inset: 0; background: rgba(5,8,14,.82); z-index: 55; display: flex; align-items: center; justify-content: center; padding: 16px; }
   #edicao { background: rgba(5,8,14,.35); }
   #rodaEdicao { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -233,19 +280,33 @@
 </div>
 
 <div id="conta" class="tela oculto">
-  <div class="painel">
+  <div class="painel" style="width:min(860px,100%)">
     <div class="topo">
-      <div>
-        <h1 style="font-size:30px">Minha conta</h1>
-      </div>
+      <div><h1 style="font-size:30px">Minha conta</h1></div>
       <button class="botao sec" onclick="mostrarTela('menu')">Voltar</button>
+    </div>
+    <div class="conta-topo">
+      <img id="contaAvatar" alt="">
+      <div style="flex:1">
+        <h2 id="contaNomeTit" style="font-size:26px;margin:0"></h2>
+        <div class="sub" id="contaRank"></div>
+        <div class="xpbar" style="height:10px"><div id="contaXp" style="width:0%"></div></div>
+        <small class="sub" id="contaXpTxt"></small>
+      </div>
     </div>
     <h2 style="margin-top:16px">Seu nome de jogador</h2>
     <div class="linha" style="margin-top:8px;gap:10px">
       <input type="text" id="contaNome" maxlength="16" placeholder="Ex.: Zeca_99" style="padding:10px;border-radius:10px">
       <button class="botao" onclick="salvarNomeConta()">Salvar nome</button>
     </div>
-    <p id="contaMsg" style="margin-top:12px"></p>
+    <p id="contaMsg" style="margin-top:8px"></p>
+    <h2 style="margin-top:12px">Estatísticas</h2>
+    <div class="stats-grade" id="contaStats" style="margin-top:8px"></div>
+    <h2 style="margin-top:16px">Últimas partidas</h2>
+    <div id="contaHistorico"></div>
+    <h2 style="margin-top:16px">Conquistas</h2>
+    <div class="conquistas" id="contaConquistas" style="margin-top:8px"></div>
+    <div class="linha" style="margin-top:18px;justify-content:flex-end"><button class="botao sec" onclick="sairDaConta()">Sair da conta</button></div>
   </div>
 </div>
 <div id="inventario" class="tela oculto">
@@ -265,7 +326,7 @@
     <div class="topo">
       <div>
         <h1 style="font-size:30px">Amigos</h1>
-        <div class="sub">Peça amizade pelo nome de jogador. A pessoa precisa aceitar.</div>
+        <div class="sub">Peça amizade pelo nome de jogador. Veja quem está online e chame para a sua sala.</div>
       </div>
       <button class="botao sec" onclick="mostrarTela('menu')">Voltar</button>
     </div>
@@ -273,6 +334,7 @@
       <input type="text" id="amigoNome" maxlength="16" placeholder="Nome de jogador" style="padding:10px;border-radius:10px">
       <button class="botao" onclick="pedirAmizade()">Pedir amizade</button>
     </div>
+    <p id="amigosMsg" style="margin-top:8px;min-height:1em"></p>
     <div id="amigosLista"></div>
   </div>
 </div>
@@ -306,30 +368,38 @@
 
 <div id="menu" class="tela">
   <div class="painel">
-    <div class="topo">
+    <div class="topo menu-cab">
+      <div class="perfil-mini" onclick="mostrarTela('conta')" title="Minha conta">
+        <img id="menuAvatar" alt="">
+        <div style="flex:1"><b id="menuNome">Jogador</b><div class="xpbar"><div id="menuXp" style="width:0%"></div></div><small class="sub" id="menuNivel"></small></div>
+      </div>
       <div>
-        <h1>Super Bloco Fire</h1>
-        <div class="sub">Battle royale e partidas por equipe · <b style="color:#ffc21a">versão 2.11 (dano online garantido)</b></div>
+        <h1>Super Bloco Fire 2</h1>
+        <div class="sub">Battle royale e partidas por equipe · <b style="color:#ffc21a">versão 2.12 (mapas, lobby, amigos e conta novos)</b></div>
       </div>
       <div class="stats" id="statsMenu"></div>
     </div>
     <div id="erroMotor" class="oculto" style="color:#ffb3b3;margin-top:12px">Não foi possível carregar o motor 3D (Three.js). Verifique a conexão e recarregue a página.</div>
     <div class="resumo" id="resumoMenu"></div>
-    <div class="linha home-botoes" style="margin-top:22px;justify-content:center">
-      <button class="botao" onclick="mostrarTela('jogar')">Jogar</button>
+    <div class="menu-principal">
+      <button class="botao jogar-grande" onclick="mostrarTela('jogar')">Jogar</button>
       <button class="botao sec" onclick="iniciarTreino()">Treino</button>
-      <button class="botao sec" onclick="abrirConfig()">Configurações</button>
-      <button class="botao sec" onclick="mostrarTela('passe')">Passe</button>
+      <button class="botao sec" onclick="mostrarTela('online')">Online</button>
+    </div>
+    <div class="menu-secundario">
+      <button class="botao sec" onclick="abrirLoja()">Loja</button>
       <button class="botao sec" onclick="mostrarTela('skins')">Skins</button>
       <button class="botao sec" onclick="mostrarTela('inventario')">Inventário</button>
-      <button class="botao sec" onclick="abrirLoja()">Loja</button>
-      <button class="botao sec" onclick="abrirAdmin()">Admin</button>
-      <button class="botao sec" onclick="mostrarTela('amigos')">Amigos</button>
-      <button class="botao sec" onclick="mostrarTela('online')">Online</button>
+      <button class="botao sec" onclick="mostrarTela('passe')">Passe</button>
+      <button class="botao sec" onclick="mostrarTela('amigos')">Amigos<span class="badge" id="badgeAmigos"></span></button>
       <button class="botao sec" onclick="mostrarTela('conta')">Conta</button>
+      <button class="botao sec" onclick="abrirConfig()">Configurações</button>
+      <button class="botao sec" onclick="abrirAdmin()">Admin</button>
       <button class="botao sec" onclick="sairDaConta()">Sair da conta</button>
     </div>
-    <p class="sub" style="margin-top:20px;font-size:12px">Controles: WASD move · G edita a construção que você mira · E abre baú · Espaço pula (duas vezes no ar; no ônibus, salta) · Q dá dash · V troca 1ª/3ª pessoa · 1 a 5 trocam o item · Z parede · X piso · C escada · F cone · E troca a arma do chão · T emojis · Botão direito mira · Shift corre · Mouse mira · Clique esquerdo atira (segure para rajada) · R recarrega · P pausa · M abre o mapa. Se o mouse não travar, segure o clique direito e arraste para girar a câmera. No celular, use o botão Mapa e arraste com o dedo.</p>
+    <details class="controles"><summary>Controles</summary>
+      <p>WASD move · Espaço pula (duas vezes no ar; no ônibus, salta) · Q dá dash · Shift corre · V troca 1ª/3ª pessoa · 1 a 5 trocam o item · Clique esquerdo atira · Botão direito mira · R recarrega · Z parede · X piso · C escada · F cone · G edita a construção que você mira · E abre baú ou troca a arma do chão · T emojis · M mapa · P pausa. No celular, use os botões da tela e arraste o dedo para olhar.</p>
+    </details>
   </div>
 </div>
 
@@ -380,21 +450,37 @@
 
 <!-- LOBBY -->
 <div id="lobby" class="tela oculto">
-  <div class="painel" style="width:min(720px,100%)">
+  <div class="painel" style="width:min(980px,100%)">
     <div class="topo">
       <div>
         <h1 style="font-size:30px">Lobby</h1>
-        <div class="sub">Confira a partida e escolha seus emojis antes de começar.</div>
+        <div class="sub">Confira a partida, chame os amigos e escolha seus emojis.</div>
       </div>
       <button class="botao sec" onclick="voltarDoLobby()">Voltar</button>
     </div>
-    <div class="cartoes" id="lobbyResumo" style="margin-top:14px"></div>
-    <h2 style="margin-top:18px">Emojis (até 4)</h2>
-    <p class="sub">Toque para equipar. Durante a partida, use as teclas 1 a 4 (ou o botão 😀 no celular).</p>
-    <div class="linha" id="lobbyEmojis" style="margin-top:8px"></div>
-    <div class="linha" id="lobbySlots" style="margin-top:12px"></div>
-    <div class="linha" style="margin-top:22px;justify-content:center">
-      <button class="botao" id="btnComecar" onclick="comecarLobby()">Começar partida</button>
+    <div class="lobby-grade">
+      <div class="lobby-pers">
+        <canvas id="lobbyCanvas"></canvas>
+        <b id="lobbyNome" style="font-size:20px"></b> <span class="sub" id="lobbyNivel"></span>
+        <div class="xpbar"><div id="lobbyXp" style="width:0%"></div></div>
+        <div class="sub" style="font-size:11px">Arraste para girar</div>
+      </div>
+      <div>
+        <div class="cartao lobby-mapa">
+          <img id="lobbyMapaImg" alt="Prévia do mapa">
+          <div style="flex:1"><span>Mapa</span><b id="lobbyMapaNome" style="font-size:20px;display:block"></b><small class="sub" id="lobbyMapaDesc"></small>
+            <div class="linha" style="margin-top:8px;gap:6px"><button class="botao sec mini" onclick="trocarMapaLobby(-1)">◀</button><button class="botao sec mini" onclick="trocarMapaLobby(1)">▶</button></div></div>
+        </div>
+        <div class="cartoes" id="lobbyResumo" style="margin-top:10px"></div>
+        <h2 style="margin-top:14px">Amigos online</h2>
+        <div id="lobbyAmigos"></div>
+        <h2 style="margin-top:14px">Emojis (até 4)</h2>
+        <div class="linha" id="lobbyEmojis" style="margin-top:6px"></div>
+        <div class="linha" id="lobbySlots" style="margin-top:8px"></div>
+      </div>
+    </div>
+    <div class="linha" style="margin-top:16px;justify-content:flex-end">
+      <button class="botao grande" id="btnComecar" onclick="comecarLobby()">JOGAR</button>
     </div>
   </div>
 </div>
@@ -504,6 +590,8 @@
   </div>
 </div>
 <div id="fps" class="pilula"></div>
+<div id="convite" class="oculto"><b id="conviteTxt"></b>
+  <button class="botao" onclick="aceitarConvite()">Entrar</button><button class="botao sec" onclick="fecharConvite()">Agora não</button></div>
 
 <!-- HUD DA PARTIDA -->
 <div id="hud" class="hud oculto">
@@ -654,7 +742,7 @@ const CLASSES = {
 const MAPAS = {
   ilha: { nome:'Ilha Esmeralda', desc:'Lago, trilhas e floresta densa.', tipo:'natural', tam:420,
     arvores:240, rochas:60, casas:6, arbustos:90, trilhas:2, fundo:0x7fd0ff, agua:0x3aa6e0, dunas:1,
-    cores:{baixo:0x2fa84a, medio:0x5cc85a, alto:0x9be06a, pico:0xf2ffd0}, folha:0x2f7d3a, caminho:0x9c7a4f,
+    cores:{baixo:0x2f9a44, medio:0x48b84e, alto:0x66c95a, pico:0x8fd86a}, folha:0x2f7d3a, caminho:0x9c7a4f,
     lagos:[{x:-90, z:70, r:34}],
     pois:[{nome:'Vila Esmeralda', tipo:'vila'}, {nome:'Farol Norte', tipo:'farol'}, {nome:'Mirante Verde', tipo:'torre'}, {nome:'Mina Musgo', tipo:'mina'}] },
   deserto: { nome:'Deserto Dourado', desc:'Dunas altas, oásis e ruínas.', tipo:'natural', tam:520,
@@ -689,7 +777,7 @@ const MAPAS = {
     pois:[{nome:'Cabana Negra', tipo:'cabana'}, {nome:'Torre do Corvo', tipo:'torre'}, {nome:'Lago Sombrio', tipo:'lago'}, {nome:'Mina Antiga', tipo:'mina'}] },
   praia: { nome:'Praia Azul', desc:'Areia clara, mar aberto e um farol na beira.', tipo:'natural', tam:360,
     arvores:60, rochas:80, casas:4, arbustos:40, trilhas:1, fundo:0x9fe3ff, agua:0x2bb7e8, dunas:0.4,
-    cores:{baixo:0xf2d28a, medio:0xf7e3a8, alto:0xfff1c4, pico:0xffffff}, folha:0x3c9a5a, caminho:0xd9c08f,
+    cores:{baixo:0xf0d58c, medio:0x8fd16a, alto:0x5cbf5a, pico:0x4aa84e}, folha:0x3c9a5a, caminho:0xd9c08f,
     lagos:[],
     pois:[{nome:'Vila Pescador', tipo:'vila'}, {nome:'Farol da Praia', tipo:'farol'}, {nome:'Posto Costeiro', tipo:'posto'}, {nome:'Cabana do Surfe', tipo:'cabana'}] },
   porto: { nome:'Porto Industrial', desc:'Galpões, guindastes e ruas de concreto.', tipo:'cidade', tam:420,
@@ -748,6 +836,7 @@ const PADRAO = { nome:'Jogador', nivel:1, xp:0, moedas:300, pontosRank:0, vitori
   personagem:'rex', personagensDono:['rex'], roupa:'azul', roupasDono:['azul'], arma:'padrao', armasDono:['padrao'],
   classe:'assalto', mapa:'ilha', modo:'casual', formato:'br',
   emojisDono: EMOJIS_FREE.slice(), emojisEquipados: EMOJIS_FREE.slice(),
+  mortes: 0, pecas: 0, bausAbertos: 0, mapasJogados: [], historico: [],
   passe: { xp: 0, premium: false, resgatados: { free: [], prem: [] } } };
 
 // ======================= SAVE =======================
@@ -804,14 +893,204 @@ let telaAtualId = 'menu', telaAnterior = 'menu';
 const TELAS_MENU = ['login', 'menu', 'jogar', 'skins', 'loja', 'admin', 'lobby', 'passe', 'amigos', 'online', 'conta', 'inventario'];
 let mapaView = { cx: 0, cz: 0, escala: 4 };
 
+// ======================= MAPAS: MAR, RELEVO, CÉU E CENÁRIO =======================
+const NIVEL_MAR = -2.2;
+// Extras de cada mapa: mar em volta ('ilha') ou de um lado ('lado'), montanhas, céu e luz do sol
+const EXTRA_MAPA = {
+  ilha:     { mar: 'ilha', ceu: 0x3d8fe0, sol: 0xfff1d6, nuvens: 16 },
+  deserto:  { ceu: 0x4aa0e8, sol: 0xffe2b0, nuvens: 4, picos: [{ x: 150, z: -140, r: 70, h: 26 }, { x: -170, z: 160, r: 60, h: 20 }] },
+  vale:     { ceu: 0x6fb0e8, sol: 0xe8f2ff, nuvens: 12, anel: 20 },
+  cidade:   { ceu: 0x6f88b8, sol: 0xfff0dd, nuvens: 10, ruas: true },
+  pantano:  { ceu: 0x5d6e58, sol: 0xd8e0b0, nuvens: 18, nuvemCor: 0x9aa58c },
+  montanha: { ceu: 0x5a92d6, sol: 0xffffff, nuvens: 14, picos: [{ x: 120, z: 90, r: 75, h: 46 }, { x: -130, z: -60, r: 85, h: 40 },
+              { x: 40, z: -150, r: 60, h: 34 }, { x: -60, z: 150, r: 55, h: 30 }] },
+  floresta: { ceu: 0x14201a, sol: 0xc8d8b8, nuvens: 8, nuvemCor: 0x55605a },
+  praia:    { mar: 'lado', ceu: 0x2f9be8, sol: 0xfff3d0, nuvens: 12 },
+  porto:    { mar: 'lado', ceu: 0x5f7fa8, sol: 0xfff0dd, nuvens: 12, porto: true }
+};
+const AREIA = 0xf0d58c;
+let ceuAtual = null;
+function extraMapa() { return EXTRA_MAPA[mapaId] || {}; }
+
+// Quanto o terreno afunda perto do mar (0 = longe do mar)
+function quedaMar(x, z) {
+  const ex = extraMapa(), meio = mapa.tam / 2;
+  if (ex.mar === 'ilha') { const d = Math.hypot(x, z) / meio; return Math.pow(Math.max(0, (d - 0.74) / 0.26), 2) * 16; }
+  if (ex.mar === 'lado') { const t = (x - meio * 0.42) / (meio * 0.5); return t > 0 ? t * t * 16 : 0; }
+  return 0;
+}
+
+function aguaFunda(x, z) { return !!extraMapa().mar && alturaEm(x, z) < NIVEL_MAR - 0.9; }
+
+// Céu em degradê (cor do topo até a cor do horizonte), sol e nuvens
+function construirCeu() {
+  const ex = extraMapa();
+  const R = Math.min(camera.far * 0.7, 700);              // sempre dentro do alcance da câmera
+  const geo = new THREE.SphereGeometry(R, 32, 16);
+  const pos = geo.attributes.position, cores = new Float32Array(pos.count * 3);
+  const topo = new THREE.Color(ex.ceu || mapa.fundo), horiz = new THREE.Color(mapa.fundo), c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const t = Math.max(0, pos.getY(i) / R);
+    c.copy(horiz).lerp(topo, Math.pow(t, 0.6));
+    cores[i * 3] = c.r; cores[i * 3 + 1] = c.g; cores[i * 3 + 2] = c.b;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(cores, 3));
+  const ceu = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
+  ceu.renderOrder = -10;
+  ceu.userData.semSombra = true;
+  cena.add(ceu);
+  ceuAtual = ceu;
+  cena.background = null;
+  if (sol && ex.sol) sol.color.setHex(ex.sol);
+  // nuvens: bolinhas brancas juntas, lá no alto
+  const matNuvem = new THREE.MeshToonMaterial({ color: ex.nuvemCor || 0xffffff, transparent: true, opacity: 0.92 });
+  for (let i = 0; i < (ex.nuvens || 0); i++) {
+    const g = new THREE.Group();
+    const n = 3 + Math.floor(Math.random() * 4);
+    for (let k = 0; k < n; k++) {
+      const r = 6 + Math.random() * 7;
+      const b = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), matNuvem);
+      b.position.set(k * 7 - n * 3.5, Math.random() * 3, (Math.random() - 0.5) * 8);
+      b.scale.y = 0.6;
+      g.add(b);
+    }
+    const a = Math.random() * Math.PI * 2, d = Math.random() * mapa.tam * 0.75;
+    g.position.set(Math.cos(a) * d, 110 + Math.random() * 40, Math.sin(a) * d);
+    g.userData.nuvem = true;
+    cena.add(g);
+  }
+}
+
+// Mar: um plano grande de água + espuma na beira
+function construirMar() {
+  const ex = extraMapa();
+  if (!ex.mar) return;
+  const L = mapa.tam * 4;
+  const agua = new THREE.Mesh(new THREE.PlaneGeometry(L, L, 1, 1),
+    new THREE.MeshToonMaterial({ color: mapa.agua && mapa.agua !== 0 ? mapa.agua : 0x2b9ad8, transparent: true, opacity: 0.88 }));
+  agua.rotation.x = -Math.PI / 2;
+  agua.position.y = NIVEL_MAR;
+  agua.receiveShadow = true;
+  agua.userData.semSombra = true;
+  cena.add(agua);
+  const espuma = new THREE.Mesh(new THREE.PlaneGeometry(L, L, 1, 1),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18 }));
+  espuma.rotation.x = -Math.PI / 2;
+  espuma.position.y = NIVEL_MAR + 0.25;
+  cena.add(espuma);
+}
+
+// Cidade: faixas nas ruas, calçadas, postes e uma praça com árvores
+function detalharCidade() {
+  if (mapa.tipo !== 'cidade') return;
+  const n = Math.floor(mapa.tam / 24), meio = mapa.tam / 2;
+  const faixa = new THREE.MeshBasicMaterial({ color: 0xf2e6a0 });
+  const calcada = new THREE.MeshToonMaterial({ color: 0x6c727c });
+  const poste = new THREE.MeshToonMaterial({ color: 0x2b2f36 });
+  const luz = new THREE.MeshBasicMaterial({ color: 0xfff1b0 });
+  const limiteMar = extraMapa().mar === 'lado' ? meio * 0.42 : Infinity;
+  for (let i = 0; i <= n; i++) {
+    const c = -meio + i * 24;
+    for (let k = -meio + 6; k < meio - 6; k += 9) {
+      for (const [x, z, rot] of [[c, k, 0], [k, c, Math.PI / 2]]) {
+        if (x > limiteMar - 4) continue;
+        const f = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 3.2), faixa);
+        f.rotation.x = -Math.PI / 2; f.rotation.z = rot; f.position.set(x, 0.04, z);
+        cena.add(f);
+      }
+    }
+  }
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const cx = -meio + 12 + i * 24, cz = -meio + 12 + j * 24;
+    if (cx > limiteMar - 10) continue;
+    const s = new THREE.Mesh(new THREE.BoxGeometry(16.5, 0.25, 16.5), calcada);
+    s.position.set(cx, 0.12, cz);
+    cena.add(s);
+    if ((i + j) % 3 === 0) {
+      const p = new THREE.Group();
+      const haste = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 6, 6), poste); haste.position.y = 3;
+      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.4, 8, 6), luz); lamp.position.y = 6.1;
+      p.add(haste, lamp); p.position.set(cx + 7.6, 0, cz + 7.6);
+      cena.add(p);
+    }
+  }
+  // praça: o local "praça" ganha árvores em volta
+  for (const poi of poisAtivos.filter(p => p.tipo === 'praca')) {
+    for (let k = 0; k < 6; k++) {
+      const a = k / 6 * Math.PI * 2;
+      const x = poi.x + Math.cos(a) * 9, z = poi.z + Math.sin(a) * 9;
+      const o = criarArvore(x, z); obstGrupos.push(o); registrarRecurso(o, colidir(x, z, 1.3), 150, 10);
+    }
+  }
+}
+
+// Porto: cais, contêineres coloridos, guindastes e navios
+function construirPorto() {
+  if (!extraMapa().porto) return;
+  const meio = mapa.tam / 2, cais = meio * 0.42;
+  const concreto = new THREE.MeshToonMaterial({ color: 0x8b929c });
+  const borda = new THREE.Mesh(new THREE.BoxGeometry(3, 4, mapa.tam), concreto);
+  borda.position.set(cais + 1.5, -2, 0); cena.add(borda);
+  const coresCont = [0xd84a3a, 0x2f7fd8, 0x2fae5a, 0xf0b429, 0xe07a2f, 0x8a54c8];
+  for (let k = 0; k < 34; k++) {
+    const x = cais - 12 - Math.random() * 60, z = (Math.random() * 2 - 1) * meio * 0.85;
+    if (colisores.some(c => Math.hypot(c.x - x, c.z - z) < c.r + 5)) continue;
+    const g = new THREE.Group();
+    const andares = 1 + Math.floor(Math.random() * 3);
+    const rot = Math.random() < 0.5 ? 0 : Math.PI / 2;
+    for (let a = 0; a < andares; a++) {
+      const c = new THREE.Mesh(new THREE.BoxGeometry(6, 2.6, 2.6), new THREE.MeshToonMaterial({ color: coresCont[(k + a) % coresCont.length] }));
+      c.position.y = 1.3 + a * 2.6;
+      g.add(c);
+    }
+    g.position.set(x, 0, z); g.rotation.y = rot;
+    cena.add(g);
+    obstGrupos.push(g);
+    registrarRecurso(g, colidir(x, z, 3.2), 300, 12);
+  }
+  const amarelo = new THREE.MeshToonMaterial({ color: 0xf2c12e });
+  for (let k = 0; k < 4; k++) {
+    const z = -meio * 0.6 + k * meio * 0.4, x = cais - 4;
+    const gr = new THREE.Group();
+    for (const dz of [-3, 3]) { const p = new THREE.Mesh(new THREE.BoxGeometry(1.4, 26, 1.4), amarelo); p.position.set(0, 13, dz); gr.add(p); }
+    const braco = new THREE.Mesh(new THREE.BoxGeometry(34, 1.6, 1.6), amarelo); braco.position.set(10, 26, 0); gr.add(braco);
+    const cabo = new THREE.Mesh(new THREE.BoxGeometry(0.2, 10, 0.2), MAT.preto); cabo.position.set(22, 21, 0); gr.add(cabo);
+    gr.position.set(x, 0, z);
+    cena.add(gr);
+    colidir(x, z - 3, 1.2); colidir(x, z + 3, 1.2);
+  }
+  for (let k = 0; k < 3; k++) {
+    const nav = new THREE.Group();
+    const casco = new THREE.Mesh(new THREE.BoxGeometry(14, 5, 60), new THREE.MeshToonMaterial({ color: [0x9a2a2a, 0x23395b, 0x2d5a3a][k] }));
+    casco.position.y = 1;
+    const ponte = new THREE.Mesh(new THREE.BoxGeometry(10, 8, 8), new THREE.MeshToonMaterial({ color: 0xeeeeee }));
+    ponte.position.set(0, 7, 22);
+    nav.add(casco, ponte);
+    nav.position.set(cais + 30 + k * 22, NIVEL_MAR, -meio * 0.5 + k * meio * 0.5);
+    cena.add(nav);
+  }
+}
+
 // ======================= TERRENO =======================
 function alturaEm(x, z) {
-  if (mapa.tipo === 'cidade') return 0;
+  const ex = extraMapa();
+  if (mapa.tipo === 'cidade') return ex.mar === 'lado' && x > mapa.tam / 2 * 0.42 + 3 ? -8 : 0;   // porto: depois do cais é mar
   const base = Math.sin(x * 0.021 + 1.3) * 4 + Math.cos(z * 0.017 - 0.7) * 4
              + Math.sin((x + z) * 0.043) * 2.2 + Math.cos((x - z) * 0.05) * 1.2;
   let h = base * mapa.dunas;
-  const d = Math.max(Math.abs(x), Math.abs(z)) / (mapa.tam / 2);
-  h -= Math.pow(Math.min(d, 1.3), 4) * 18;
+  if (ex.picos) for (const pk of ex.picos) {             // montanhas de verdade
+    const dp = Math.hypot(x - pk.x, z - pk.z) / pk.r;
+    if (dp < 2.2) h += pk.h * Math.exp(-dp * dp * 1.6);
+  }
+  if (ex.anel) {                                        // vale: montanhas em volta
+    const dr = Math.hypot(x, z) / (mapa.tam / 2);
+    h += ex.anel * Math.pow(Math.max(0, (dr - 0.6) / 0.4), 2);
+  }
+  if (ex.mar) h -= quedaMar(x, z);                      // ilha/costa: o chão desce até o mar
+  else {
+    const d = Math.max(Math.abs(x), Math.abs(z)) / (mapa.tam / 2);
+    h -= Math.pow(Math.min(d, 1.3), 4) * 18;
+  }
   for (const l of lagosAtivos) {
     const dl = Math.hypot(x - l.x, z - l.z);
     const k = Math.min(Math.max((dl - l.r) / 5, 0), 1);
@@ -833,6 +1112,7 @@ function posLivre(r, lado) {
       z = (Math.random() * 2 - 1) * lim;
     }
     if (lagosAtivos.some(l => Math.hypot(x - l.x, z - l.z) < l.r + 3)) continue;
+    if (extraMapa().mar && alturaEm(x, z) < NIVEL_MAR + 0.8) continue;   // nada nasce dentro do mar
     let ok = true;
     for (const c of colisores) {
       if (Math.hypot(x - c.x, z - c.z) < c.r + r + 1.5) { ok = false; break; }
@@ -883,7 +1163,8 @@ function gerarPois() {
       }
       const okOutros = out.every(p => Math.hypot(p.x - x, p.z - z) > 70);
       const okLago = mapa.lagos.every(l => Math.hypot(l.x - x, l.z - z) > l.r + 12);
-      if (okOutros && okLago) pos = { x, z };
+      const okMar = !extraMapa().mar || (alturaEm(x, z) > NIVEL_MAR + 3 && (mapa.tipo !== 'cidade' || x < mapa.tam / 2 * 0.42 - 75));
+      if (okOutros && okLago && okMar) pos = { x, z };
     }
     if (!pos) pos = { x: 0, z: 0 };
     out.push(Object.assign({}, poi, pos));
@@ -986,7 +1267,7 @@ function texturaChao() {
   const cv = document.createElement('canvas');
   cv.width = 256; cv.height = 256;
   const g = cv.getContext('2d');
-  const base = { ilha: '#4fb85a', deserto: '#e8b860', vale: '#e6f3ff', cidade: '#5b6270' }[mapaId] || '#4fb85a';
+  const base = '#f2f2f2';   // neutra: a cor de cada mapa vem do próprio terreno (antes, vários mapas ficavam verdes)
   g.fillStyle = base; g.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 2600; i++) {
     g.fillStyle = Math.random() < 0.5 ? 'rgba(0,0,0,0.07)' : 'rgba(255,255,255,0.09)';
@@ -1022,6 +1303,7 @@ function cenarioBorda() {
     const a = (i / 40) * Math.PI * 2 + Math.random() * 0.1;
     const dist = R + Math.random() * 20;
     const x = Math.cos(a) * dist, z = Math.sin(a) * dist;
+    if (extraMapa().mar === 'ilha' || (extraMapa().mar === 'lado' && x > 0)) continue;   // ali é mar aberto
     if (mapa.tipo === 'cidade') {
       const h = 30 + Math.random() * 50;
       const pred = new THREE.Mesh(new THREE.BoxGeometry(16, h, 16),
@@ -1108,6 +1390,7 @@ function construirCidade() {
     const cx = -meio + 12 + i * 24, cz = -meio + 12 + j * 24;
     if (poisAtivos.some(p => Math.hypot(p.x - cx, p.z - cz) < 1)) continue;
     if (Math.random() < 0.2) continue;
+    if (extraMapa().porto && cx > mapa.tam / 2 * 0.42 - 70) continue;   // porto: espaço do pátio de contêineres e do mar
     const h = 8 + Math.random() * 22;
     const predio = new THREE.Mesh(new THREE.BoxGeometry(12, h, 12),
       new THREE.MeshToonMaterial({ color: coresPredio[Math.floor(Math.random() * coresPredio.length)], map: texJanela }));
@@ -1127,6 +1410,7 @@ function construirCidade() {
     const vertical = Math.random() < 0.5;
     const x = vertical ? -meio + rua * 24 : pos;
     const z = vertical ? pos : -meio + rua * 24;
+    if (extraMapa().mar === 'lado' && x > meio * 0.42 - 4) continue;
     const carro = new THREE.Group();
     const corpo = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.1, 2.0), new THREE.MeshToonMaterial({ color: coresCarro[k % coresCarro.length] }));
     corpo.position.y = 0.6;
@@ -1155,6 +1439,8 @@ function construirMundo() {
   sol.position.set(80, 160, 60);
   cena.add(sol);
   cena.add(sol.target);
+  construirCeu();
+  construirMar();
 
   obstGrupos = []; colisores = []; caixas = [];
   construcoes = []; recursos = []; armasChao = []; fantasma = null; onibus = null;
@@ -1177,6 +1463,7 @@ function construirMundo() {
     const t = Math.min(Math.max((h + 22) / 33, 0), 0.999) * 3;
     const k = Math.floor(t), f = t - k;
     c1.setHex(paleta[k]); c2.setHex(paleta[k + 1]); c1.lerp(c2, f);
+    if (extraMapa().mar && quedaMar(x, z) > 0.2 && h < NIVEL_MAR + 2.2) c1.lerp(c2.setHex(AREIA), Math.min(1, (NIVEL_MAR + 2.2 - h) / 1.4));   // areia na praia
     cores[i * 3] = c1.r; cores[i * 3 + 1] = c1.g; cores[i * 3 + 2] = c1.b;
   }
   geo.setAttribute('color', new THREE.BufferAttribute(cores, 3));
@@ -1192,7 +1479,7 @@ function construirMundo() {
     cena.add(agua);
   }
 
-  if (mapa.tipo === 'cidade') construirCidade();
+  if (mapa.tipo === 'cidade') { construirCidade(); detalharCidade(); construirPorto(); }
   else criarCaminhos();
 
   // Locais com nome (criam colisores antes dos obstáculos aleatórios)
@@ -1259,7 +1546,13 @@ function construirMundo() {
   malha.position.y = 10;
   cena.add(malha);
   cenarioBorda();
-  cena.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  cena.traverse(o => {
+    if (!o.isMesh) return;
+    let semSombra = false;
+    for (let q = o; q; q = q.parent) if (q.userData && (q.userData.semSombra || q.userData.nuvem)) { semSombra = true; break; }
+    if (semSombra || o === ceuAtual) { o.castShadow = false; o.receiveShadow = false; return; }
+    o.castShadow = true; o.receiveShadow = true;
+  });
   iniciarZona(malha);
 }
 
@@ -1614,6 +1907,7 @@ function iniciarPartida(formatoOnline) {
   atualizarModeloJogador();
   iniciarOnibus();
   if (pedirTreino) configurarTreino();
+  atualizarPresenca();
   bots = []; // sem bots: as partidas não têm adversários
 
   $('feed').innerHTML = '';
@@ -1698,6 +1992,7 @@ function atualizarJogador(dt) {
   const usaJoy = entrada && joyMag > 0.05;
   const len = Math.hypot(mx, mz);
   let velMov = 0;
+  const antesX = j.x, antesZ = j.z;
   if (len > 0) {
     velMov = (entrada && teclas.ShiftLeft ? 9 : 6) * P.velMult * (usaJoy ? Math.max(0.45, joyMag) : 1)
       * (P.mirando && P.armaId && !P.modoConstrucao ? 0.6 : 1);
@@ -1720,6 +2015,7 @@ function atualizarJogador(dt) {
   resolverColisao(j, 0.6);
   colidirConstrucoes(j, 0.6);
   limitarMundo(j);
+  if (aguaFunda(j.x, j.z) && !aguaFunda(antesX, antesZ)) { j.x = antesX; j.z = antesZ; }   // o mar fundo segura
   animarPersonagem(jogador, velMov, dt, P.jog.noChao);
 
   // Pulo e gravidade
@@ -2421,6 +2717,7 @@ function finalizarPartida(resultado) {
   sv.partidas++;
   sv.abates += P.abates;
   if (venceu) sv.vitorias++;
+  registrarHistorico(resultado);
   let niveisGanhos = 0;
   while (sv.xp >= xpNecessario(sv.nivel)) {
     sv.xp -= xpNecessario(sv.nivel);
@@ -2451,6 +2748,7 @@ function finalizarPartida(resultado) {
     </div>`;
   $('resultado').classList.remove('oculto');
   $('hud').classList.add('oculto');
+  setTimeout(atualizarPresenca, 0);
 }
 
 // ======================= PAUSA =======================
@@ -2476,6 +2774,7 @@ function togglePausa() { if (P && P.pausada) continuar(); else pausar(); }
 
 function abandonar() {
   if (edicao) fecharEdicao();
+  setTimeout(atualizarPresenca, 0);
   if (P) { P.ativa = false; P.fim = true; }
   if (document.pointerLockElement) document.exitPointerLock();
   voltarMenu();
@@ -2523,6 +2822,7 @@ async function carregarConta() {
   const p = rp.data, inv = ri.data;
   const dono = t => inv.filter(i => i.tipo === t).map(i => i.item_id);
   perfilId = uid;
+  setTimeout(conectarPresenca, 0);
   sv.nome = p.nome; sv.moedas = p.moedas; sv.nivel = p.nivel; sv.xp = p.xp;
   sv.personagem = p.skin_personagem; sv.roupa = p.skin_roupa; sv.arma = p.skin_arma;
   sv.personagensDono = dono('personagem'); sv.roupasDono = dono('roupa');
@@ -2568,6 +2868,7 @@ function traduzirErroConta(e) {
 
 async function sairDaConta() {
   if (!confirm('Sair desta conta? Sem e-mail, não dá para voltar a esta conta depois.')) return;
+  desconectarPresenca();
   if (supa) await supa.auth.signOut();
   perfilId = null;
   mostrarTela('login');
@@ -2588,44 +2889,6 @@ function avisarErroConta(e) { alert((e && e.message) || 'Algo deu errado. Tente 
 
 // ======================= AMIGOS =======================
 const escapar = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-async function carregarAmigos() {
-  if (!perfilId) return mostrarTela('login');
-  const { data: rels, error } = await supa.from('amizades').select('id,de,para,status');
-  if (error) return avisarErroConta(error);
-  const ids = [...new Set(rels.map(r => (r.de === perfilId ? r.para : r.de)))];
-  const nomes = {};
-  if (ids.length) {
-    const { data: perfis } = await supa.from('profiles').select('id,nome').in('id', ids);
-    for (const p of perfis || []) nomes[p.id] = p.nome;
-  }
-  const linha = (outro, botoes) => `<div class="cartao" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px"><b>${escapar(nomes[outro] || 'Jogador')}</b><div class="linha" style="gap:8px">${botoes}</div></div>`;
-  const secao = (titulo, html) => `<h2 style="margin-top:18px">${titulo}</h2>${html || '<div class="sub">Nada aqui.</div>'}`;
-  const recebidos = rels.filter(r => r.status === 'pendente' && r.para === perfilId);
-  const enviados = rels.filter(r => r.status === 'pendente' && r.de === perfilId);
-  const aceitos = rels.filter(r => r.status === 'aceita');
-  $('amigosLista').innerHTML =
-    secao('Pedidos recebidos', recebidos.map(r => linha(r.de,
-      `<button class="botao" onclick="responderAmizade(${r.id})">Aceitar</button><button class="botao sec" onclick="removerAmizade(${r.id})">Recusar</button>`)).join('')) +
-    secao('Pedidos enviados', enviados.map(r => linha(r.para,
-      `<button class="botao sec" onclick="removerAmizade(${r.id})">Cancelar</button>`)).join('')) +
-    secao('Seus amigos', aceitos.map(r => linha(r.de === perfilId ? r.para : r.de,
-      `<button class="botao sec" onclick="removerAmizade(${r.id})">Remover</button>`)).join(''));
-}
-
-async function pedirAmizade() {
-  const nome = $('amigoNome').value.trim();
-  if (!nome) return;
-  const { data: achados, error } = await supa.from('profiles').select('id,nome').ilike('nome', nome);
-  if (error) return avisarErroConta(error);
-  const alvo = (achados || []).find(p => p.nome.toLowerCase() === nome.toLowerCase());
-  if (!alvo) return alert('Ninguém com esse nome de jogador.');
-  if (alvo.id === perfilId) return alert('Você não pode ser seu próprio amigo.');
-  const { error: e2 } = await supa.from('amizades').insert({ de: perfilId, para: alvo.id, status: 'pendente' });
-  if (e2) return alert(/duplicate|unique/i.test(e2.message) ? 'Você já pediu amizade para essa pessoa.' : e2.message);
-  $('amigoNome').value = '';
-  carregarAmigos();
-}
 
 async function responderAmizade(id) {
   const { error } = await supa.from('amizades').update({ status: 'aceita' }).eq('id', id);
@@ -2839,6 +3102,7 @@ function conectarSala(codigo) {
       if (status === 'SUBSCRIBED') await canal.track({ uid: perfilId, nome: sv.nome, entrou: Date.now(), ap: aparenciaAtual() });
     });
   canalOnline = canal; salaAtual = codigo;
+  atualizarPresenca();
   $('salaCodigo').textContent = codigo;
   avisarSala('');
   renderOnline();
@@ -2859,6 +3123,7 @@ function entrarSalaOnline() {
 function sairDaSala() {
   if (canalOnline) supa.removeChannel(canalOnline);
   canalOnline = null; salaAtual = null; rosterOnline = [];
+  atualizarPresenca();
 }
 
 function enviarConfigSala() {
@@ -2992,7 +3257,7 @@ function mostrarTela(id) {
 }
 
 function redesenhar() {
-  if (telaAtualId === 'menu') renderHome();
+  if (telaAtualId === 'menu') { renderHome(); atualizarPerfilMenu(); }
   else if (telaAtualId === 'jogar') renderJogar();
   else if (telaAtualId === 'skins') renderSkins();
   else if (telaAtualId === 'loja') renderLoja();
@@ -3386,16 +3651,6 @@ async function comprarEmoji(e) {
 
 // ======================= LOBBY =======================
 let lobbyTimer = null;
-function renderLobby() {
-  $('lobbyResumo').innerHTML = skinNoLobby() + [
-    ['Mapa', MAPAS[sv.mapa].nome], ['Formato', FORMATOS[sv.formato].nome],
-    ['Modo', sv.modo === 'ranqueada' ? 'Ranqueada' : 'Casual'], ['Classe', CLASSES[sv.classe].nome], ['Jogador', sv.nome]
-  ].map(([t, v]) => `<div class="cartao"><span>${t}</span><b>${v}</b></div>`).join('');
-  $('lobbyEmojis').innerHTML = sv.emojisDono.map(e =>
-    `<button class="opc ${sv.emojisEquipados.includes(e) ? 'sel' : ''}" onclick="alternarEmojiLobby('${e}')">${e} ${EMOJIS[e] ? EMOJIS[e].nome : ''}</button>`).join('');
-  $('lobbySlots').innerHTML = [0, 1, 2, 3].map(i =>
-    `<div class="cartao" style="min-width:110px;text-align:center"><span>Tecla ${i + 1}</span><b style="font-size:28px">${sv.emojisEquipados[i] || '—'}</b></div>`).join('');
-}
 function alternarEmojiLobby(e) {
   const i = sv.emojisEquipados.indexOf(e);
   if (i >= 0) sv.emojisEquipados.splice(i, 1);
@@ -3818,6 +4073,7 @@ function colocarPeca() {
   const chave = chavePeca(p);
   if (construcoes.some(c => c.chave === chave)) return false;
   P.material -= CUSTO_PECA;
+  sv.pecas = (sv.pecas || 0) + 1;
   som('construir');
   p.id = (perfilId || 'eu') + '-' + (++consContador);
   criarConstrucao(p);
@@ -3995,7 +4251,12 @@ function atualizarQueda(dt, entrada) {
   const vel = P.planando ? 11 : 17;
   if (len > 0) { j.x += mx / len * vel * dt; j.z += mz / len * vel * dt; }
   limitarMundo(j);
-  const chao = chaoEm(j.x, j.z, j.y);              // chão do ponto novo, depois de mover
+  if (aguaFunda(j.x, j.z) && j.y < 12) {           // caindo no mar: vai para a terra mais perto do centro
+    const dc = Math.hypot(j.x, j.z) || 1;
+    j.x -= j.x / dc * 14 * dt; j.z -= j.z / dc * 14 * dt;
+  }
+  let chao = chaoEm(j.x, j.z, j.y);                // chão do ponto novo, depois de mover
+  if (aguaFunda(j.x, j.z)) chao = Math.max(chao, NIVEL_MAR + 0.2);
   const alvoVy = P.planando ? -7 : -26;
   j.vy += (alvoVy - j.vy) * Math.min(1, dt * 2.5);
   j.y += j.vy * dt;
@@ -4115,6 +4376,7 @@ function abrirBau(b, avisar = true) {
   b.aberto = true;
   b.tampa.rotation.x = 1.2;
   if (!avisar) return;                                     // aberto por outro jogador: só a tampa
+  sv.bausAbertos = (sv.bausAbertos || 0) + 1;
   som('bau');
   const ids = Object.keys(CLASSES);
   const id = ids[Math.floor(Math.random() * ids.length)];
@@ -4590,6 +4852,360 @@ function contarFps(dt) {
   el.style.display = 'block';
 }
 
+// ======================= PERFIL NO MENU =======================
+function barraXp() { const n = xpNecessario(sv.nivel); return Math.max(0, Math.min(100, sv.xp / n * 100)); }
+function atualizarPerfilMenu() {
+  if (!$('menuNome')) return;
+  $('menuNome').textContent = sv.nome;
+  $('menuNivel').textContent = `Nível ${sv.nivel} · ${sv.xp}/${xpNecessario(sv.nivel)} XP`;
+  $('menuXp').style.width = barraXp() + '%';
+  const u = miniaturaCache('personagem', sv.personagem);
+  if (u) $('menuAvatar').src = u;
+}
+
+// ======================= LOBBY: personagem 3D grande, mapa e amigos =======================
+let lobby3D = null;
+function iniciarLobby3D() {
+  const cv = $('lobbyCanvas');
+  if (!cv || typeof THREE === 'undefined' || !MAT) return;
+  if (!lobby3D) {
+    const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+    const c3 = new THREE.Scene();
+    c3.add(new THREE.AmbientLight(0xffffff, 0.55));
+    const l = new THREE.DirectionalLight(0xffffff, 0.8); l.position.set(3, 6, 6); c3.add(l);
+    const disco = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.7, 0.18, 40), new THREE.MeshToonMaterial({ color: 0xff7a00 }));
+    disco.position.y = -0.09; c3.add(disco);
+    const anel = new THREE.Mesh(new THREE.TorusGeometry(1.75, 0.05, 6, 48), new THREE.MeshBasicMaterial({ color: 0xffd23f }));
+    anel.rotation.x = Math.PI / 2; anel.position.y = 0.02; c3.add(anel);
+    const cam = new THREE.PerspectiveCamera(28, 1, 0.1, 50);
+    cam.position.set(0, 2.4, 9.4); cam.lookAt(0, 1.75, 0);
+    lobby3D = { r, cena: c3, cam, pers: null, chave: '', ang: Math.PI, giro: 0.35, arr: false, x0: 0, raf: 0 };
+    cv.addEventListener('pointerdown', e => { lobby3D.arr = true; lobby3D.x0 = e.clientX; lobby3D.giro = 0; try { cv.setPointerCapture(e.pointerId); } catch (er) {} });
+    cv.addEventListener('pointermove', e => { if (!lobby3D.arr) return; lobby3D.ang += (e.clientX - lobby3D.x0) * 0.012; lobby3D.x0 = e.clientX; });
+    const solta = () => { lobby3D.arr = false; lobby3D.giro = 0.35; };
+    cv.addEventListener('pointerup', solta); cv.addEventListener('pointercancel', solta);
+  }
+  const chave = [sv.personagem, sv.roupa, sv.arma].join('|');
+  if (lobby3D.chave !== chave) {
+    if (lobby3D.pers) lobby3D.cena.remove(lobby3D.pers);
+    const p = criarPersonagem(opcoesVisual('personagem', sv.personagem));
+    poseVitrine(p, 'personagem');
+    lobby3D.cena.add(p);                    // tira da cena do jogo e põe na do lobby
+    lobby3D.pers = p; lobby3D.chave = chave;
+  }
+  const w = cv.clientWidth || 260, h = cv.clientHeight || 340;
+  lobby3D.r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  lobby3D.r.setSize(w, h, false);
+  lobby3D.cam.aspect = w / h; lobby3D.cam.updateProjectionMatrix();
+  if (!lobby3D.raf) {
+    let ant = performance.now(), t = 0;
+    const quadro = (agora) => {
+      if (telaAtualId !== 'lobby') { lobby3D.raf = 0; return; }
+      const dt = Math.min(0.05, (agora - ant) / 1000); ant = agora; t += dt;
+      lobby3D.ang += lobby3D.giro * dt;
+      if (lobby3D.pers) {
+        lobby3D.pers.rotation.y = lobby3D.ang;
+        lobby3D.pers.position.y = Math.sin(t * 2) * 0.03;
+        const a = lobby3D.pers.userData.anim;
+        if (a) { a.bracoE.rotation.z = -0.12 - Math.sin(t * 1.6) * 0.05; a.bracoD.rotation.z = 0.12 + Math.sin(t * 1.6) * 0.05; }
+      }
+      lobby3D.r.render(lobby3D.cena, lobby3D.cam);
+      lobby3D.raf = requestAnimationFrame(quadro);
+    };
+    lobby3D.raf = requestAnimationFrame(quadro);
+  }
+}
+
+// Prévia do mapa vista de cima (desenhada com as mesmas alturas do terreno)
+const cachePrevia = new Map();
+function previaMapa(id) {
+  if (cachePrevia.has(id)) return cachePrevia.get(id);
+  const salvo = { mapa, mapaId, lagosAtivos };
+  mapa = MAPAS[id]; mapaId = id; lagosAtivos = mapa.lagos.map(l => ({ ...l }));
+  const N = 96, cv = document.createElement('canvas'); cv.width = N; cv.height = N;
+  const g = cv.getContext('2d'), img = g.createImageData(N, N);
+  const paleta = [mapa.cores.baixo, mapa.cores.medio, mapa.cores.alto, mapa.cores.pico].map(c => [c >> 16 & 255, c >> 8 & 255, c & 255]);
+  const ex = extraMapa(), agua = mapa.agua || 0x2b9ad8;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const x = (i / (N - 1) - 0.5) * mapa.tam, z = (j / (N - 1) - 0.5) * mapa.tam;
+    const h = alturaEm(x, z);
+    let rgb;
+    if ((ex.mar && h < NIVEL_MAR) || lagosAtivos.some(l => Math.hypot(x - l.x, z - l.z) < l.r)) rgb = [agua >> 16 & 255, agua >> 8 & 255, agua & 255];
+    else if (mapa.tipo === 'cidade') rgb = (Math.abs(((x + mapa.tam / 2) % 24) - 12) > 6.5 && Math.abs(((z + mapa.tam / 2) % 24) - 12) > 6.5) ? [70, 75, 84] : [150, 156, 166];
+    else {
+      const t = Math.min(Math.max((h + 22) / 33, 0), 0.999) * 3, k = Math.floor(t), f = t - k;
+      rgb = [0, 1, 2].map(q => paleta[k][q] + (paleta[k + 1][q] - paleta[k][q]) * f);
+      if (ex.mar && quedaMar(x, z) > 0.2 && h < NIVEL_MAR + 2.2) rgb = [240, 213, 140];
+    }
+    const o = (j * N + i) * 4;
+    img.data[o] = rgb[0]; img.data[o + 1] = rgb[1]; img.data[o + 2] = rgb[2]; img.data[o + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  mapa = salvo.mapa; mapaId = salvo.mapaId; lagosAtivos = salvo.lagosAtivos;
+  const url = cv.toDataURL();
+  cachePrevia.set(id, url);
+  return url;
+}
+
+function trocarMapaLobby(d) {
+  const ids = Object.keys(MAPAS);
+  sv.mapa = ids[(ids.indexOf(sv.mapa) + d + ids.length) % ids.length];
+  salvarSave(); renderLobby();
+}
+
+function renderLobby() {
+  const m = MAPAS[sv.mapa];
+  $('lobbyNome').textContent = sv.nome;
+  $('lobbyNivel').textContent = `Nível ${sv.nivel}`;
+  $('lobbyXp').style.width = barraXp() + '%';
+  $('lobbyMapaNome').textContent = m.nome;
+  $('lobbyMapaDesc').textContent = m.desc;
+  try { $('lobbyMapaImg').src = previaMapa(sv.mapa); } catch (e) {}
+  $('lobbyResumo').innerHTML = [
+    ['Formato', FORMATOS[sv.formato].nome], ['Modo', sv.modo === 'ranqueada' ? 'Ranqueada' : 'Casual'], ['Classe', CLASSES[sv.classe].nome]
+  ].map(([t, v]) => `<div class="cartao"><span>${t}</span><b>${v}</b></div>`).join('') +
+    `<div class="cartao" style="cursor:pointer" onclick="mostrarTela('jogar')"><span>Mudar</span><b>Modo e classe ›</b></div>`;
+  $('lobbyEmojis').innerHTML = sv.emojisDono.map(e =>
+    `<button class="opc ${sv.emojisEquipados.includes(e) ? 'sel' : ''}" onclick="alternarEmojiLobby('${e}')">${e} ${EMOJIS[e] ? EMOJIS[e].nome : ''}</button>`).join('');
+  $('lobbySlots').innerHTML = [0, 1, 2, 3].map(i =>
+    `<div class="cartao" style="min-width:70px;text-align:center"><span>Tecla ${i + 1}</span><b style="font-size:24px">${sv.emojisEquipados[i] || '—'}</b></div>`).join('');
+  renderLobbyAmigos();
+  iniciarLobby3D();
+}
+
+function renderLobbyAmigos() {
+  const el = $('lobbyAmigos');
+  if (!el) return;
+  const on = amigosCache.filter(a => presencaJogadores[a.uid]);
+  el.innerHTML = on.length ? on.map(a => linhaAmigoCurta(a)).join('')
+    : '<div class="sub">Nenhum amigo online agora. Chame alguém em Amigos.</div>';
+}
+
+// ======================= AMIGOS: online, convites e salas =======================
+let canalJogadores = null, presencaJogadores = {}, amigosCache = [], amigosRels = [], amigosNomes = {}, conviteAtual = null;
+
+function conectarPresenca() {
+  if (!supa || !perfilId || canalJogadores || typeof supa.channel !== 'function') return;
+  const c = supa.channel('jogadores', { config: { broadcast: { self: false }, presence: { key: perfilId } } });
+  c.on('presence', { event: 'sync' }, () => {
+      presencaJogadores = {};
+      for (const [k, arr] of Object.entries(c.presenceState())) if (k !== perfilId && arr && arr[0]) presencaJogadores[k] = arr[0];
+      aoMudarPresenca();
+    })
+    .on('broadcast', { event: 'convite' }, ({ payload }) => receberConvite(payload))
+    .subscribe(st => { if (st === 'SUBSCRIBED') atualizarPresenca(); });
+  canalJogadores = c;
+  contarPedidosAmizade();
+}
+
+function desconectarPresenca() {
+  if (canalJogadores && supa) supa.removeChannel(canalJogadores);
+  canalJogadores = null; presencaJogadores = {};
+}
+
+function meuStatus() {
+  if (P && P.ativa) return { status: 'partida', sala: null };
+  if (salaAtual) return { status: 'sala', sala: salaAtual };
+  return { status: 'menu', sala: null };
+}
+
+function atualizarPresenca() {
+  if (!canalJogadores) return;
+  try { canalJogadores.track({ uid: perfilId, nome: sv.nome, nivel: sv.nivel, ...meuStatus(), em: Date.now() }); } catch (e) {}
+}
+
+function statusDe(uid) {
+  const p = presencaJogadores[uid];
+  if (!p) return { txt: 'Offline', cor: '#7d8597', on: false };
+  if (p.status === 'partida') return { txt: 'Em partida', cor: '#ffc21a', on: true, ocupado: true };
+  if (p.status === 'sala') return { txt: `Na sala ${p.sala}`, cor: '#4aa8ff', on: true, sala: p.sala };
+  return { txt: 'Online', cor: '#2fbf6b', on: true };
+}
+
+function aoMudarPresenca() {
+  if (telaAtualId === 'amigos') renderListaAmigos();
+  if (telaAtualId === 'lobby') renderLobbyAmigos();
+}
+
+function avatarLetra(nome) {
+  const cores = ['#ff7a00', '#2e8bff', '#2fbf6b', '#a64dff', '#ff3b6b', '#14b8a6'];
+  let h = 0; for (const ch of nome || '?') h = (h * 31 + ch.charCodeAt(0)) % 997;
+  return `<div class="avatar-letra" style="background:${cores[h % cores.length]}">${escapar((nome || '?')[0].toUpperCase())}</div>`;
+}
+
+function botoesAmigo(a) {
+  const st = statusDe(a.uid);
+  let b = '';
+  if (st.sala) b += `<button class="botao" onclick="entrarSalaDoAmigo('${st.sala}')">Entrar na sala</button>`;
+  else if (st.on && !st.ocupado) b += `<button class="botao" onclick="convidarAmigo('${a.uid}')">Convidar</button>`;
+  return b;
+}
+
+function linhaAmigoCurta(a) {
+  const st = statusDe(a.uid);
+  return `<div class="amigo"><div class="linha" style="gap:10px;align-items:center">${avatarLetra(a.nome)}
+    <div><b>${escapar(a.nome)}</b><div class="status"><i style="background:${st.cor}"></i>${st.txt}</div></div></div>
+    <div class="linha" style="gap:6px">${botoesAmigo(a)}</div></div>`;
+}
+
+async function carregarAmigos() {
+  if (!perfilId) return mostrarTela('login');
+  const { data: rels, error } = await supa.from('amizades').select('id,de,para,status');
+  if (error) return avisarErroConta(error);
+  const ids = [...new Set(rels.map(r => (r.de === perfilId ? r.para : r.de)))];
+  amigosNomes = {};
+  const niveis = {};
+  if (ids.length) {
+    const { data: perfis } = await supa.from('profiles').select('id,nome,nivel').in('id', ids);
+    for (const p of perfis || []) { amigosNomes[p.id] = p.nome; niveis[p.id] = p.nivel; }
+  }
+  amigosRels = rels;
+  amigosCache = rels.filter(r => r.status === 'aceita').map(r => {
+    const uid = r.de === perfilId ? r.para : r.de;
+    return { rel: r.id, uid, nome: amigosNomes[uid] || 'Jogador', nivel: niveis[uid] || 1 };
+  });
+  renderListaAmigos();
+  definirBadge(rels.filter(r => r.status === 'pendente' && r.para === perfilId).length);
+}
+
+function renderListaAmigos() {
+  const rels = amigosRels;
+  const nome = id => escapar(amigosNomes[id] || 'Jogador');
+  const secao = (titulo, html) => `<h2 style="margin-top:18px">${titulo}</h2>${html || '<div class="sub">Nada aqui.</div>'}`;
+  const recebidos = rels.filter(r => r.status === 'pendente' && r.para === perfilId);
+  const enviados = rels.filter(r => r.status === 'pendente' && r.de === perfilId);
+  // online primeiro
+  const ordem = amigosCache.slice().sort((a, b) => (statusDe(b.uid).on - statusDe(a.uid).on) || a.nome.localeCompare(b.nome));
+  const onl = ordem.filter(a => statusDe(a.uid).on).length;
+  $('amigosLista').innerHTML =
+    (recebidos.length ? secao(`Pedidos recebidos (${recebidos.length})`, recebidos.map(r => `<div class="amigo"><div class="linha" style="gap:10px;align-items:center">${avatarLetra(amigosNomes[r.de])}<b>${nome(r.de)}</b></div>
+      <div class="linha" style="gap:6px"><button class="botao" onclick="responderAmizade(${r.id})">Aceitar</button><button class="botao sec" onclick="removerAmizade(${r.id})">Recusar</button></div></div>`).join('')) : '') +
+    secao(`Seus amigos (${amigosCache.length}) · ${onl} online`, ordem.map(a => {
+      const st = statusDe(a.uid);
+      return `<div class="amigo"><div class="linha" style="gap:10px;align-items:center">${avatarLetra(a.nome)}
+        <div><b>${escapar(a.nome)}</b> <small class="sub">Nível ${a.nivel}</small><div class="status"><i style="background:${st.cor}"></i>${st.txt}</div></div></div>
+        <div class="linha" style="gap:6px">${botoesAmigo(a)}<button class="botao sec" onclick="removerAmizade(${a.rel})">Remover</button></div></div>`;
+    }).join('')) +
+    (enviados.length ? secao('Pedidos enviados', enviados.map(r => `<div class="amigo"><div class="linha" style="gap:10px;align-items:center">${avatarLetra(amigosNomes[r.para])}<b>${nome(r.para)}</b><small class="sub">esperando</small></div>
+      <button class="botao sec" onclick="removerAmizade(${r.id})">Cancelar</button></div>`).join('')) : '');
+}
+
+function msgAmigos(t, ok) { const el = $('amigosMsg'); el.textContent = t; el.style.color = ok ? '#7dffa8' : '#ffb3b3'; }
+
+async function pedirAmizade() {
+  const nome = $('amigoNome').value.trim();
+  if (!nome) return msgAmigos('Digite o nome de jogador do seu amigo.');
+  const { data: achados, error } = await supa.from('profiles').select('id,nome').ilike('nome', nome);
+  if (error) return avisarErroConta(error);
+  const alvo = (achados || []).find(p => p.nome.toLowerCase() === nome.toLowerCase());
+  if (!alvo) return msgAmigos('Ninguém com esse nome de jogador.');
+  if (alvo.id === perfilId) return msgAmigos('Você não pode ser seu próprio amigo.');
+  const { error: e2 } = await supa.from('amizades').insert({ de: perfilId, para: alvo.id, status: 'pendente' });
+  if (e2) return msgAmigos(/duplicate|unique/i.test(e2.message) ? 'Você já pediu amizade para essa pessoa.' : e2.message);
+  $('amigoNome').value = '';
+  msgAmigos(`Pedido enviado para ${alvo.nome}!`, true);
+  carregarAmigos();
+}
+
+async function contarPedidosAmizade() {
+  if (!supa || !perfilId) return;
+  try {
+    const { data } = await supa.from('amizades').select('id,de,para,status');
+    definirBadge((data || []).filter(r => r.status === 'pendente' && r.para === perfilId).length);
+  } catch (e) {}
+}
+function definirBadge(n) { const b = $('badgeAmigos'); if (b) { b.textContent = n ? String(n) : ''; b.style.display = n ? 'inline-block' : 'none'; } }
+
+function convidarAmigo(uid) {
+  if (!canalJogadores) return;
+  if (!salaAtual) criarSalaOnline();
+  const a = amigosCache.find(x => x.uid === uid);
+  canalJogadores.send({ type: 'broadcast', event: 'convite', payload: { para: uid, de: perfilId, deNome: sv.nome, codigo: salaAtual } });
+  atualizarPresenca();
+  mostrarTela('online');
+  avisarSala(`Convite enviado para ${a ? a.nome : 'seu amigo'}. Espere ele entrar na sala ${salaAtual}.`);
+}
+
+function receberConvite(m) {
+  if (!m || m.para !== perfilId) return;
+  conviteAtual = m;
+  $('conviteTxt').textContent = `${m.deNome} te convidou para a sala ${m.codigo}`;
+  $('convite').classList.remove('oculto');
+  som('pegar');
+  clearTimeout(receberConvite.t);
+  receberConvite.t = setTimeout(fecharConvite, 25000);
+}
+function fecharConvite() { $('convite').classList.add('oculto'); conviteAtual = null; }
+function aceitarConvite() { const m = conviteAtual; fecharConvite(); if (m) entrarSalaDoAmigo(m.codigo); }
+function entrarSalaDoAmigo(codigo) {
+  if (P && P.ativa) return;
+  mostrarTela('online');
+  $('codigoSala').value = codigo;
+  entrarSalaOnline();
+  atualizarPresenca();
+}
+
+// ======================= CONTA: perfil, estatísticas, histórico e conquistas =======================
+const CONQUISTAS = [
+  { ic: '🏆', nome: 'Primeira vitória', meta: 1, v: () => sv.vitorias },
+  { ic: '🎯', nome: 'Caçador', meta: 10, v: () => sv.abates },
+  { ic: '💀', nome: 'Exterminador', meta: 50, v: () => sv.abates },
+  { ic: '🎖️', nome: 'Veterano', meta: 20, v: () => sv.partidas },
+  { ic: '🧱', nome: 'Construtor', meta: 100, v: () => sv.pecas || 0 },
+  { ic: '🏗️', nome: 'Arquiteto', meta: 500, v: () => sv.pecas || 0 },
+  { ic: '🗺️', nome: 'Explorador', meta: 5, v: () => (sv.mapasJogados || []).length },
+  { ic: '📦', nome: 'Caçador de baús', meta: 10, v: () => sv.bausAbertos || 0 },
+  { ic: '👕', nome: 'Colecionador', meta: 3, v: () => sv.personagensDono.length },
+  { ic: '⭐', nome: 'Nível 10', meta: 10, v: () => sv.nivel }
+];
+
+function quandoFoi(t) {
+  const s = Math.max(1, Math.round((Date.now() - t) / 1000));
+  if (s < 60) return 'agora';
+  if (s < 3600) return `há ${Math.round(s / 60)} min`;
+  if (s < 86400) return `há ${Math.round(s / 3600)} h`;
+  return `há ${Math.round(s / 86400)} dias`;
+}
+
+function renderContaPerfil() {
+  const u = miniaturaCache('personagem', sv.personagem);
+  if (u) $('contaAvatar').src = u;
+  $('contaNomeTit').textContent = sv.nome;
+  $('contaRank').textContent = `Nível ${sv.nivel} · ${tierDe(sv.pontosRank).nome} (${sv.pontosRank} pts) · ${sv.moedas} moedas`;
+  $('contaXp').style.width = barraXp() + '%';
+  $('contaXpTxt').textContent = `${sv.xp} / ${xpNecessario(sv.nivel)} XP para o nível ${sv.nivel + 1}`;
+  const mortes = sv.mortes || Math.max(0, sv.partidas - sv.vitorias);
+  const st = [
+    ['Partidas', sv.partidas], ['Vitórias', sv.vitorias],
+    ['% de vitórias', sv.partidas ? Math.round(sv.vitorias / sv.partidas * 100) + '%' : '—'],
+    ['Abates', sv.abates], ['Abates por morte', (sv.abates / Math.max(1, mortes)).toFixed(2)],
+    ['Abates por partida', sv.partidas ? (sv.abates / sv.partidas).toFixed(1) : '—'],
+    ['Construções', sv.pecas || 0], ['Baús abertos', sv.bausAbertos || 0]
+  ];
+  $('contaStats').innerHTML = st.map(([t, v]) => `<div class="cartao"><span>${t}</span><b>${v}</b></div>`).join('');
+  const h = sv.historico || [];
+  $('contaHistorico').innerHTML = h.length ? h.map(p => {
+    const cor = p.resultado === 'vitoria' ? '#2fbf6b' : p.resultado === 'empate' ? '#ffc21a' : '#ff5a5a';
+    const txt = p.resultado === 'vitoria' ? 'Vitória' : p.resultado === 'empate' ? 'Empate' : 'Eliminado';
+    return `<div class="amigo"><div class="linha" style="gap:10px;align-items:center"><span class="tag" style="background:${cor}">${txt}</span>
+      <div><b>${escapar((MAPAS[p.mapa] || {}).nome || p.mapa)}</b> <small class="sub">${(FORMATOS[p.formato] || {}).nome || ''}${p.online ? ' · online' : ''}</small></div></div>
+      <div class="sub">${p.abates} abates · ${Math.floor(p.tempo / 60)}:${String(p.tempo % 60).padStart(2, '0')} · ${quandoFoi(p.quando)}</div></div>`;
+  }).join('') : '<div class="sub">Você ainda não terminou nenhuma partida.</div>';
+  $('contaConquistas').innerHTML = CONQUISTAS.map(c => {
+    const v = Math.min(c.meta, c.v()), ok = v >= c.meta;
+    return `<div class="conquista ${ok ? 'ok' : ''}"><div class="ic">${c.ic}</div><b>${c.nome}</b>
+      <div class="xpbar"><div style="width:${v / c.meta * 100}%"></div></div><small>${v}/${c.meta}</small></div>`;
+  }).join('');
+}
+
+function registrarHistorico(resultado) {
+  if (!P) return;
+  sv.historico = [{ quando: Date.now(), mapa: mapaId, formato: P.formato, resultado, abates: P.abates, tempo: Math.floor(P.tempo), online: !!P.online }]
+    .concat(sv.historico || []).slice(0, 10);
+  sv.mapasJogados = [...new Set((sv.mapasJogados || []).concat(mapaId))];
+  if (resultado !== 'vitoria' && resultado !== 'empate') sv.mortes = (sv.mortes || 0) + 1;
+}
+
 // ======================= ENTRADA =======================
 addEventListener('keydown', e => {
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
@@ -4723,6 +5339,7 @@ function loop(ts) {
   if (P) atualizarHUD();
   contarFps(dt);
   if (P && P.mapaAberto) desenharMapaGrande();
+  if (ceuAtual) ceuAtual.position.copy(camera.position);   // o céu anda junto com a câmera
   if (renderer && cena) renderer.render(cena, camera);
 }
 
@@ -4771,6 +5388,7 @@ function renderInventario() {
 
 // ======================= MINHA CONTA: nome de jogador =======================
 function renderConta() {
+  renderContaPerfil();
   $('contaNome').value = sv.nome;
   $('contaMsg').textContent = sv.nome === 'Jogador' ? 'Escolha seu nome de jogador. Ele aparece para os amigos e nas partidas online.' : '';
 }

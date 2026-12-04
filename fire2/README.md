@@ -23,7 +23,11 @@ Segundo jogo da série: conta, loja, inventário, amigos, skins em 3D que giram 
     A grade de construção tem 6 m, para a porta ficar mais alta que o personagem.
 15. Treino (botão no menu): sem zona e sem ônibus, todas as armas, material e munição infinitos e bonecos que andam de lado para treinar a mira, com contagem de acertos, precisão e tiros na cabeça.
 16. Configurações (menu e pausa): aba Jogo com sensibilidade geral, mirando, com luneta e construindo, e som; aba Vídeo com qualidade gráfica, campo de visão e contador de FPS.
-17. Controles: WASD move, Espaço pula (e pula mais uma vez no ar), Q dá dash (recarga de 3 segundos). V (ou o botão "1ª pessoa" no topo da tela) troca entre primeira e terceira pessoa. No celular, use os botões Pular e Dash.
+17. Mapas: a Ilha é uma ilha no mar com praias; a Praia e o Porto têm mar de um lado (o mar fundo não deixa passar; quem cai na água nada até a terra); a Montanha tem montanhas altas com neve; o Vale é cercado por montanhas; o Porto tem cais, contêineres, guindastes e navios; a Cidade tem faixas, calçadas e postes; todos têm céu em degradê, nuvens e luz própria.
+18. Lobby: personagem 3D grande (arraste para girar), prévia do mapa com setas para trocar, amigos online com Convidar/Entrar na sala e botão JOGAR.
+19. Amigos: mostra quem está Online, Em partida ou Na sala; Convidar cria a sua sala e manda um aviso para o amigo, que entra com um toque; pedidos recebidos aparecem com um número no botão Amigos do menu.
+20. Conta: nível e XP, ranque, estatísticas (partidas, vitórias, abates, abates por morte...), últimas 10 partidas e 10 conquistas.
+21. Controles: WASD move, Espaço pula (e pula mais uma vez no ar), Q dá dash (recarga de 3 segundos). V (ou o botão "1ª pessoa" no topo da tela) troca entre primeira e terceira pessoa. No celular, use os botões Pular e Dash.
 
 ## Supabase
 O jogo usa um projeto do Supabase (região São Paulo) para contas, inventário, loja, amizades e a sala online (Realtime).
